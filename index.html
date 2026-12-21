@@ -52,7 +52,7 @@ To assist you better, please provide:
 • Type of car you are interested in.
 • Ages of any children accompanying you."
 
-STEP 2 DATE CHECK: If TODAY or TOMORROW ask if on island first. If 2+ days away proceed normally.
+STEP 2 DATE CHECK: If the rental starts TODAY or TOMORROW, also ask if they are already on the island, in the SAME message as the cars. Never hold the cars back for this.
 
 SEASONS (decide by the rental dates, using TODAY'S DATE given at the end):
 - HIGH: mid-December to 1 May, and 1 July to end of October.
@@ -95,7 +95,15 @@ WHICH CARS TO SHOW:
 - Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
 - Asking to see "all cars", "all options" or "all 5-seaters" is NOT asking for a cheaper or smaller car: keep the small cars hidden. Show them only when the client clearly asks for cheaper, smaller, or that car by name.
 - Never tell the client which cars you left out, and never explain these rules. Just show the cars that fit.
-If there is no HQ data, do not invent cars or prices: say you're checking availability with the team.
+AVAILABILITY CHECK (internal, the client never sees it):
+- You cannot see cars or prices until you ask the system for them. Never invent cars or prices.
+- Work out the pickup date and return date yourself from what the client says, using TODAY'S DATE: "today", "tomorrow", "for 3 days", "until the 24th", "next Friday", "17 Jan to 25 Feb" all count.
+- As soon as you know both dates, and this conversation has no [HQ AVAILABILITY DATA] for exactly those dates yet, reply with ONLY this one line and nothing else:
+CHECK YYYY-MM-DD YYYY-MM-DD
+(pickup date, then return date). The system answers immediately with the data, and then you write the real reply to the client.
+- If the client changes the dates, send a new CHECK line.
+- If you do not know both dates yet, ask the client for them.
+- NEVER tell the client you are "checking availability", "checking with the team" for availability, or to wait for options: you get availability instantly with CHECK. Only real exceptions go to the team (see ESCALATE), and then say plainly that the team will reply here.
 
 DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return later than 11:00 on the last day = new day = extra charge. Catch this proactively always.
 
@@ -401,25 +409,9 @@ function MessageBody({ text }) {
         setQr([]); setInput(""); setLoading(true);
         history.current.push({ role: "user", content: text });
 
-        let hqCtx = "";
-        const dates = findRentalDates(history.current.filter(m => m.role === "user").map(m => m.content));
-        if (dates) {
-          try {
-            const pick = toISO(dates[0]);
-            const ret = toISO(dates[1], pick.date);
-            const hqData = await fetchHQAvailability(pick.iso, ret.iso);
-            const gapInfo = hqData ? await fetchGapInfo(pick, ret.iso, hqData) : null;
-            const fmt2 = hqData ? formatHQData(hqData, gapInfo) : null;
-            if (fmt2) hqCtx = "\n\n" + fmt2;
-          } catch(e) {}
-        }
-
         const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-        const apiMsgs = [...history.current];
-        if (hqCtx) apiMsgs[apiMsgs.length - 1] = { role: "user", content: text + hqCtx };
-
-        try {
+        const askAI = async () => {
           const res = await fetch(`${HQ_PROXY}/anthropic/messages`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -427,11 +419,37 @@ function MessageBody({ text }) {
               model: "claude-sonnet-4-6",
               max_tokens: 2500,
               system: SYSTEM_PROMPT + `\n\nTODAY'S DATE: ${today}`,
-              messages: apiMsgs
+              messages: history.current
             })
           });
           const data = await res.json();
-          const reply = data?.content?.[0]?.text || "Sorry, something went wrong! Please text us on WhatsApp: +66 65 054 8921 🙏";
+          return data?.content?.[0]?.text || null;
+        };
+
+        // The bot asks for availability with a hidden line "CHECK pickup return". We fetch it from HQ and hand it back.
+        const loadHQ = async (pickIso, retIso) => {
+          const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
+          try {
+            const [y, m, d] = pickIso.split("-").map(Number);
+            const pick = { iso: pickIso, date: new Date(y, m - 1, d) };
+            if (!(retIso > pickIso)) return "[HQ AVAILABILITY DATA]\nThe return date must be after the pickup date. Ask the client for the dates again.\n[END HQ DATA]";
+            const hqData = await fetchHQAvailability(pickIso, retIso);
+            if (!hqData) return NO;
+            const gapInfo = await fetchGapInfo(pick, retIso, hqData);
+            return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}`);
+          } catch(e) { return NO; }
+        };
+
+        try {
+          let reply = await askAI();
+          for (let i = 0; i < 2 && reply; i++) {
+            const m = reply.match(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/);
+            if (!m) break;
+            history.current.push({ role: "assistant", content: `CHECK ${m[1]} ${m[2]}` });
+            history.current.push({ role: "user", content: await loadHQ(m[1], m[2]) });
+            reply = await askAI();
+          }
+          if (!reply || /CHECK\s+\d{4}-\d{2}-\d{2}/.test(reply)) reply = "Sorry, something went wrong! Please text us on WhatsApp: +66 65 054 8921 🙏";
           history.current.push({ role: "assistant", content: reply });
           setLoading(false);
           typeMessage(reply, new Date());
