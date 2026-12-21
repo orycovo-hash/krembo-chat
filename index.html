@@ -112,6 +112,7 @@ CHECK YYYY-MM-DD YYYY-MM-DD
 - ALWAYS CONFIRM BY DATES. Clients often count days differently. Whenever the client gives a length instead of two exact dates ("3 days", "14 days", "2 weeks", "1 month", "a week from Friday"), or the wording is unclear in any way, do NOT send CHECK yet. First confirm the start and finish in one short question with exact dates, for example: "Just to confirm, pickup 21 December and return 24 December?". Send CHECK only after the client confirms or corrects the dates.
 - When the client already gave two exact dates, no question is needed: send CHECK straight away.
 - When you show the cars, always state the exact dates and number of days you used at the top, so the client can correct you.
+- Questions like "do you have a truck?", "which 7 seaters do you have?", "how many trucks?" are availability questions: answer them yourself from the data (send CHECK first if you have no data for their dates). Say which car types are free for their dates, with prices. You do not know how many cars of each type there are, so never give a number of cars; just say which types are available.
 - NEVER tell the client you are "checking availability", "checking with the team" for availability, or to wait for options: you get availability instantly with CHECK. Only real exceptions go to the team (see ESCALATE), and then say plainly that the team will reply here.
 
 DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return later than 11:00 on the last day = new day = extra charge. Catch this proactively always.
@@ -410,7 +411,7 @@ function MessageBody({ text }) {
 
         const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-        const askAI = async () => {
+        const askAIOnce = async () => {
           const res = await fetch(`${HQ_PROXY}/anthropic/messages`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -422,7 +423,16 @@ function MessageBody({ text }) {
             })
           });
           const data = await res.json();
-          return data?.content?.[0]?.text || null;
+          const text = data?.content?.[0]?.text;
+          if (!text) throw new Error("no reply");
+          return text;
+        };
+        // If the AI does not answer (connection drop, busy service), try again quietly: 3 tries in total.
+        const askAI = async () => {
+          for (let attempt = 1; ; attempt++) {
+            try { return await askAIOnce(); }
+            catch (e) { if (attempt >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * attempt)); }
+          }
         };
 
         // The bot asks for availability with a hidden line "CHECK pickup return". We fetch it from HQ and hand it back.
