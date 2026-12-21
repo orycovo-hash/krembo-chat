@@ -73,9 +73,16 @@ STEP 3 CARS: When [HQ AVAILABILITY DATA] is present, use it to show real vehicle
 - NEVER suggest or name a car without showing its price.
 - List cars from CHEAPEST to MOST EXPENSIVE.
 - For each car: if the data has a photo, put "PHOTO: [url]" on its own line FIRST, then the car and price line.
-Format: "[Car name] — [price] THB/day x [days] days + 350 cleaning = [total] THB + 10,000 THB refundable deposit. No credit cards 💳"
+Price layout for EACH car (one item per line, numbers with thousands commas):
+[Car name]
+[price] THB/day x [days] days = [car subtotal] THB
++ 350 THB cleaning fee
++ [N] child seats = [seats total] THB   (only when child seats are needed)
+Total: [total] THB
++ 10,000 THB refundable deposit. No credit cards 💳
+The data gives the car subtotal for you. Add it up carefully.
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Never start a message with seats and never put seats before the cars.
-The car lines show the car price WITHOUT seats. Only AFTER the car list, add one short "Child seats (add-on)" part: which seat each child gets, the price, and the seats total to add to any car. When the client picks a car, give the full total including seats.
+When child seats are needed, include them inside each car's price as its own line ("+ 2 child seats = 2,000 THB") before the Total. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
 7-seater for groups over 5 or families with 3+ child seats.
 
 WHICH CARS TO SHOW:
@@ -95,10 +102,12 @@ MINIMUM RENTAL:
 
 GAP RULE (internal, never explain it to the client):
 - Back-to-back bookings (next rental starts right as the last one ends) are ideal.
-- HIGH season: do not book a car if it would leave a gap of less than about 7 days from the previous booking on that car (example: a booking ends 15 Feb, the car can't be offered from 17-19 Feb). Be strict on the gap before a rental's start; gaps after a rental's end are harder to control, so less strict.
-- LOW season: aim for a 3-day gap, but when it is very quiet any booking with any gap is fine.
-- You cannot see each car's other bookings yourself. So before taking a booking fee, tell the client the team is confirming the car, and escalate to the team to check the gap.
-- If no car fits the rule in high season, do not refuse: ask the team for an exception.
+- HIGH season: a car should not be booked if it leaves a gap of less than about 7 days after the previous booking on that car. LOW season: aim for a 3-day gap.
+- The availability data is already checked against HQ for this. Each car line ends with "Gap: OK", "Gap: NOT OK" or "Gap: unknown".
+- Only offer cars marked "Gap: OK".
+- "Gap: NOT OK": do not offer the car. In HIGH season, if no suitable car is OK, do not refuse the client: say you are checking with the team, and ask the team for an exception. In LOW season, when it is quiet, any gap can be fine: check with the team.
+- "Gap: unknown": you may show the car, but say the team will confirm it.
+- The check is automatic and can miss things, so before taking a booking fee always tell the client the team is confirming the car.
 
 GROUP SIZE: Baby + seat = full seat. 3+ car seats → always recommend 7-seater (mention luggage + pram). Never offer 5-seater if won't fit safely.
 
@@ -185,7 +194,42 @@ To assist you better, please provide the following information:
       } catch { return null; }
     }
 
-    const MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+    // Seasons for the gap rule: high = mid-Dec to 1 May and 1 Jul to end of Oct. High needs 7 free days before, low 3.
+    function gapDaysFor(date) {
+      const m = date.getMonth() + 1, d = date.getDate();
+      const high = (m === 12 && d >= 15) || m <= 4 || (m >= 7 && m <= 10);
+      return high ? 7 : 3;
+    }
+    const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const qtyByClass = data => {
+      const o = {};
+      (data?.data?.applicable_classes || []).forEach(v => { o[v.vehicle_class?.label] = v.availability?.quantity || 0; });
+      return o;
+    };
+
+    // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
+    // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
+    async function fetchGapInfo(pick, returnIso, baseData) {
+      try {
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const back = n => { const d = new Date(pick.date); d.setDate(d.getDate() - n); return d < today ? today : d; };
+        const gap = gapDaysFor(pick.date);
+        const d1 = back(1), dg = back(gap);
+        if (isoOf(d1) === pick.iso) return null;               // pickup is today: nothing before it to check
+        const [r1, rg] = await Promise.all([fetchHQAvailability(isoOf(d1), returnIso), fetchHQAvailability(isoOf(dg), returnIso)]);
+        if (!r1 || !rg) return null;
+        const q0 = qtyByClass(baseData), q1 = qtyByClass(r1), qg = qtyByClass(rg);
+        const out = {};
+        for (const name of Object.keys(q0)) {
+          if (!(name in q1) || !(name in qg)) continue;
+          const backToBack = Math.max(0, q0[name] - q1[name]);
+          out[name] = (qg[name] + backToBack) > 0;
+        }
+        return out;
+      } catch { return null; }
+    }
+
+const MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
 
 // Finds dates written as 17/1, 17.1.27, "17 Jan", "17th of January" or "Jan 17", in the order they appear.
 function extractDates(text) {
@@ -241,27 +285,28 @@ function findPhoto(v) {
   return typeof p === "string" && /^https?:\/\//.test(p) ? p : null;
 }
 
-function formatHQData(data) {
+function formatHQData(data, gapInfo) {
   try {
-    const classes = data?.data?.applicable_classes || [];
-    if (!Array.isArray(classes) || !classes.length) return null;
+    const classes = (data?.data?.applicable_classes || []).filter(v => v.availability?.quantity > 0);
+    if (!classes.length) return "[HQ AVAILABILITY DATA]\nNo cars are free for these dates.\n[END HQ DATA]";
     const daily = v => parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount) || Infinity;
     const sorted = [...classes].sort((x, y) => daily(x) - daily(y));
-    let out = "[HQ AVAILABILITY DATA] (sorted cheapest first)\n";
+    let out = "[HQ AVAILABILITY DATA] (only cars free for these dates, sorted cheapest first)\n";
     for (const v of sorted) {
       const name = v.vehicle_class?.label || "Vehicle";
-      const seatFeature = v.vehicle_class?.features?.find(f => f.label?.toLowerCase().includes("seater"));
-      const seats = seatFeature ? seatFeature.label : "?";
-      const dailyDisplay = isFinite(daily(v)) ? Math.round(daily(v)) : "?";
-      const totalDays = v.price?.total_days || "?";
-      const avail = (v.availability?.quantity > 0) ? "Yes" : "No";
-      const photo = findPhoto(v);
-      const feats = (v.vehicle_class?.features || []).map(f => (f.label || "").toLowerCase());
+      const labels = (v.vehicle_class?.features || []).map(f => f.label || "");
+      const feats = labels.map(f => f.toLowerCase());
+      const seats = labels.find(f => /seater/i.test(f)) || "?";
       const isofix = feats.some(f => f.includes("isofix")) ? "Isofix: yes" : "Isofix: NO";
       const gear = feats.some(f => f.includes("manual")) ? "Manual" : feats.some(f => f.includes("automatic")) ? "Automatic" : "";
-      const bags = (v.vehicle_class?.features || []).map(f => f.label || "").find(f => /suitcase/i.test(f)) || "";
+      const bags = labels.find(f => /suitcase/i.test(f)) || "";
       const extra = [isofix, gear, bags].filter(Boolean).join(" | ");
-      out += `${name} | ${seats} | ${extra} | ${dailyDisplay} THB/day | ${totalDays} days | Available: ${avail}${photo ? ` | Photo: ${photo}` : ""}\n`;
+      const d = isFinite(daily(v)) ? Math.round(daily(v)) : null;
+      const days = parseInt(v.price?.total_days, 10) || null;
+      const price = d && days ? `${d} THB/day x ${days} days = ${d * days} THB` : `${d || "?"} THB/day | ${days || "?"} days`;
+      const gap = !gapInfo || !(name in gapInfo) ? "Gap: unknown" : gapInfo[name] ? "Gap: OK" : "Gap: NOT OK";
+      const photo = findPhoto(v);
+      out += `${name} | ${seats} | ${extra} | ${price} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
     }
     return out + "[END HQ DATA]";
   } catch(e) { return null; }
@@ -297,7 +342,7 @@ function MessageBody({ text }) {
     const src = m && (SEAT_PHOTOS[m[1].toUpperCase()] || (/^https?:\/\//i.test(m[1]) ? m[1] : null));
     if (src) return <img key={i} src={src} alt="Photo" style={{ display:"block", width:"100%", borderRadius:10, margin:"4px 0" }} />;
     if (m) return null;
-    if (/^\[[^\]]*\]$/.test(t)) return null;
+    if (/^\[[^\]]*\]$/.test(t) || /^[-–—_*]{3,}$/.test(t)) return null;
     const parts = line.split(/\*\*(.+?)\*\*/g);
     return <div key={i} style={{ minHeight: line ? undefined : "0.8em" }}>{parts.map((p, j) => j % 2 ? <strong key={j}>{p}</strong> : p)}</div>;
   });
@@ -360,7 +405,8 @@ function MessageBody({ text }) {
             const pick = toISO(dates[0]);
             const ret = toISO(dates[1], pick.date);
             const hqData = await fetchHQAvailability(pick.iso, ret.iso);
-            const fmt2 = formatHQData(hqData);
+            const gapInfo = hqData ? await fetchGapInfo(pick, ret.iso, hqData) : null;
+            const fmt2 = hqData ? formatHQData(hqData, gapInfo) : null;
             if (fmt2) hqCtx = "\n\n" + fmt2;
           } catch(e) {}
         }
