@@ -176,7 +176,19 @@ IMPORTANT, must have:
 - Driving licence: front photo, back photo, licence number and expiry date. The licence must be valid for the whole rental. Many clients send an expired licence without noticing: ask them to check the expiry date. If the licence is expired, or expires before the return date, the booking cannot go ahead: say so politely.
 - Passport copy of each driver.
 - Pick-up time and drop-off time.
-- The team checks that the licence, the passport and the details are valid, correct and match each other. You cannot see photos here, so never say a document is valid: say the team will check it.
+- The team does the final check that the licence, the passport and the details are valid, correct and match each other.
+
+DOCUMENT CHECK (when the client sends a photo):
+- Look at every photo the client sends and work out what it is: licence front, licence back, passport, or something else. Tell the client which documents you have received and which are still missing.
+- If a photo is blurry, cut off, too dark or not readable, ask for a clearer photo of that document.
+- When you can read a driving licence, do NOT judge the dates yourself. Reply with ONLY this one line and nothing else (the client never sees it):
+DOC dob=YYYY-MM-DD expiry=YYYY-MM-DD
+Use the date of birth and the licence expiry date exactly as printed. If one of them is not readable, write "unknown" for it. The system answers immediately with the driver's age and whether the licence is valid for the rental. Then write your real reply from that answer.
+- Follow the system's answer exactly: an expired licence, or one that expires before the return date, means the booking cannot go ahead with that licence; say so politely and ask for a valid one. A driver aged 21 to 24 needs the team's approval and a 15,000 THB deposit. Under 21 is not possible.
+- The licence must be in English letters (home licence or International Driving Permit). If it is not, ask for an International Driving Permit.
+- Check that the name on the licence and the name on the passport are the same person. If they differ, say so and ask.
+- NEVER write a licence number, passport number or ID number in the chat.
+- After your own check, always say the team will do the final check.
 NOT needed, never ask for them: city, zip code, state, country, home address.
 
 TERMS AND CONDITIONS (reference: this exact text is what the system sends):
@@ -402,6 +414,44 @@ function expandReply(reply, q) {
   return out;
 }
 
+// Age and licence validity, worked out by code from the dates the AI read off the licence.
+function documentCheck(dobIso, expiryIso, q) {
+  const parse = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return null; const [y, m, d] = iso.split("-").map(Number); const dt = new Date(y, m - 1, d); return isNaN(dt) ? null : dt; };
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const pickup = q ? parse(q.pickIso) : today;
+  const ret = q ? parse(q.retIso) : null;
+  const dob = parse(dobIso), exp = parse(expiryIso);
+  const out = ["[DOCUMENT CHECK RESULT]"];
+  if (!dob) out.push("Date of birth: not readable. Ask the client for a clearer photo of the licence.");
+  else {
+    let age = pickup.getFullYear() - dob.getFullYear();
+    if (pickup.getMonth() < dob.getMonth() || (pickup.getMonth() === dob.getMonth() && pickup.getDate() < dob.getDate())) age--;
+    out.push(`Driver's age on the pick-up date: ${age}. ` + (age >= 25 ? "OK (25 or older)." : age >= 21 ? "Aged 21 to 24: needs the team's approval and a 15,000 THB deposit. Do not say yes yourself." : "Under 21: not possible to rent."));
+  }
+  if (!exp) out.push("Licence expiry date: not readable. Ask the client for a clearer photo of the licence.");
+  else if (exp < today) out.push(`Licence expiry date ${longDate(expiryIso)}: EXPIRED. The booking cannot go ahead with this licence.`);
+  else if (ret && exp < ret) out.push(`Licence expiry date ${longDate(expiryIso)}: it expires BEFORE the return date (${longDate(q.retIso)}). The booking cannot go ahead with this licence.`);
+  else out.push(`Licence expiry date ${longDate(expiryIso)}: valid` + (ret ? " for the whole rental." : " today. The rental dates are not known yet, so check again once they are."));
+  out.push("[END DOCUMENT CHECK RESULT]");
+  return out.join("\n");
+}
+
+// Shrinks a photo so it can be sent to the AI.
+function readPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1568 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("not an image")); };
+    img.src = url;
+  });
+}
+
 async function fetchHQSeasons() {
       try {
         const res = await fetch(`${HQ_PROXY}/car-rental/seasons?brand_id=1`);
@@ -429,7 +479,7 @@ function MessageBody({ text }) {
   return text.split("\n").map((line, i) => {
     const t = line.trim();
     const m = t.match(/^PHOTO:\s*(\S+)$/i);
-    const src = m && (SEAT_PHOTOS[m[1].toUpperCase()] || (/^https?:\/\//i.test(m[1]) ? m[1] : null));
+    const src = m && (SEAT_PHOTOS[m[1].toUpperCase()] || (/^(https?:\/\/|data:image\/)/i.test(m[1]) ? m[1] : null));
     if (src) return <img key={i} src={src} alt="Photo" style={{ display:"block", width:"100%", borderRadius:10, margin:"4px 0" }} />;
     if (m) return null;
     if (/^\[[^\]]*\]$/.test(t) || /^[-–—_*]{3,}$/.test(t) || /^SEND_TERMS$/.test(t)) return null;
@@ -445,6 +495,8 @@ function MessageBody({ text }) {
       const [qr, setQr] = useState(["I want to book a car 🚗", "What cars do you have?", "Where do I pick up the car?", "What are your prices?"]);
       const [hqStatus, setHqStatus] = useState("checking");
       const history = useRef([{ role: "assistant", content: GREETING }]);
+      const [photos, setPhotos] = useState([]);   // photos the client has attached but not sent yet
+      const fileRef = useRef(null);
       const quoteRef = useRef(null);   // the last availability answer from HQ: dates, days, cars and prices
       const bottomRef = useRef(null);
       const inputRef = useRef(null);
@@ -484,10 +536,19 @@ function MessageBody({ text }) {
       };
 
       const send = async (text) => {
-        if (!text?.trim() || loading) return;
-        setMsgs(prev => [...prev, { role: "user", text, time: new Date() }]);
-        setQr([]); setInput(""); setLoading(true);
-        history.current.push({ role: "user", content: text });
+        const sending = photos;
+        if ((!text?.trim() && !sending.length) || loading) return;
+        text = text?.trim() || "";
+        setMsgs(prev => [...prev, { role: "user", text: [...sending.map(p => "PHOTO: " + p), text].filter(Boolean).join("\n"), time: new Date() }]);
+        setQr([]); setInput(""); setPhotos([]); setLoading(true);
+        if (sending.length) {
+          history.current.push({ role: "user", content: [
+            ...sending.map(p => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: p.split(",")[1] } })),
+            { type: "text", text: (text || "(no text)") + `\n[The client attached ${sending.length} photo${sending.length > 1 ? "s" : ""}.]` }
+          ] });
+        } else {
+          history.current.push({ role: "user", content: text });
+        }
 
         const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
 
@@ -532,14 +593,19 @@ function MessageBody({ text }) {
 
         try {
           let reply = await askAI();
-          for (let i = 0; i < 2 && reply; i++) {
+          for (let i = 0; i < 4 && reply; i++) {
             const m = reply.match(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/);
-            if (!m) break;
-            history.current.push({ role: "assistant", content: `CHECK ${m[1]} ${m[2]}` });
-            history.current.push({ role: "user", content: await loadHQ(m[1], m[2]) });
+            const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)/);
+            if (m) {
+              history.current.push({ role: "assistant", content: `CHECK ${m[1]} ${m[2]}` });
+              history.current.push({ role: "user", content: await loadHQ(m[1], m[2]) });
+            } else if (d) {
+              history.current.push({ role: "assistant", content: `DOC dob=${d[1]} expiry=${d[2]}` });
+              history.current.push({ role: "user", content: documentCheck(d[1], d[2], quoteRef.current) });
+            } else break;
             reply = await askAI();
           }
-          if (!reply || /CHECK\s+\d{4}-\d{2}-\d{2}/.test(reply)) reply = "Sorry, something went wrong! Please text us on WhatsApp: +66 65 054 8921 🙏";
+          if (!reply || /CHECK\s+\d{4}-\d{2}-\d{2}/.test(reply) || /DOC\s+dob=/.test(reply)) reply = "Sorry, something went wrong! Please text us on WhatsApp: +66 65 054 8921 🙏";
           const sendTerms = /^\s*SEND_TERMS\s*$/m.test(reply);
           if (sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏";
           // The AI's own words go into the history; the client sees the version with exact prices and dates filled in.
@@ -621,20 +687,29 @@ function MessageBody({ text }) {
             </div>
 
             <div style={{ padding: "10px 12px", background: "#fff", borderTop: `1px solid ${C.border}`, display: "flex", gap: 8, alignItems: "flex-end", flexShrink: 0 }}>
+              <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={async e => {
+                const files = [...e.target.files].slice(0, 4); e.target.value = "";
+                const read = [];
+                for (const f of files) { try { read.push(await readPhoto(f)); } catch (err) {} }
+                if (read.length) setPhotos(prev => [...prev, ...read].slice(0, 4));
+              }} />
+              <button onClick={() => fileRef.current?.click()} disabled={loading} title="Attach a photo" style={{ width: 40, height: 40, background: photos.length ? C.amber : C.sand, border: `1.5px solid ${C.amber}`, borderRadius: 12, cursor: "pointer", fontSize: 16, flexShrink: 0, position: "relative" }}>
+                📎{photos.length > 0 && <span style={{ position: "absolute", top: -6, right: -6, background: C.dark, color: "#fff", borderRadius: 10, fontSize: 10, padding: "1px 5px" }}>{photos.length}</span>}
+              </button>
               <textarea
                 ref={inputRef}
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
-                placeholder="Type your message..."
+                placeholder={photos.length ? "Add a message, or just send the photo" : "Type your message..."}
                 rows={1}
                 style={{ flex: 1, border: `1.5px solid ${C.amber}`, borderRadius: 18, padding: "9px 14px", fontSize: 13.5, resize: "none", outline: "none", fontFamily: "inherit", background: C.sand, maxHeight: 90, overflowY: "auto" }}
               />
-              <button onClick={() => send(input)} disabled={loading || !input.trim()} style={{
+              <button onClick={() => send(input)} disabled={loading || (!input.trim() && !photos.length)} style={{
                 width: 40, height: 40,
-                background: loading || !input.trim() ? C.border : C.amber,
+                background: loading || (!input.trim() && !photos.length) ? C.border : C.amber,
                 border: "none", borderRadius: 12,
-                cursor: loading || !input.trim() ? "default" : "pointer",
+                cursor: loading || (!input.trim() && !photos.length) ? "default" : "pointer",
                 fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0
               }}>➤</button>
             </div>
