@@ -303,7 +303,14 @@ function formatHQData(data, gapInfo) {
     let out = "[HQ AVAILABILITY DATA] (only cars free for these dates, sorted cheapest first)\n";
     const rentalDays = parseInt(sorted[0]?.price?.total_days, 10);
     if (rentalDays) out += `Child seat price for this rental: ${Math.min(rentalDays * 100, 1000)} THB per seat (100 THB x ${rentalDays} days, capped at 1,000).\n`;
-    for (const v of sorted) {
+    const isSmall = v => /celerio|mirage/i.test(v.vehicle_class?.label || "");
+    const ordered = [...sorted.filter(v => !isSmall(v)), ...sorted.filter(isSmall)];
+    let smallHeaderDone = false;
+    for (const v of ordered) {
+      if (isSmall(v) && !smallHeaderDone) {
+        out += "SMALL CARS BELOW: HIDDEN. Do NOT show or mention them in a car list. Only if the client asks for a cheaper or smaller car, or asks for one of them by name, may you show them (with the luggage warning; Celerio never for 4 or more people):\n";
+        smallHeaderDone = true;
+      }
       const name = v.vehicle_class?.label || "Vehicle";
       const labels = (v.vehicle_class?.features || []).map(f => f.label || "");
       const feats = labels.map(f => f.toLowerCase());
