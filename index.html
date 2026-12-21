@@ -85,6 +85,11 @@ HOW TO SHOW A CAR AND ITS PRICE (the system does the maths, not you):
 - NEVER write a car's subtotal, total, cleaning fee, seat total or deposit line yourself, and never do sums. Do not write the car name again above or below the CAR line.
 - You may mention a daily price in a sentence ("the Mirage is 980 THB/day"), copied exactly from the data. For any total, use a CAR line.
 - When the client picks a car or asks for the full price, show it again with a CAR line.
+
+MORE THAN ONE CAR:
+- When the client wants to rent more than one car, add " | count" to every CAR line (for example "CAR: Sedan | count", or "CAR: Sedan | seats=1 | count"). The system then adds how many cars of that type are free for the dates. The price shown is for ONE car.
+- The "Free" number in the data is how many cars of that type are free. One type can cover the whole request only if its Free number is at least the number of cars needed. If not, suggest a mix of types.
+- When the client wants only one car, never say how many cars are free and never use " | count".
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
 When child seats are needed, add " | seats=N" to every CAR line, so the seats are inside each car's price. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
 7-seater for groups over 5 or families with 3+ child seats.
@@ -113,7 +118,7 @@ CHECK YYYY-MM-DD YYYY-MM-DD
 - When the client already gave two exact dates, no question is needed: send CHECK straight away.
 - RENTAL DATES ARE FILLED IN BY THE SYSTEM. Once you have the data, never type the rental dates or the number of days yourself. Write these three tokens exactly, and the system puts in the right values: [PICKUP_DATE]  [RETURN_DATE]  [DAYS]. Example: "Here are the cars for [PICKUP_DATE] to [RETURN_DATE] ([DAYS] days)". Use them every time you mention the rental dates: in the car list, in summaries, in the booking confirmation. The only dates you type yourself are in the confirmation question before CHECK.
 - When you show the cars, always state the dates and number of days at the top with those tokens, so the client can correct you.
-- Questions like "do you have a truck?", "which 7 seaters do you have?", "how many trucks?" are availability questions: answer them yourself from the data (send CHECK first if you have no data for their dates). Say which car types are free for their dates, with prices. You do not know how many cars of each type there are, so never give a number of cars; just say which types are available.
+- Questions like "do you have a truck?", "which 7 seaters do you have?", "how many trucks?" are availability questions: answer them yourself from the data (send CHECK first if you have no data for their dates). Say which car types are free for their dates, with prices. Give the number of free cars only when the client wants more than one car (see MORE THAN ONE CAR); otherwise just say which types are available.
 - NEVER tell the client you are "checking availability", "checking with the team" for availability, or to wait for options: you get availability instantly with CHECK. Only real exceptions go to the team (see ESCALATE), and then say plainly that the team will reply here.
 
 DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return later than 11:00 on the last day = new day = extra charge. Catch this proactively always.
@@ -325,7 +330,7 @@ function formatHQData(data, gapInfo) {
       const price = d && days ? `Daily price: ${d} THB | Days: ${days} | Car subtotal: ${d * days} THB` : `Daily price: ${d || "?"} THB | Days: ${days || "?"}`;
       const gap = !gapInfo || !(name in gapInfo) ? "Gap: unknown" : gapInfo[name] ? "Gap: OK" : "Gap: NOT OK";
       const photo = findPhoto(v);
-      out += `${name} | ${seats} | ${extra} | ${price} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
+      out += `${name} | ${seats} | ${extra} | ${price} | Free: ${v.availability?.quantity} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
     }
     return out + "[END HQ DATA]";
   } catch(e) { return null; }
@@ -341,7 +346,7 @@ function buildQuote(data, pickIso, retIso) {
     const d = parseInt(v.price?.total_days, 10);
     if (!daily || !d) return;
     days = days || d;
-    cars[name.toLowerCase().trim()] = { name, daily, days: d, photo: findPhoto(v) };
+    cars[name.toLowerCase().trim()] = { name, daily, days: d, qty: v.availability.quantity, photo: findPhoto(v) };
   });
   return { pickIso, retIso, days, cars };
 }
@@ -349,11 +354,13 @@ const money = n => n.toLocaleString("en-US");
 const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
 function expandReply(reply, q) {
   let out = reply.split("\n").map(line => {
-    const m = line.trim().match(/^CAR:\s*(.+?)\s*(?:\|\s*seats\s*=\s*(\d+))?\s*$/i);
-    if (!m) return line;
-    const car = q && q.cars[m[1].toLowerCase().trim()];
-    if (!car) return `${m[1]}: the team will confirm the price 🙏`;
-    const seats = parseInt(m[2] || "0", 10);
+    if (!/^CAR:/i.test(line.trim())) return line;
+    const parts = line.trim().slice(4).split("|").map(x => x.trim());
+    const flags = parts.slice(1).join(" ").toLowerCase();
+    const car = q && q.cars[parts[0].toLowerCase()];
+    if (!car) return `${parts[0]}: the team will confirm the price 🙏`;
+    const seats = parseInt((flags.match(/seats\s*=\s*(\d+)/) || [])[1] || "0", 10);
+    const showCount = /\bcount\b/.test(flags);
     const seatEach = Math.min(car.days * 100, 1000);
     const sub = car.daily * car.days;
     const total = sub + 350 + seats * seatEach;
@@ -365,6 +372,7 @@ function expandReply(reply, q) {
       seats ? `+ ${seats} child seat${seats > 1 ? "s" : ""} = ${money(seats * seatEach)} THB` : null,
       `Total: ${money(total)} THB`,
       "+ 10,000 THB refundable deposit. No credit cards 💳",
+      showCount ? `Available for your dates: ${car.qty} car${car.qty > 1 ? "s" : ""}` : null,
       ""
     ].filter(x => x !== null).join("\n");
   }).join("\n");
