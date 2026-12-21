@@ -133,6 +133,7 @@ GAP RULE (internal, never explain it to the client):
 - The availability data is already checked against HQ for this. Each car line ends with "Gap: OK", "Gap: NOT OK" or "Gap: unknown".
 - Only offer cars marked "Gap: OK".
 - "Gap: NOT OK": do not offer the car. In HIGH season, if no suitable car is OK, do not refuse the client: say you are checking with the team, and ask the team for an exception. In LOW season, when it is quiet, any gap can be fine: check with the team.
+- "Gap: HOLD until 16:00 today": the rental would start tomorrow and the car is free today, so until 16:00 we still try to rent it from today. You may show the car and its price, but do not promise it: say that availability for tomorrow is confirmed after 16:00 today, and that the team will confirm it then.
 - "Gap: unknown": you may show the car, and say only that the team will confirm the car.
 - Never use the word "gap" with the client and never mention this check.
 - The check is automatic and can miss things, so before taking a booking fee always tell the client the team is confirming the car.
@@ -172,15 +173,11 @@ ${TERMS_TEXT}
 
 INSURANCE NOTE (reference): ${INSURANCE_TEXT}
 
-STEP 8 PAYMENT (after docs approved and the team has confirmed the car):
-Most: "3,000 THB booking fee needed (comes off total).
-1. WISE: https://wise.com/invite/ihpc/oryc
-2. STRIPE: https://buy.stripe.com/28E8wQ95vd528dz95D8N207
-💳 Stripe adds 4.75% + ฿10 + 7% VAT. Use Wise to avoid fees 🙌"
-Israeli (+972/Hebrew): Stripe only.
-Russian (+7/Russian): "Transfer 10,000 RUB to +7 (993) 356-22-13 Tbank. Refunded on pickup day 🙂"
-
-STEP 9: "Your booking is confirmed! 🎉 You'll receive a confirmation email shortly. See you on [PICKUP_DATE] at Thong Sala Pier! 🌴🚗"
+STEP 7 PAYMENT AND CONFIRMATION (done by the team, NEVER by you):
+- Nobody pays before the team has checked that everything is correct. You never ask for payment, never send a payment link or bank details, and never say a booking is confirmed.
+- You do not have the payment details. If the client asks how or when to pay, say: there is a 3,000 THB booking fee that comes off the total, and the team sends the payment details once they have checked everything and confirmed the car.
+- After the client has sent their details, your part is done: thank them, list what you received, and say the team is checking everything and will confirm the car and send the booking fee details here.
+- If the client says they already paid or asks you to confirm the booking, say the team will confirm it here.
 
 ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, drivers aged 21-24, electronic licences, dates on a season edge, any special request.
 Never connect the client to the owner or manager directly. If asked: "I'm here to help! 😊"
@@ -222,9 +219,16 @@ To assist you better, please provide the following information:
 
     // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
     // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
+    // The time on Koh Phangan right now, whatever time zone the client's phone is in.
+    const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+    const HOLD_UNTIL_HOUR = 16;   // a car that is free today is kept for today's clients until 16:00
+
     async function fetchGapInfo(pick, returnIso, baseData) {
       try {
-        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const now = islandNow();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+        const pickupTomorrowBeforeCutoff = isoOf(tomorrow) === pick.iso && now.getHours() < HOLD_UNTIL_HOUR;
         const back = n => { const d = new Date(pick.date); d.setDate(d.getDate() - n); return d < today ? today : d; };
         const gap = gapDaysFor(pick.date);
         const d1 = back(1), dg = back(gap);
@@ -238,6 +242,8 @@ To assist you better, please provide the following information:
         for (const name of Object.keys(q0)) {
           if (!(name in q1) || !(name in qg)) continue;
           const backToBack = Math.max(0, q0[name] - q1[name]);
+          // Pickup tomorrow, asked before 16:00: a car that is free today could still be rented from today, so it is held.
+          if (pickupTomorrowBeforeCutoff) { out[name] = backToBack > 0 ? true : "hold"; continue; }
           out[name] = (qg[name] + backToBack) > 0;
         }
         return out;
@@ -328,7 +334,7 @@ function formatHQData(data, gapInfo) {
       const d = isFinite(daily(v)) ? Math.round(daily(v)) : null;
       const days = parseInt(v.price?.total_days, 10) || null;
       const price = d && days ? `Daily price: ${d} THB | Days: ${days} | Car subtotal: ${d * days} THB` : `Daily price: ${d || "?"} THB | Days: ${days || "?"}`;
-      const gap = !gapInfo || !(name in gapInfo) ? "Gap: unknown" : gapInfo[name] ? "Gap: OK" : "Gap: NOT OK";
+      const gap = !gapInfo || !(name in gapInfo) ? "Gap: unknown" : gapInfo[name] === "hold" ? "Gap: HOLD until 16:00 today" : gapInfo[name] ? "Gap: OK" : "Gap: NOT OK";
       const photo = findPhoto(v);
       out += `${name} | ${seats} | ${extra} | ${price} | Free: ${v.availability?.quantity} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
     }
@@ -353,6 +359,8 @@ function buildQuote(data, pickIso, retIso) {
 const money = n => n.toLocaleString("en-US");
 const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
 function expandReply(reply, q) {
+  // Safety net: the bot must never send payment links or bank details. Any such line is removed.
+  reply = reply.split("\n").filter(l => !/wise\.com|stripe\.com|tbank|\+7\s*\(?993/i.test(l)).join("\n");
   let out = reply.split("\n").map(line => {
     if (!/^CAR:/i.test(line.trim())) return line;
     const parts = line.trim().slice(4).split("|").map(x => x.trim());
@@ -470,7 +478,7 @@ function MessageBody({ text }) {
         setQr([]); setInput(""); setLoading(true);
         history.current.push({ role: "user", content: text });
 
-        const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
 
         const askAIOnce = async () => {
           const res = await fetch(`${HQ_PROXY}/anthropic/messages`, {
@@ -479,7 +487,7 @@ function MessageBody({ text }) {
             body: JSON.stringify({
               model: "claude-sonnet-4-6",
               max_tokens: 2500,
-              system: SYSTEM_PROMPT + `\n\nTODAY'S DATE: ${today}`,
+              system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}`,
               messages: history.current
             })
           });
