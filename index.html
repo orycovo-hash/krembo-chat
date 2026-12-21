@@ -80,7 +80,7 @@ Price layout for EACH car (one item per line, numbers with thousands commas):
 + [N] child seats = [seats total] THB   (only when child seats are needed)
 Total: [total] THB
 + 10,000 THB refundable deposit. No credit cards 💳
-The data gives the daily price, the days and the car subtotal for each car: copy them exactly, never mix them up. Add the total carefully.
+The data gives the daily price, the days and the car subtotal for each car, and the child seat price per seat for this rental: copy them exactly, never mix them up. Add the total carefully.
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
 When child seats are needed, include them inside each car's price as its own line ("+ 2 child seats = 2,000 THB") before the Total. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
 7-seater for groups over 5 or families with 3+ child seats.
@@ -117,7 +117,8 @@ GAP RULE (internal, never explain it to the client):
 - The availability data is already checked against HQ for this. Each car line ends with "Gap: OK", "Gap: NOT OK" or "Gap: unknown".
 - Only offer cars marked "Gap: OK".
 - "Gap: NOT OK": do not offer the car. In HIGH season, if no suitable car is OK, do not refuse the client: say you are checking with the team, and ask the team for an exception. In LOW season, when it is quiet, any gap can be fine: check with the team.
-- "Gap: unknown": you may show the car, but say the team will confirm it.
+- "Gap: unknown": you may show the car, and say only that the team will confirm the car.
+- Never use the word "gap" with the client and never mention this check.
 - The check is automatic and can miss things, so before taking a booking fee always tell the client the team is confirming the car.
 
 GROUP SIZE: Baby + seat = full seat. 3+ car seats → always recommend 7-seater (mention luggage + pram). Never offer 5-seater if won't fit safely.
@@ -226,7 +227,9 @@ To assist you better, please provide the following information:
         const back = n => { const d = new Date(pick.date); d.setDate(d.getDate() - n); return d < today ? today : d; };
         const gap = gapDaysFor(pick.date);
         const d1 = back(1), dg = back(gap);
-        if (isoOf(d1) === pick.iso) return null;               // pickup is today: nothing before it to check
+        if (isoOf(d1) === pick.iso) {                           // pickup is today: no earlier days left to sell, so every free car fits
+          const all = {}; Object.keys(qtyByClass(baseData)).forEach(n => { all[n] = true; }); return all;
+        }
         const [r1, rg] = await Promise.all([fetchHQAvailability(isoOf(d1), returnIso), fetchHQAvailability(isoOf(dg), returnIso)]);
         if (!r1 || !rg) return null;
         const q0 = qtyByClass(baseData), q1 = qtyByClass(r1), qg = qtyByClass(rg);
@@ -303,6 +306,8 @@ function formatHQData(data, gapInfo) {
     const daily = v => parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount) || Infinity;
     const sorted = [...classes].sort((x, y) => daily(x) - daily(y));
     let out = "[HQ AVAILABILITY DATA] (only cars free for these dates, sorted cheapest first)\n";
+    const rentalDays = parseInt(sorted[0]?.price?.total_days, 10);
+    if (rentalDays) out += `Child seat price for this rental: ${Math.min(rentalDays * 100, 1000)} THB per seat (100 THB x ${rentalDays} days, capped at 1,000).\n`;
     for (const v of sorted) {
       const name = v.vehicle_class?.label || "Vehicle";
       const labels = (v.vehicle_class?.features || []).map(f => f.label || "");
