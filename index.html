@@ -78,17 +78,15 @@ DELIVERY:
 STEP 3 CARS: When [HQ AVAILABILITY DATA] is present, use it to show real vehicle classes and prices.
 - NEVER suggest or name a car without showing its price.
 - List cars from CHEAPEST to MOST EXPENSIVE.
-- For each car: if the data has a photo, put "PHOTO: [url]" on its own line FIRST, then the car and price line.
-Price layout for EACH car (one item per line, numbers with thousands commas):
-[Car name]
-[daily price] THB/day x [days] days = [car subtotal] THB
-+ 350 THB cleaning fee
-+ [N] child seats = [seats total] THB   (only when child seats are needed)
-Total: [total] THB
-+ 10,000 THB refundable deposit. No credit cards 💳
-The data gives the daily price, the days and the car subtotal for each car, and the child seat price per seat for this rental: copy them exactly, never mix them up. Add the total carefully.
+HOW TO SHOW A CAR AND ITS PRICE (the system does the maths, not you):
+- To show a car, write a line that contains ONLY:   CAR: [exact car name from the data]
+- When N child seats are needed, write:   CAR: [exact car name] | seats=N
+- The system replaces that line with the car's photo, its name and the full price: daily price x days, cleaning fee, child seats, total and deposit. It is always correct.
+- NEVER write a car's subtotal, total, cleaning fee, seat total or deposit line yourself, and never do sums. Do not write the car name again above or below the CAR line.
+- You may mention a daily price in a sentence ("the Mirage is 980 THB/day"), copied exactly from the data. For any total, use a CAR line.
+- When the client picks a car or asks for the full price, show it again with a CAR line.
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
-When child seats are needed, include them inside each car's price as its own line ("+ 2 child seats = 2,000 THB") before the Total. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
+When child seats are needed, add " | seats=N" to every CAR line, so the seats are inside each car's price. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
 7-seater for groups over 5 or families with 3+ child seats.
 
 WHICH CARS TO SHOW:
@@ -113,7 +111,8 @@ CHECK YYYY-MM-DD YYYY-MM-DD
 - If you do not know both dates yet, ask the client for them.
 - ALWAYS CONFIRM BY DATES. Clients often count days differently. Whenever the client gives a length instead of two exact dates ("3 days", "14 days", "2 weeks", "1 month", "a week from Friday"), or the wording is unclear in any way, do NOT send CHECK yet. First confirm the start and finish in one short question with exact dates, for example: "Just to confirm, pickup 21 December and return 24 December?". Send CHECK only after the client confirms or corrects the dates.
 - When the client already gave two exact dates, no question is needed: send CHECK straight away.
-- When you show the cars, always state the exact dates and number of days you used at the top, so the client can correct you.
+- RENTAL DATES ARE FILLED IN BY THE SYSTEM. Once you have the data, never type the rental dates or the number of days yourself. Write these three tokens exactly, and the system puts in the right values: [PICKUP_DATE]  [RETURN_DATE]  [DAYS]. Example: "Here are the cars for [PICKUP_DATE] to [RETURN_DATE] ([DAYS] days)". Use them every time you mention the rental dates: in the car list, in summaries, in the booking confirmation. The only dates you type yourself are in the confirmation question before CHECK.
+- When you show the cars, always state the dates and number of days at the top with those tokens, so the client can correct you.
 - Questions like "do you have a truck?", "which 7 seaters do you have?", "how many trucks?" are availability questions: answer them yourself from the data (send CHECK first if you have no data for their dates). Say which car types are free for their dates, with prices. You do not know how many cars of each type there are, so never give a number of cars; just say which types are available.
 - NEVER tell the client you are "checking availability", "checking with the team" for availability, or to wait for options: you get availability instantly with CHECK. Only real exceptions go to the team (see ESCALATE), and then say plainly that the team will reply here.
 
@@ -176,7 +175,7 @@ Most: "3,000 THB booking fee needed (comes off total).
 Israeli (+972/Hebrew): Stripe only.
 Russian (+7/Russian): "Transfer 10,000 RUB to +7 (993) 356-22-13 Tbank. Refunded on pickup day 🙂"
 
-STEP 9: "Your booking is confirmed! 🎉 You'll receive a confirmation email shortly. See you on [date] at Thong Sala Pier! 🌴🚗"
+STEP 9: "Your booking is confirmed! 🎉 You'll receive a confirmation email shortly. See you on [PICKUP_DATE] at Thong Sala Pier! 🌴🚗"
 
 ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, drivers aged 21-24, electronic licences, dates on a season edge, any special request.
 Never connect the client to the owner or manager directly. If asked: "I'm here to help! 😊"
@@ -332,6 +331,50 @@ function formatHQData(data, gapInfo) {
   } catch(e) { return null; }
 }
 
+// Exact prices and dates, taken from HQ. The AI only says which car to show; these functions write the numbers.
+function buildQuote(data, pickIso, retIso) {
+  const cars = {}; let days = null;
+  (data?.data?.applicable_classes || []).forEach(v => {
+    if (!(v.availability?.quantity > 0)) return;
+    const name = v.vehicle_class?.label; if (!name) return;
+    const daily = Math.round(parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount));
+    const d = parseInt(v.price?.total_days, 10);
+    if (!daily || !d) return;
+    days = days || d;
+    cars[name.toLowerCase().trim()] = { name, daily, days: d, photo: findPhoto(v) };
+  });
+  return { pickIso, retIso, days, cars };
+}
+const money = n => n.toLocaleString("en-US");
+const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+function expandReply(reply, q) {
+  let out = reply.split("\n").map(line => {
+    const m = line.trim().match(/^CAR:\s*(.+?)\s*(?:\|\s*seats\s*=\s*(\d+))?\s*$/i);
+    if (!m) return line;
+    const car = q && q.cars[m[1].toLowerCase().trim()];
+    if (!car) return `${m[1]}: the team will confirm the price 🙏`;
+    const seats = parseInt(m[2] || "0", 10);
+    const seatEach = Math.min(car.days * 100, 1000);
+    const sub = car.daily * car.days;
+    const total = sub + 350 + seats * seatEach;
+    return [
+      car.photo ? `PHOTO: ${car.photo}` : null,
+      car.name,
+      `${money(car.daily)} THB/day x ${car.days} days = ${money(sub)} THB`,
+      "+ 350 THB cleaning fee",
+      seats ? `+ ${seats} child seat${seats > 1 ? "s" : ""} = ${money(seats * seatEach)} THB` : null,
+      `Total: ${money(total)} THB`,
+      "+ 10,000 THB refundable deposit. No credit cards 💳",
+      ""
+    ].filter(x => x !== null).join("\n");
+  }).join("\n");
+  const put = (token, value) => { out = out.split(token).join(value); };
+  put("[PICKUP_DATE]", q ? longDate(q.pickIso) : "your pick-up date");
+  put("[RETURN_DATE]", q ? longDate(q.retIso) : "your return date");
+  put("[DAYS]", q && q.days ? String(q.days) : "");
+  return out;
+}
+
 async function fetchHQSeasons() {
       try {
         const res = await fetch(`${HQ_PROXY}/car-rental/seasons?brand_id=1`);
@@ -375,6 +418,7 @@ function MessageBody({ text }) {
       const [qr, setQr] = useState(["I want to book a car 🚗", "What cars do you have?", "Where do I pick up the car?", "What are your prices?"]);
       const [hqStatus, setHqStatus] = useState("checking");
       const history = useRef([{ role: "assistant", content: GREETING }]);
+      const quoteRef = useRef(null);   // the last availability answer from HQ: dates, days, cars and prices
       const bottomRef = useRef(null);
       const inputRef = useRef(null);
 
@@ -453,6 +497,7 @@ function MessageBody({ text }) {
             if (!(retIso > pickIso)) return "[HQ AVAILABILITY DATA]\nThe return date must be after the pickup date. Ask the client for the dates again.\n[END HQ DATA]";
             const hqData = await fetchHQAvailability(pickIso, retIso);
             if (!hqData) return NO;
+            quoteRef.current = buildQuote(hqData, pickIso, retIso);
             const gapInfo = await fetchGapInfo(pick, retIso, hqData);
             return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}`);
           } catch(e) { return NO; }
@@ -470,7 +515,9 @@ function MessageBody({ text }) {
           if (!reply || /CHECK\s+\d{4}-\d{2}-\d{2}/.test(reply)) reply = "Sorry, something went wrong! Please text us on WhatsApp: +66 65 054 8921 🙏";
           const sendTerms = /^\s*SEND_TERMS\s*$/m.test(reply);
           if (sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏";
+          // The AI's own words go into the history; the client sees the version with exact prices and dates filled in.
           history.current.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note, the 'please read (especially No.4)' note, and the list of details needed to continue.]" : reply });
+          reply = expandReply(reply, quoteRef.current);
           setLoading(false);
           typeMessage(reply, new Date());
           const typingMs = reply.split(" ").length * 40 + 100;
