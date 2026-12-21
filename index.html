@@ -77,6 +77,14 @@ Format: "[Car name] — [price] THB/day x [days] days + 350 cleaning = [total] T
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Never start a message with seats and never put seats before the cars.
 The car lines show the car price WITHOUT seats. Only AFTER the car list, add one short "Child seats (add-on)" part: which seat each child gets, the price, and the seats total to add to any car. When the client picks a car, give the full total including seats.
 7-seater for groups over 5 or families with 3+ child seats.
+
+WHICH CARS TO SHOW:
+- SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default, to anyone.
+- By default start from the Hatchback classes and go up (cheapest first), and always try to guide the client a little higher: more space, stronger engine.
+- Families with children travel with much more luggage (suitcases, stroller): show bigger cars, and show cars WITH Isofix first. If a car you show has no Isofix, say clearly that it has no Isofix.
+- Only if the client asks for something cheaper or smaller: you may then show the Mitsubishi Mirage / Mirage Plus, and always warn that there may not be enough space for the suitcases (and stroller). After the warning it is their choice.
+- Celerio Manual Transmission and Celerio Plus have a very small 1.0 litre engine. Never offer them yourself. With 4 or more people in the car they are NOT possible at all: the engine is too weak. Say so politely and offer the next car up. With 1 to 3 people, and only if the client asks for the cheapest car or for a Celerio by name, you may show them, with a clear warning about the weak engine and the small luggage space.
+- Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
 If there is no HQ data, do not invent cars or prices: say you're checking availability with the team.
 
 DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return later than 11:00 on the last day = new day = extra charge. Catch this proactively always.
@@ -248,7 +256,12 @@ function formatHQData(data) {
       const totalDays = v.price?.total_days || "?";
       const avail = (v.availability?.quantity > 0) ? "Yes" : "No";
       const photo = findPhoto(v);
-      out += `${name} | ${seats} | ${dailyDisplay} THB/day | ${totalDays} days | Available: ${avail}${photo ? ` | Photo: ${photo}` : ""}\n`;
+      const feats = (v.vehicle_class?.features || []).map(f => (f.label || "").toLowerCase());
+      const isofix = feats.some(f => f.includes("isofix")) ? "Isofix: yes" : "Isofix: NO";
+      const gear = feats.some(f => f.includes("manual")) ? "Manual" : feats.some(f => f.includes("automatic")) ? "Automatic" : "";
+      const bags = (v.vehicle_class?.features || []).map(f => f.label || "").find(f => /suitcase/i.test(f)) || "";
+      const extra = [isofix, gear, bags].filter(Boolean).join(" | ");
+      out += `${name} | ${seats} | ${extra} | ${dailyDisplay} THB/day | ${totalDays} days | Available: ${avail}${photo ? ` | Photo: ${photo}` : ""}\n`;
     }
     return out + "[END HQ DATA]";
   } catch(e) { return null; }
