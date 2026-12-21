@@ -75,13 +75,13 @@ STEP 3 CARS: When [HQ AVAILABILITY DATA] is present, use it to show real vehicle
 - For each car: if the data has a photo, put "PHOTO: [url]" on its own line FIRST, then the car and price line.
 Price layout for EACH car (one item per line, numbers with thousands commas):
 [Car name]
-[price] THB/day x [days] days = [car subtotal] THB
+[daily price] THB/day x [days] days = [car subtotal] THB
 + 350 THB cleaning fee
 + [N] child seats = [seats total] THB   (only when child seats are needed)
 Total: [total] THB
 + 10,000 THB refundable deposit. No credit cards 💳
-The data gives the car subtotal for you. Add it up carefully.
-ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Never start a message with seats and never put seats before the cars.
+The data gives the daily price, the days and the car subtotal for each car: copy them exactly, never mix them up. Add the total carefully.
+ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
 When child seats are needed, include them inside each car's price as its own line ("+ 2 child seats = 2,000 THB") before the Total. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
 7-seater for groups over 5 or families with 3+ child seats.
 
@@ -129,7 +129,7 @@ DRIVERS:
 
 DEPOSIT & INSURANCE: 10,000 THB refundable deposit for every car (15,000 THB for drivers 21-24). The deposit is also the deductible. After an accident, the renter's total cost (excess plus lost rental days) is capped at 10,000 THB.
 
-STEP 4 T&Cs (send automatically after price):
+STEP 4 T&Cs (send as soon as the client has chosen a car. Never in the same message as the car list: that message must stay short):
 "TERMS AND CONDITIONS
 - Drivers: 25+ years old, licence in English (home licence or International Driving Permit), present the original physical licence at pickup
 - No smoking: 4,000 THB fee if violated
@@ -303,7 +303,7 @@ function formatHQData(data, gapInfo) {
       const extra = [isofix, gear, bags].filter(Boolean).join(" | ");
       const d = isFinite(daily(v)) ? Math.round(daily(v)) : null;
       const days = parseInt(v.price?.total_days, 10) || null;
-      const price = d && days ? `${d} THB/day x ${days} days = ${d * days} THB` : `${d || "?"} THB/day | ${days || "?"} days`;
+      const price = d && days ? `Daily price: ${d} THB | Days: ${days} | Car subtotal: ${d * days} THB` : `Daily price: ${d || "?"} THB | Days: ${days || "?"}`;
       const gap = !gapInfo || !(name in gapInfo) ? "Gap: unknown" : gapInfo[name] ? "Gap: OK" : "Gap: NOT OK";
       const photo = findPhoto(v);
       out += `${name} | ${seats} | ${extra} | ${price} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
@@ -422,7 +422,7 @@ function MessageBody({ text }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               model: "claude-sonnet-4-6",
-              max_tokens: 1024,
+              max_tokens: 2500,
               system: SYSTEM_PROMPT + `\n\nTODAY'S DATE: ${today}`,
               messages: apiMsgs
             })
