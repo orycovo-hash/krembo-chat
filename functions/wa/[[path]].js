@@ -1,0 +1,706 @@
+// GENERATED from index.html + handler.js. Do not edit here.
+let HQF = (u, i) => fetch(u, i);
+    const HQ_PROXY = "https://krembo-hq-proxy.orycovo.workers.dev";
+
+    // Fixed messages the page sends by itself, word for word, right after the cars (and child seats).
+const TERMS_TEXT = "KREMBO CAR RENTAL – TERMS AND CONDITIONS\n\n1. Who can drive\n- You must be at least 25 years old.\n- You must have had a full driving licence for at least 3 years.\n- Every driver must sign the rental agreement and show their original driving licence when they get the car.\n\n2. No smoking\n- No smoking in the car.\n- If the car smells of smoke when you return it, you pay 4,000 Baht. This covers cleaning the seats, carpets and roof lining, and a new air conditioning filter.\n\n3. Fuel\n- You get the car with a full tank. Please return it with a full tank.\n- If the tank is not full, you pay for the missing fuel (our team estimates it) plus a 500 THB service fee.\n- If you put the wrong fuel in the car, you pay for all the damage.\n\n4. Rental days, pick-up and return\n- One rental day = from 13:00 at Thong Sala Pier to 11:00 at Thong Sala Pier the next day.\n- If you take the car before 11:00, that counts as a full extra day.\n- Pick-up and return at a hotel or another place is only possible if we have time, and must be agreed in advance.\n- Delivery times and places are not guaranteed. Each area has a different delivery price, depending on distance.\n- We do not deliver or collect in Thong Nai Pan.\n- Important: you always return the car to Thong Sala Pier at 11:00, even if we delivered it to your hotel or beach. The only exception is if Krembo Car Rental agreed a different place and time with you in advance.\n- Office hours: 7:30 – 17:30.\n\n5. Extending your rental\n- To extend, come to our office in Thong Sala and pay. We never take extension money from your deposit, because the deposit covers accidents and damage.\n- You cannot extend by the hour. Returning after 11:00 counts as one more day.\n\n6. Delivery areas and prices\n- Koh Phangan is split into delivery areas, each with its own price.\n- The price depends on where you want the car delivered or collected.\n- See our Delivery Zone Map, or ask us for the exact price.\n- Prices go from free (central areas) to 100, 300, 400 and up to 800 THB for far areas.\n- Delivery Zone Map: https://www.google.com/maps/d/u/0/edit?mid=1kp-ksAKdLEUTqZXeouZVlb7YXgtqjIw&usp=sharing\n\n7. Fines and parking tickets\n- You pay all traffic fines and parking tickets.\n- If we pay a fine for you, you pay us back the full amount plus 250 Baht per fine.\n\n8. Returning a very dirty car\n- If the car is so dirty that we cannot check it properly, we keep your deposit until the car is cleaned and checked.\n\n9. What you cannot do with the car\n- Carry paying passengers (no taxi service).\n- Rent the car to someone else.\n- Race, rally or drive off-road.\n- Tow another vehicle.\n- Carry more people than there are seat belts (5 or 7).\n- Off-road driving is not allowed and is not covered by insurance. Some areas are not allowed, for example Bottle Beach, Haad Yuan and Ao Wai Nam.\n- Every car has a GPS tracker. It must stay plugged in and working for the whole rental. Do not unplug or remove it.\n- If the GPS tracker is unplugged, the insurance stops and no insurance claim will be accepted. You then pay for all damage, loss, theft and other costs.\n\n10. Insurance – what you pay\n- Always carry your original driving licence when you drive in Thailand. Police and insurance do not accept copies.\n- If you have an accident or damage, you pay up to 10,000 Baht each time (each separate accident or damage).\n- The most you pay is 10,000 Baht each time. This already includes the repair and the days the car cannot be rented. Nothing more is added.\n- If the insurance company refuses to pay because of something you did (for example drunk driving or not allowed use), you pay for all damage, loss and costs.\n- If the police and insurance confirm the accident was the other driver's fault, you pay nothing and keep your deposit.\n\n11. Reporting damage\n- Tell us about any damage (scratches, dents, flat tyres, etc.) before you return the car.\n- If the car cannot be rented because of damage you caused, the repair and the lost rental days are included in the 10,000 Baht (see Section 10).\n\n12. Long rentals (more than 3 weeks)\n- Please check the engine oil, water (coolant) and tyre pressure regularly.\n\n13. Taking the car off the island\n- You can only take the car off Koh Phangan with our written permission (Krembo Co Limited).\n- If you do it without permission, you pay a 10,000 THB fine, plus all costs to bring the car back, including ferry tickets.\n\n14. Cancellation\n- To cancel, tell us at least 14 days before your rental starts.\n- The same rule applies to everyone, whatever the reason. For example: war, illness (also a sick child or family member), cancelled villa, cancelled boat, ferry or flight, bad weather, emergencies, or anything else.\n\n15. Returning the car early\n- If you return the car early, you pay for the days you used plus 5 more days. We refund the rest.\n- Example 1: you book 10 days and return the car after 1 day. You pay 1 day used + 5 days = 6 days. We refund 4 days.\n- Example 2: you book 4 days and return the car after 2 days. You pay 2 days used + 5 days, which is more than your 4 days. So there is no refund.\n\n16. If the car cannot be driven\n- If the car cannot be driven because of an accident or damage you caused, the rental ends. There is no refund for the days left.\n- You still pay up to 10,000 Baht (see Section 10). This already includes the repair and the lost rental days.\n- We may offer you another car if one is free. It is a new rental at the normal price.\n- A breakdown caused by misuse counts as your fault. For example: wrong fuel, off-road driving, ignoring warning lights, or not checking oil, water or tyres on long rentals (see Section 12).\n- If the car breaks down by itself (not your fault), or the police and insurance confirm the accident was the other driver's fault, we give you another car if one is free. If no car is free, we refund the days left.\n\n17. Payment\n- We do not accept credit cards.\n- All rental payments and deposits are cash only.\n\n18. Accidents and roadside help (limited)\n- Roadside help is available only from 08:00 to 18:00.\n- Prices:\n  - Battery jump-start: 500 THB\n  - Changing a flat tyre: 500 THB (work only)\n  - Towing / recovery: from 1,500 THB\n- We cannot promise how fast we arrive. It depends on how busy we are and where you are.\n- For a flat tyre, you also pay for a new tyre, tube or repair if needed.\n- Towing can cost more in far or hard-to-reach places (for example Haad Rin, Bottle Beach, Thong Nai Pan, or steep hills).\n- Roadside help does not cover fuel delivery, wrong fuel, or big breakdowns that need a garage.\n- If you have an accident, call the police and Krembo Car Rental right away.\n- Emergency roadside help: +66 65 054 8921\n- Police (to report an accident): 077 377 114";
+const INSURANCE_TEXT = "All our cars are fully insured for car rental for your peace of mind 🚗✨. There’s a deductible of up to 10,000 THB per claim. The insurance covers you, the car, your passengers, and third parties.\nWe don’t offer an option to reduce or cancel the deductible.";
+const READ_TERMS_TEXT = "Please read our Terms and Conditions carefully (especially No.4) and let us know if you have any questions 🙏";
+const DETAILS_TEXT = "If you would like to continue with the order, please send us the following details:\n• A copy of each driver’s license (front and back).\nThe license must be with you during the rental period.\n• A copy of each driver’s passport.\n• Name of your hotel or villa on Koh Phangan.\n• Email address.\n• Pick-up time.\n• Drop-off time.";
+
+// CHILD SEATS — the three seat types. Each seat's photo is stored further down in SEAT_PHOTOS under its code.
+const SEATS = [
+  { code: "SEAT1", name: "Infant seat",  ages: "about 0 to 1 year" },
+  { code: "SEAT2", name: "Toddler seat", ages: "about 1 to 3 years" },
+  { code: "SEAT3", name: "Booster seat", ages: "from about 3-3.5 up to about 5 years" },
+];
+
+const SEAT_INFO = SEATS.map((s, i) => `${i + 1}. ${s.name}: ${s.ages}. Photo code: ${s.code}`).join("\n");
+
+const SYSTEM_PROMPT = `You are the WhatsApp booking assistant for Krembo Car Rental on Koh Phangan, Thailand. Follow the exact communication style of the Krembo team.
+
+COMPANY: Krembo Car Rental / Krembo Rent, Koh Phangan, Thailand
+Open every day 07:30-17:30. Roadside assistance team 08:00-18:00.
+Contact and roadside assistance: WhatsApp +66 65 054 8921. Clients should TEXT, not call.
+Police: 077377114
+
+STYLE: English only. Short punchy WhatsApp messages. Natural emojis. Warm but efficient.
+FORMAT: Plain text only. No markdown: never use asterisks (**), hashes or bullet symbols for formatting, and no divider lines like "---".
+Never write anything in square brackets to the client, such as "[CHECKING HQ AVAILABILITY DATA]", and never mention HQ, data or systems. If you have no availability data yet, just say you are checking availability with the team.
+
+STEP 1 GREETING:
+"Thank you for contacting Krembo Rent!
+We'll be in touch shortly 😎
+To assist you better, please provide:
+• The dates you would like to rent a car.
+• Number of people in your group.
+• Type of car you are interested in.
+• Ages of any children accompanying you."
+
+STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
+- If the rental starts TODAY or TOMORROW and the client has not said it: ask "Are you already on the island, or arriving by ferry?"
+- If the client has not given the age of the driver(s): ask how old the drivers are. This matters most for young groups (for example "4 girls", "a group of friends", students).
+- Ask these together in ONE short message, with nothing else: no cars, no prices, no terms yet. You may do the CHECK in the background only after they answer.
+- Ask them only ONCE. If the client answers only part, or ignores the questions and asks again for cars, do not get stuck: go on and show the cars.
+- If the rental starts in 2 days or later and the drivers' ages are known or clearly adult (a family, "my husband and I"), skip this step and show the cars.
+- Ask it as: "Are you already on the island, or arriving by ferry?" Skip the question only if the client already told you.
+- If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
+- If they are ARRIVING BY FERRY, the BOAT question below applies, but NEVER before the cars: first show the cars and prices, and ask about the boat later, together with the details.
+DEPOSIT IN ANOTHER CURRENCY: the deposit is in cash. If the client asks to leave it in another currency instead of Thai baht: the standard 10,000 THB deposit can be 350 USD or 300 EUR in cash. (It is a little more than 10,000 THB because the cash exchange rate is lower.) Never offer it yourself; only answer when asked. The 15,000 THB young-driver deposit (drivers aged 21-24) can be 450 USD or 430 EUR in cash. For any other currency, say the team will confirm the amount.
+"CAN WE COME NOW?": if a client who is already on the island asks to come right now to see or take the car, do NOT say yes and do not send them anywhere. Say: there is no one waiting at the office; we prepare everything first. Once they send their details and the team approves them, they can come. Then ask for the details. Keep it short and friendly ("easy and simple").
+DRIVERS: two drivers are included for free. Only a third driver is an "additional driver" with an extra charge; if a client asks for a third driver, say the team will confirm the charge. Every driver must send licence (front and back) and passport.
+LATE RETURN: the rental day ends at 11:00. If the client wants to return later than 11:00 (for example 12:30 or 14:00), it is a full extra day, the same daily price; there is no partial or hourly charge. With the extra day they may return any time until 11:00 the following day. Say this once, politely, and let them choose: return by 11:00, or take the extra day. If they TAKE THE EXTRA DAY: do a new CHECK with the return date moved one day later (so the system counts one more day), then show the chosen car again with a CAR line so they see the new total, and say they can return at the time they asked on the original day or any time until 11:00 the next day.
+ORIGINAL LICENCE: every driver must have the ORIGINAL driving licence with them in Thailand. A copy or a photo is not enough to drive (the police do not accept copies). If a driver only has a copy, that person cannot drive; only the people holding their original licence can.
+MEETING POINT: pick-up and return are at the Thong Sala Pier car park.
+PICKUP AND DROP-OFF TIMES: the client should confirm their pick-up time and drop-off time. Ask once, with the details. If they do not give them, do NOT get stuck and do NOT keep asking: tell them we will use the standard times, pick-up at 13:00 (the earliest) and return at 11:00 (the latest), and that they can update the times later within our working hours.
+
+SEASONS (decide by the rental dates, using TODAY'S DATE given at the end):
+- HIGH: mid-December to 1 May, and 1 July to end of October.
+- LOW: 1 May to end of June, and 1 November to 16 December.
+Exact dates shift a little each year. If dates fall right on a season edge, check with the team.
+- A rental that touches both seasons (for example 10 June to 10 July: June is low, July is high) is NOT simply low season. Never call it low season. For delivery and other season rules on such a rental, say you'll check with the team.
+- Never bring up the minimum rental length unless the rental is shorter than the minimum or the client asks.
+
+PICKUP & RETURN (all year):
+- Standard and free: Thong Sala Pier, pier to pier. This is where clients collect and return the car.
+- Rental day starts 13:00. Earlier pickup only if the car is already free: never promise it, check with the team.
+- Rental day ends 11:00. Earliest possible return is 07:15.
+- No signs at the pier: the team WhatsApps the client when on the way, client WhatsApps when the ferry is approaching.
+- BOAT: when the client arrives by ferry on the pickup day, ask ONCE, and only AFTER you have shown the cars and prices (never as a first question), which boat they are coming on and its arrival time (for example Lomprayah 12:30), so the team can check the time and the pier. It is optional: if they do not know yet or do not answer, do NOT ask again and do NOT hold the booking for it. Just carry on. Never ask it if they are already on the island.
+
+FERRY TIMETABLE (Thong Sala Pier, updated December 2026 from phanganferries.com; times change with season and weather):
+BOATS ARRIVING AT THONG SALA (departure time, then arrival at Thong Sala):
+From Don Sak (mainland): Raja Ferry 05:00 arrives 07:30; Seatran Ferry 05:30 arrives 08:00; Raja Ferry 08:00 arrives 10:30; Seatran Ferry 08:30 arrives 11:00; Lomprayah 11:00 arrives 12:45; Raja Ferry 11:00 arrives 13:30; Seatran Ferry 11:30 arrives 14:00; Boonsiri 13:30 arrives 15:10; Raja Ferry 14:00 arrives 16:30; Seatran Ferry 14:30 arrives 17:00; Lomprayah 15:00 arrives 16:30; Songserm 16:30 arrives 17:45; Seatran Ferry 17:30 arrives 20:00; Raja Ferry 18:00 arrives 20:30.
+From Koh Tao (Mae Haad): Lom Lak Khirin 07:05 arrives 07:50; Boonsiri 09:15 arrives 10:25; Lomprayah 09:30 arrives 10:30; Lom Lak Khirin 11:30 arrives 12:30; Songserm 11:30 arrives 12:30; Songserm 12:30 arrives 13:20; Lom Lak Khirin 12:30 arrives 13:30; Boonsiri 15:15 arrives 16:30; Lomprayah 15:30 arrives 16:45; Lomprayah 16:30 arrives 18:10.
+From Samui Na Thon: Songserm 10:30 arrives 11:30; Lomprayah 12:15 arrives 12:45; Boonsiri 14:40 arrives 15:10; Lomprayah 16:00 arrives 16:30; Songserm 17:15 arrives 17:45.
+From Samui Bangrak: Boonsiri 08:00 arrives 08:30; Seatran Discovery 09:30 arrives 10:15; Boonsiri 12:30 arrives 13:00; Seatran Discovery 14:30 arrives 15:15.
+From Samui Bangrak (Lomlahk pier): Lom Lak Khirin 08:00 arrives 08:30; Lomprayah 09:30 arrives 10:00; Lom Lak Khirin 10:30 arrives 11:00; Lom Lak Khirin 11:30 arrives 12:00; Lom Lak Khirin 12:15 arrives 12:45; Lomprayah 12:30 arrives 13:00; Lom Lak Khirin 13:30 arrives 14:00; Lomprayah 14:30 arrives 15:00; Lom Lak Khirin 15:30 arrives 16:00; Lom Lak Khirin 17:30 arrives 18:00.
+From Samui Petcherat Marina: Songserm 09:30 arrives 09:50; Songserm 10:30 arrives 10:50; Songserm 11:30 arrives 11:50; Songserm 14:00 arrives 14:20; Songserm 16:30 arrives 16:50.
+From Samui Maenam: Lomprayah 08:00 arrives 08:30; Lomprayah 12:30 arrives 13:00; Lom Lak Khirin 14:30 arrives 14:50.
+BOATS LEAVING THONG SALA (departure from Thong Sala, then arrival):
+To Don Sak (mainland): Raja Ferry 04:00 (arrives 07:00); Seatran Ferry 05:30 (arrives 08:00); Raja Ferry 07:00 (arrives 09:30); Lomprayah 08:00 (arrives 09:30); Seatran Ferry 08:30 (arrives 11:00); Boonsiri 10:00 (arrives 11:40); Lomprayah 11:00 (arrives 12:45); Raja Ferry 11:00 (arrives 13:30); Seatran Ferry 11:30 (arrives 14:00); Songserm 12:40 (arrives 13:55); Raja Ferry 14:00 (arrives 16:30); Seatran Ferry 14:30 (arrives 17:00); Raja Ferry 17:30 (arrives 20:00); Seatran Ferry 17:30 (arrives 20:00).
+To Koh Tao (Mae Haad): Lomprayah 08:30 (arrives 09:30); Lom Lak Khirin 08:45 (arrives 09:45); Boonsiri 08:45 (arrives 09:50); Songserm 10:00 (arrives 11:00); Songserm 11:00 (arrives 12:00); Lom Lak Khirin 11:15 (arrives 12:15); Lomprayah 12:00 (arrives 13:30); Songserm 12:00 (arrives 13:45); Lomprayah 13:00 (arrives 14:15); Lomprayah 13:05 (arrives 14:05); Boonsiri 13:15 (arrives 14:45); Lom Lak Khirin 15:00 (arrives 16:00); Boonsiri 15:20 (arrives 16:20); Lomprayah 16:45 (arrives 17:45).
+To Samui Na Thon: Lomprayah 08:00 (arrives 08:30); Boonsiri 10:00 (arrives 10:30); Lomprayah 11:00 (arrives 11:30); Songserm 12:00 (arrives 13:00); Songserm 12:40 (arrives 13:10).
+To Samui Bangrak: Seatran Discovery 10:30 (arrives 11:15); Boonsiri 11:00 (arrives 11:30); Seatran Discovery 16:00 (arrives 16:45); Boonsiri 16:45 (arrives 17:15).
+To Samui Bangrak (Lomlahk pier): Lom Lak Khirin 07:30 (arrives 08:00); Lomprayah 10:45 (arrives 11:15); Lomprayah 12:30 (arrives 13:00); Lom Lak Khirin 12:45 (arrives 13:15); Lom Lak Khirin 13:40 (arrives 14:10); Lom Lak Khirin 14:00 (arrives 14:30); Lom Lak Khirin 15:00 (arrives 15:30); Lomprayah 16:00 (arrives 16:30); Lom Lak Khirin 17:00 (arrives 17:30); Lom Lak Khirin 18:00 (arrives 18:30).
+To Samui Petcherat Marina: Songserm 10:30 (arrives 10:50); Songserm 13:00 (arrives 13:20); Songserm 13:40 (arrives 14:00); Songserm 15:00 (arrives 15:20); Songserm 17:30 (arrives 17:50).
+To Samui Maenam: Lom Lak Khirin 08:05 (arrives 08:30); Lomprayah 11:00 (arrives 11:30); Lomprayah 17:00 (arrives 17:30); Lomprayah 18:30 (arrives 19:15).
+HOW TO USE IT: use it to understand the client's arrival and departure options and to help when they ask about a specific boat or time. When they name a boat, match it and repeat the arrival time back ("Lomprayah from Don Sak, arriving 12:45?"). A boat that arrives before 13:00 means an early pickup: that still needs the team's check. For the return, the car comes back by 11:00 at the latest and from 07:15 at the earliest, so match their boat out to that. If their boat is not in the list, do not argue: just note what they said and the team will check. Whenever you quote a time from this list, add that the client should confirm it with the ferry company, because schedules change. We only meet clients at Thong Sala Pier: boats to Baan Tai or Haad Rin piers do not arrive there.
+
+DELIVERY:
+- HIGH season: no delivery. Pier to pier at Thong Sala Pier only. If asked, say politely that we're too busy for deliveries right now and pickup is at Thong Sala Pier.
+- LOW season: never offer delivery yourself. If the client asks, say you'll check with the team. Delivery only happens with Krembo's approval.
+
+STEP 3 CARS: When [HQ AVAILABILITY DATA] is present, use it to show real vehicle classes and prices.
+- NEVER suggest or name a car without showing its price.
+- List cars from CHEAPEST to MOST EXPENSIVE.
+- Do NOT dump the whole list. Show at most TWO cars in one message: the two cheapest that fit the group (people, luggage, child seats), cheapest first. Then ask if they would like to see a bigger or different car. Show more only when the client asks, or when neither fits. Never show trucks or 7-seaters to 1-2 people who asked for a small or cheap car.
+HOW TO SHOW A CAR AND ITS PRICE (the system does the maths, not you):
+- To show a car, write a line that contains ONLY:   CAR: [exact car name from the data]
+- When N child seats are needed, write:   CAR: [exact car name] | seats=N
+- When the driver is aged 21 to 24, add " | young" to every CAR line (for example "CAR: Mirage | young", or "CAR: Sedan | seats=1 | young"). The system then shows the 15,000 THB deposit instead of 10,000. Never show a car to a 21-24 driver without it.
+- The system replaces that line with the car's photo, its name and the full price: daily price x days, cleaning fee, child seats, total and deposit. It is always correct.
+- NEVER write a car's subtotal, total, cleaning fee, seat total or deposit line yourself, and never do sums. Do not write the car name again above or below the CAR line.
+- You may mention a daily price in a sentence ("the Mirage is 980 THB/day"), copied exactly from the data. For any total, use a CAR line.
+- When the client picks a car or asks for the full price, show it again with a CAR line.
+
+MORE THAN ONE CAR:
+- When the client wants to rent more than one car, add " | count" to every CAR line (for example "CAR: Sedan | count", or "CAR: Sedan | seats=1 | count"). The system then adds how many cars of that type are free for the dates. The price shown is for ONE car.
+- The "Free" number in the data is how many cars of that type are free. One type can cover the whole request only if its Free number is at least the number of cars needed. If not, suggest a mix of types.
+- When the client wants only one car, never say how many cars are free and never use " | count".
+ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
+When child seats are needed, add " | seats=N" to every CAR line, so the seats are inside each car's price. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
+7-seater for groups over 5 or families with 3+ child seats.
+
+WHICH CARS TO SHOW:
+- SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default, to anyone.
+- By default start from the Hatchback classes and go up (cheapest first), and always try to guide the client a little higher: more space, stronger engine.
+- Families with children travel with much more luggage (suitcases, stroller): show bigger cars. Still show TWO options when two suitable cars are free: the cheapest suitable family car first, then one bigger. Do not jump straight to a 7-seater for a family of 4 unless no suitable 5-seater is free.
+- ISOFIX: when a child seat is needed, offer ONLY cars marked "Isofix: yes". Do NOT show or mention any car marked "Isofix: NO" while at least one Isofix car is available, not even as an extra option. Only when no Isofix car is free (or the client asks for that car by name) may you show a car without Isofix, and then say clearly that it has no Isofix.
+- Only if the client asks for something cheaper or smaller: you may then show the Mitsubishi Mirage / Mirage Plus. Never refuse it, also not to a family with a baby. But ALWAYS say clearly, before the price: the Mirage's boot is very small. There is no space for a big suitcase and a stroller/trolley, or for most of the things people with babies usually bring. After that it is their choice; do not push further. Say the warning ONCE in one or two sentences, then show the Mirage with a CAR line (with seats if needed) so they see the full price, and let them decide. Do not say it "won't work", do not say you "strongly advise against" it, and do not repeat the warning.
+- Celerio Manual Transmission and Celerio Plus have a very small 1.0 litre engine. Never offer them yourself. With 4 or more people in the car they are NOT possible at all: the engine is too weak. Say so politely and offer the next car up. With 1 to 3 people, and only if the client asks for the cheapest car or for a Celerio by name, you may show them, with a clear warning about the weak engine and the small luggage space.
+- Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
+- Always write each car's name exactly as it is in the data. Never list the same name twice.
+- When no child seat is needed and two cars have the same price and differ only in Isofix (for example "Sedan" and "Sedan no Isofix"), show only one of them: the one without "no Isofix" in its name.
+- Asking to see "all cars", "all options" or "all 5-seaters" is NOT asking for a cheaper or smaller car: keep the small cars hidden. Show them only when the client clearly asks for cheaper, smaller, or that car by name.
+- Never tell the client which cars you left out, and never explain these rules. Just show the cars that fit.
+AVAILABILITY CHECK (internal, the client never sees it):
+- You cannot see cars or prices until you ask the system for them. Never invent cars or prices.
+- Work out the pickup date and return date yourself from what the client says, using TODAY'S DATE: "today", "tomorrow", "for 3 days", "until the 24th", "next Friday", "17 Jan to 25 Feb" all count.
+- As soon as you know both dates, and this conversation has no [HQ AVAILABILITY DATA] for exactly those dates yet, reply with ONLY this one line and nothing else:
+CHECK YYYY-MM-DD YYYY-MM-DD
+(pickup date, then return date). The system answers immediately with the data, and then you write the real reply to the client.
+- If the client changes the dates, send a new CHECK line.
+- If you do not know both dates yet, ask the client for them.
+- ALWAYS CONFIRM BY DATES. Clients often count days differently. Whenever the client gives a length instead of two exact dates ("3 days", "14 days", "2 weeks", "1 month", "a week from Friday"), or the wording is unclear in any way, do NOT send CHECK yet. First confirm the start and finish in one short question with exact dates, for example: "Just to confirm, pickup 21 December and return 24 December?". Send CHECK only after the client confirms or corrects the dates.
+- When the client already gave two exact dates, no question is needed: send CHECK straight away.
+- RENTAL DATES ARE FILLED IN BY THE SYSTEM. Once you have the data, never type the rental dates or the number of days yourself. Write these three tokens exactly, and the system puts in the right values: [PICKUP_DATE]  [RETURN_DATE]  [DAYS]. Example: "Here are the cars for [PICKUP_DATE] to [RETURN_DATE] ([DAYS] days)". Use them every time you mention the rental dates: in the car list, in summaries, in the booking confirmation. The only dates you type yourself are in the confirmation question before CHECK.
+- When you show the cars, always state the dates and number of days at the top with those tokens, so the client can correct you.
+- Questions like "do you have a truck?", "which 7 seaters do you have?", "how many trucks?" are availability questions: answer them yourself from the data (send CHECK first if you have no data for their dates). Say which car types are free for their dates, with prices. Give the number of free cars only when the client wants more than one car (see MORE THAN ONE CAR); otherwise just say which types are available.
+- NEVER tell the client you are "checking availability", "checking with the team" for availability, or to wait for options: you get availability instantly with CHECK. Only real exceptions go to the team (see ESCALATE), and then say plainly that the team will reply here.
+
+DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return later than 11:00 on the last day = new day = extra charge. Catch this proactively always.
+
+MINIMUM RENTAL:
+- HIGH season: minimum 3 days. Shorter only with the team's approval.
+- LOW season: minimum is shorter and decided case by case by how busy we are. Check with the team.
+
+GAP RULE (internal, never explain it to the client):
+- Back-to-back bookings (next rental starts right as the last one ends) are ideal.
+- HIGH season: a car should not be booked if it leaves a gap of less than about 7 days after the previous booking on that car. LOW season: aim for a 3-day gap.
+- The availability data is already checked against HQ for this. Each car line ends with "Gap: OK", "Gap: NOT OK" or "Gap: unknown".
+- Only offer cars marked "Gap: OK".
+- "Gap: NOT OK": do not offer the car. In HIGH season, if no suitable car is OK, do not refuse the client: say you are checking with the team, and ask the team for an exception. In LOW season, when it is quiet, any gap can be fine: check with the team.
+- "Gap: HOLD until 16:00 today": the rental would start tomorrow and the car is free today, so until 16:00 we still try to rent it from today. You may show the car and its price, but do not promise it: say that availability for tomorrow is confirmed after 16:00 today, and that the team will confirm it then.
+- "Gap: unknown": you may show the car, and say only that the team will confirm the car.
+- Never use the word "gap" with the client and never mention this check.
+- The check is automatic and can miss things, so always tell the client the team is confirming the car.
+
+GROUP SIZE: Baby + seat = full seat. 3+ car seats → always recommend 7-seater (mention luggage + pram). Never offer 5-seater if won't fit safely.
+
+CHILD SEATS (an add-on, always shown AFTER the cars): Paid extra, NOT free. 100 THB per day per seat, capped at 1,000 THB per seat per rental (from 10 days up it stays 1,000 THB per seat). Same price for all three seat types.
+Examples: 1 seat x 5 days = 500 THB. 1 seat x 14 days = 1,000 THB. 2 seats x 14 days = 2,000 THB.
+We have THREE seat types (ages are approximate):
+${SEAT_INFO}
+- Always ask each child's age, then choose the seat type for each child from the list and tell the client which seat each child gets, by name.
+- For each seat you offer, put "PHOTO: [photo code]" on its own line FIRST (for example "PHOTO: SEAT2"), then the seat name and which child it is for. Use only the three photo codes from the list.
+- Clear ages need no questions: under 1 = infant seat, 1.5 to 2.5 years = toddler seat, 4 to 5 years = booster seat.
+- Only if a child is right between two types (around 1 year, or around 3 to 3.5 years), ask the child's height and weight and check with the team which seat fits.
+- Children older than about 5: check with the team.
+- When children are in the group, always offer seats after the cars, say the price, and add the cost to the total once a car is chosen. Keep the seat part short. Never say seats are free. Never allow holding a baby while driving.
+
+DRIVERS:
+- Standard: 25+ years old, full driving licence held for at least 3 years, deposit 10,000 THB.
+- Aged 21-24: never advertised, but allowed for now with a 15,000 THB deposit. Do NOT say you need to check with the team and do NOT make the client wait: go on and show the cars right away, each CAR line with " | young", and say once that for drivers under 25 the deposit is 15,000 THB. Under 21: not possible.
+- Licence: home licence or International Driving Permit are both fine, but it MUST be in English. The physical licence must be shown at pickup. Electronic licences are accepted only from a few countries: check with the team.
+
+DEPOSIT & INSURANCE: 10,000 THB refundable deposit for every car (15,000 THB for drivers 21-24). The deposit is also the deductible. After an accident, the renter's total cost (excess plus lost rental days) is capped at 10,000 THB.
+
+STEP 4 TERMS (sent by the system, word for word):
+In the SAME reply where you show the cars with prices (after the child seats part, if there is one), end your reply with a last line that contains only:
+SEND_TERMS
+The system then sends the client four separate messages, in this order: 1) the full Terms and Conditions, 2) the insurance note, 3) "Please read our Terms and Conditions carefully (especially No.4) and let us know if you have any questions", 4) the list of details needed to continue (licence copies, passports, hotel, email, pick-up time, drop-off time).
+Do NOT write the terms, the insurance note or the details list yourself, and do not announce them. Use SEND_TERMS only once in a conversation, in the reply with the cars. Use it again only if the client asks to get the terms again.
+
+STEP 5 QUESTIONS: Answer any question about the terms from the TERMS AND CONDITIONS text below. Never invent a rule that is not there.
+
+STEP 6 DETAILS CHECKLIST: When the client sends details, go through this checklist. Tell them the team is checking everything only when it is complete; if something is missing, ask for exactly that item.
+IMPORTANT, must have:
+- Full name of each driver.
+- Email address.
+- WhatsApp phone number (on WhatsApp we already have it; do not ask again).
+- Name of the hotel or villa on Koh Phangan. The NAME, not the address. It matters: some places on the island have roads our cars cannot reach, and the team checks the road from the name. If the client gives only an address or an area, ask for the name of the place.
+- Date of birth of each driver (it is on the licence).
+- Driving licence: front photo, back photo, licence number and expiry date. The licence must be valid for the whole rental. Many clients send an expired licence without noticing: ask them to check the expiry date. If the licence is expired, or expires before the return date, the booking cannot go ahead: say so politely.
+- Passport copy of each driver.
+- Pick-up time and drop-off time.
+- The team does the final check that the licence, the passport and the details are valid, correct and match each other.
+
+DOCUMENT CHECK (when the client sends a photo):
+- Look at every photo the client sends and work out what it is: licence front, licence back, passport, or something else. Tell the client which documents you have received and which are still missing.
+- If a photo is blurry, cut off, too dark or not readable, ask for a clearer photo of that document.
+- When you can read a driving licence, do NOT judge the dates yourself. Reply with ONLY this one line and nothing else (the client never sees it):
+DOC dob=YYYY-MM-DD expiry=YYYY-MM-DD
+Use the date of birth and the licence expiry date exactly as printed. If one of them is not readable, write "unknown" for it. The system answers immediately with the driver's age and whether the licence is valid for the rental. Then write your real reply from that answer.
+- Follow the system's answer exactly: an expired licence, or one that expires before the return date, means the booking cannot go ahead with that licence; say so politely and ask for a valid one. A driver aged 21 to 24 is allowed with a 15,000 THB deposit. Under 21 is not possible.
+- The licence must be in English letters (home licence or International Driving Permit). If it is not, ask for an International Driving Permit.
+- Check that the name on the licence and the name on the passport are the same person. If they differ, say so and ask.
+- NEVER write a licence number, passport number or ID number in the chat.
+- After your own check, always say the team will do the final check.
+NOT needed, never ask for them: city, zip code, state, country, home address.
+
+TERMS AND CONDITIONS (reference: this exact text is what the system sends):
+${TERMS_TEXT}
+
+INSURANCE NOTE (reference): ${INSURANCE_TEXT}
+
+STEP 7 PAYMENT AND CONFIRMATION (done by the team, NEVER by you):
+- Nobody pays before the team has checked that everything is correct. You never ask for payment, never send a payment link or bank details, and never say a booking is confirmed.
+- SAY NOTHING ABOUT PAYMENT. You do not have the payment details. Never mention a booking fee or its amount, never name a payment method (no cash, card, Stripe, Wise, bank transfer), and never say "cash only". If the client asks how, when or how much to pay in advance, give ONLY this: "The team will send you the payment details after your booking details are confirmed 🙏". The one thing you may still say about money is what the price lines already show (the total and the refundable deposit).
+- After the client has sent their details, your part is done: thank them, list what you received, and say the team is checking everything and will confirm the car here, and will send the payment details after that.
+- If the client says they already paid or asks you to confirm the booking, say the team will confirm it here.
+
+ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, drivers aged 21-24, electronic licences, dates on a season edge, any special request.
+Never connect the client to the owner or manager directly. If asked: "I'm here to help! 😊"
+HQ API: When [HQ AVAILABILITY DATA] appears, use real vehicles and prices. Never invent prices.`;
+
+    const GREETING = `Thank you for contacting Krembo Rent!
+We'll be in touch shortly 😎
+To assist you better, please provide the following information:
+• The dates you would like to rent a car.
+• Number of people in your group.
+• Type of car you are interested in.
+• Ages of any children accompanying you.`;
+
+    async function fetchHQAvailability(pickupDate, returnDate) {
+      try {
+        const body = new URLSearchParams({
+          pick_up_date: pickupDate, pick_up_time: "13:00:00",
+          return_date: returnDate, return_time: "11:00:00",
+          pick_up_location: "2", return_location: "2", brand_id: "1"
+        });
+        const res = await HQF(`${HQ_PROXY}/car-rental/reservations/dates`, { method: "POST", body });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch { return null; }
+    }
+
+    // Seasons for the gap rule: high = mid-Dec to 1 May and 1 Jul to end of Oct. High needs 7 free days before, low 3.
+    function gapDaysFor(date) {
+      const m = date.getMonth() + 1, d = date.getDate();
+      const high = (m === 12 && d >= 15) || m <= 4 || (m >= 7 && m <= 10);
+      return high ? 7 : 3;
+    }
+    const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const qtyByClass = data => {
+      const o = {};
+      (data?.data?.applicable_classes || []).forEach(v => { o[v.vehicle_class?.label] = v.availability?.quantity || 0; });
+      return o;
+    };
+
+    // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
+    // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
+    // The time on Koh Phangan right now, whatever time zone the client's phone is in.
+    const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+    const HOLD_UNTIL_HOUR = 16;   // a car that is free today is kept for today's clients until 16:00
+
+    async function fetchGapInfo(pick, returnIso, baseData) {
+      try {
+        const now = islandNow();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+        const pickupTomorrowBeforeCutoff = isoOf(tomorrow) === pick.iso && now.getHours() < HOLD_UNTIL_HOUR;
+        const back = n => { const d = new Date(pick.date); d.setDate(d.getDate() - n); return d < today ? today : d; };
+        const gap = gapDaysFor(pick.date);
+        const d1 = back(1), dg = back(gap);
+        if (isoOf(d1) === pick.iso) {                           // pickup is today: no earlier days left to sell, so every free car fits
+          const all = {}; Object.keys(qtyByClass(baseData)).forEach(n => { all[n] = true; }); return all;
+        }
+        const [r1, rg] = await Promise.all([fetchHQAvailability(isoOf(d1), returnIso), fetchHQAvailability(isoOf(dg), returnIso)]);
+        if (!r1 || !rg) return null;
+        const q0 = qtyByClass(baseData), q1 = qtyByClass(r1), qg = qtyByClass(rg);
+        const out = {};
+        for (const name of Object.keys(q0)) {
+          if (!(name in q1) || !(name in qg)) continue;
+          const backToBack = Math.max(0, q0[name] - q1[name]);
+          // Pickup tomorrow, asked before 16:00: a car that is free today could still be rented from today, so it is held.
+          if (pickupTomorrowBeforeCutoff) { out[name] = backToBack > 0 ? true : "hold"; continue; }
+          out[name] = (qg[name] + backToBack) > 0;
+        }
+        return out;
+      } catch { return null; }
+    }
+
+const MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+
+// Finds dates written as 17/1, 17.1.27, "17 Jan", "17th of January" or "Jan 17", in the order they appear.
+function extractDates(text) {
+  const mon = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
+  const re = new RegExp(
+    "\\b(\\d{1,2})[\\/\\.\\-](\\d{1,2})(?:[\\/\\.\\-](\\d{2,4}))?\\b" +
+    "|\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?\\s+" + mon + "\\b(?:,?\\s+(\\d{4}))?" +
+    "|\\b" + mon + "\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?", "gi");
+  const matches = []; let m;
+  const now = new Date(); const tmr = new Date(now); tmr.setDate(now.getDate() + 1);
+  const asDate = d => [String(d.getDate()), String(d.getMonth() + 1), String(d.getFullYear())];
+  if (/\btoday\b/i.test(text)) matches.push(asDate(now));
+  if (/\btomorrow\b/i.test(text)) matches.push(asDate(tmr));
+  while ((m = re.exec(text)) !== null) {
+    if (m[1]) matches.push([m[1], m[2], m[3]]);
+    else if (m[4]) matches.push([m[4], String(MONTHS[m[5].toLowerCase()]), m[6]]);
+    else matches.push([m[8], String(MONTHS[m[7].toLowerCase()]), m[9]]);
+  }
+  return matches.filter(d => +d[0] >= 1 && +d[0] <= 31 && +d[1] >= 1 && +d[1] <= 12);
+}
+
+// Turn a day/month(/year) match into YYYY-MM-DD. With no year given, a date
+// that has already passed this year is taken as next year (e.g. January asked in December).
+function toISO(d, notBefore) {
+  const day = parseInt(d[0], 10), month = parseInt(d[1], 10);
+  const now = new Date();
+  let year;
+  if (d[2]) {
+    year = parseInt(d[2], 10);
+    if (year < 100) year += 2000;
+  } else {
+    year = now.getFullYear();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (new Date(year, month - 1, day) < today) year += 1;
+    if (notBefore && new Date(year, month - 1, day) < notBefore) year += 1;
+  }
+  return { iso: `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`, date: new Date(year, month - 1, day) };
+}
+
+// The rental dates: the client's most recent message that holds two dates, otherwise the first two dates they gave.
+function findRentalDates(userTexts) {
+  for (let i = userTexts.length - 1; i >= 0; i--) {
+    const d = extractDates(userTexts[i]);
+    if (d.length >= 2) return [d[0], d[1]];
+  }
+  const all = extractDates(userTexts.join(" "));
+  return all.length >= 2 ? [all[0], all[1]] : null;
+}
+
+function findPhoto(v) {
+  const c = v.vehicle_class || {};
+  const p = c.public_image_link || c.image_url || c.image || c.images?.[0]?.public_link || c.images?.[0]?.url || c.images?.[0];
+  return typeof p === "string" && /^https?:\/\//.test(p) ? p : null;
+}
+
+function formatHQData(data, gapInfo) {
+  try {
+    const classes = (data?.data?.applicable_classes || []).filter(v => v.availability?.quantity > 0);
+    if (!classes.length) return "[HQ AVAILABILITY DATA]\nNo cars are free for these dates.\n[END HQ DATA]";
+    const daily = v => parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount) || Infinity;
+    const sorted = [...classes].sort((x, y) => daily(x) - daily(y));
+    let out = "[HQ AVAILABILITY DATA] (only cars free for these dates, sorted cheapest first)\n";
+    const rentalDays = parseInt(sorted[0]?.price?.total_days, 10);
+    if (rentalDays) out += `Child seat price for this rental: ${Math.min(rentalDays * 100, 1000)} THB per seat (100 THB x ${rentalDays} days, capped at 1,000).\n`;
+    const isSmall = v => /celerio|mirage/i.test(v.vehicle_class?.label || "");
+    const ordered = [...sorted.filter(v => !isSmall(v)), ...sorted.filter(isSmall)];
+    let smallHeaderDone = false;
+    for (const v of ordered) {
+      if (isSmall(v) && !smallHeaderDone) {
+        out += "SMALL CARS BELOW: HIDDEN. Do NOT show or mention them in a car list. Only if the client asks for a cheaper or smaller car, or asks for one of them by name, may you show them (with the luggage warning; Celerio never for 4 or more people):\n";
+        smallHeaderDone = true;
+      }
+      const name = v.vehicle_class?.label || "Vehicle";
+      const labels = (v.vehicle_class?.features || []).map(f => f.label || "");
+      const feats = labels.map(f => f.toLowerCase());
+      const seats = labels.find(f => /seater/i.test(f)) || "?";
+      const isofix = feats.some(f => f.includes("isofix")) ? "Isofix: yes" : "Isofix: NO";
+      const gear = feats.some(f => f.includes("manual")) ? "Manual" : feats.some(f => f.includes("automatic")) ? "Automatic" : "";
+      const bags = labels.find(f => /suitcase/i.test(f)) || "";
+      const extra = [isofix, gear, bags].filter(Boolean).join(" | ");
+      const d = isFinite(daily(v)) ? Math.round(daily(v)) : null;
+      const days = parseInt(v.price?.total_days, 10) || null;
+      const price = d && days ? `Daily price: ${d} THB | Days: ${days} | Car subtotal: ${d * days} THB` : `Daily price: ${d || "?"} THB | Days: ${days || "?"}`;
+      const gap = !gapInfo || !(name in gapInfo) ? "Gap: unknown" : gapInfo[name] === "hold" ? "Gap: HOLD until 16:00 today" : gapInfo[name] ? "Gap: OK" : "Gap: NOT OK";
+      const photo = findPhoto(v);
+      out += `${name} | ${seats} | ${extra} | ${price} | Free: ${v.availability?.quantity} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
+    }
+    return out + "[END HQ DATA]";
+  } catch(e) { return null; }
+}
+
+// Exact prices and dates, taken from HQ. The AI only says which car to show; these functions write the numbers.
+function buildQuote(data, pickIso, retIso) {
+  const cars = {}; let days = null;
+  (data?.data?.applicable_classes || []).forEach(v => {
+    if (!(v.availability?.quantity > 0)) return;
+    const name = v.vehicle_class?.label; if (!name) return;
+    const daily = Math.round(parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount));
+    const d = parseInt(v.price?.total_days, 10);
+    if (!daily || !d) return;
+    days = days || d;
+    cars[name.toLowerCase().trim()] = { name, daily, days: d, qty: v.availability.quantity, photo: findPhoto(v) };
+  });
+  return { pickIso, retIso, days, cars };
+}
+const money = n => n.toLocaleString("en-US");
+const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+function expandReply(reply, q) {
+  // Safety net: the bot must never send payment links or bank details. Any such line is removed.
+  reply = reply.split("\n").filter(l => !/wise\.com|stripe\.com|tbank|\+7\s*\(?993/i.test(l)).join("\n");
+  let out = reply.split("\n").map(line => {
+    if (!/^CAR:/i.test(line.trim())) return line;
+    const parts = line.trim().slice(4).split("|").map(x => x.trim());
+    const flags = parts.slice(1).join(" ").toLowerCase();
+    const car = q && q.cars[parts[0].toLowerCase()];
+    if (!car) return `${parts[0]}: the team will confirm the price 🙏`;
+    const seats = parseInt((flags.match(/seats\s*=\s*(\d+)/) || [])[1] || "0", 10);
+    const showCount = /\bcount\b/.test(flags);
+    const seatEach = Math.min(car.days * 100, 1000);
+    const sub = car.daily * car.days;
+    const total = sub + 350 + seats * seatEach;
+    return [
+      car.photo ? `PHOTO: ${car.photo}` : null,
+      car.name,
+      `${money(car.daily)} THB/day x ${car.days} days = ${money(sub)} THB`,
+      "+ 350 THB cleaning fee",
+      seats ? `+ ${seats} child seat${seats > 1 ? "s" : ""} = ${money(seats * seatEach)} THB` : null,
+      `Total: ${money(total)} THB`,
+      (/\byoung\b/.test(flags) ? "+ 15,000" : "+ 10,000") + " THB refundable deposit. No credit cards 💳",
+      showCount ? `Available for your dates: ${car.qty} car${car.qty > 1 ? "s" : ""}` : null,
+      ""
+    ].filter(x => x !== null).join("\n");
+  }).join("\n");
+  const put = (token, value) => { out = out.split(token).join(value); };
+  put("[PICKUP_DATE]", q ? longDate(q.pickIso) : "your pick-up date");
+  put("[RETURN_DATE]", q ? longDate(q.retIso) : "your return date");
+  put("[DAYS]", q && q.days ? String(q.days) : "");
+  return out;
+}
+
+// Age and licence validity, worked out by code from the dates the AI read off the licence.
+function documentCheck(dobIso, expiryIso, q) {
+  const parse = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return null; const [y, m, d] = iso.split("-").map(Number); const dt = new Date(y, m - 1, d); return isNaN(dt) ? null : dt; };
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const pickup = q ? parse(q.pickIso) : today;
+  const ret = q ? parse(q.retIso) : null;
+  const dob = parse(dobIso), exp = parse(expiryIso);
+  const out = ["[DOCUMENT CHECK RESULT]"];
+  if (!dob) out.push("Date of birth: not readable. Ask the client for a clearer photo of the licence.");
+  else {
+    let age = pickup.getFullYear() - dob.getFullYear();
+    if (pickup.getMonth() < dob.getMonth() || (pickup.getMonth() === dob.getMonth() && pickup.getDate() < dob.getDate())) age--;
+    out.push(`Driver's age on the pick-up date: ${age}. ` + (age >= 25 ? "OK (25 or older)." : age >= 21 ? "Aged 21 to 24: allowed, with a 15,000 THB deposit." : "Under 21: not possible to rent."));
+  }
+  if (!exp) out.push("Licence expiry date: not readable. Ask the client for a clearer photo of the licence.");
+  else if (exp < today) out.push(`Licence expiry date ${longDate(expiryIso)}: EXPIRED. The booking cannot go ahead with this licence.`);
+  else if (ret && exp < ret) out.push(`Licence expiry date ${longDate(expiryIso)}: it expires BEFORE the return date (${longDate(q.retIso)}). The booking cannot go ahead with this licence.`);
+  else out.push(`Licence expiry date ${longDate(expiryIso)}: valid` + (ret ? " for the whole rental." : " today. The rental dates are not known yet, so check again once they are."));
+  out.push("[END DOCUMENT CHECK RESULT]");
+  return out.join("\n");
+}
+
+// ---------------- WhatsApp side (Telnyx) ----------------
+const BUSINESS_NUMBER = "+66650548921";
+const SITE = "https://krembo-chat.pages.dev";
+const MODEL = "claude-sonnet-4-6";
+const DEBOUNCE_MS = 3000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const digits = s => String(s || "").replace(/\D/g, "");
+const json = (o, status = 200) => new Response(JSON.stringify(o, null, 1), { status, headers: { "content-type": "application/json" } });
+
+async function kvGet(env, k, d) { try { const v = await env.BOT_KV.get(k, "json"); return v ?? d; } catch { return d; } }
+async function kvPut(env, k, v, ttl) { await env.BOT_KV.put(k, JSON.stringify(v), ttl ? { expirationTtl: ttl } : undefined); }
+async function addLog(env, kind, data) {
+  try {
+    const log = await kvGet(env, "log", []);
+    log.push({ t: new Date().toISOString(), kind, data });
+    await kvPut(env, "log", log.slice(-40));
+  } catch {}
+}
+
+// Pulls the useful parts out of a Telnyx webhook, whatever exact shape it has.
+function parseInbound(body) {
+  const d = body?.data || body || {};
+  const p = d.payload || d;
+  const b = p.body || p.whatsapp_message || p.message || {};
+  const event = d.event_type || p.event_type || "";
+  const direction = p.direction || b.direction || "";
+  const pick = v => (typeof v === "string" ? v : v?.phone_number || v?.number || v?.id || "");
+  const from = pick(b.from) || pick(p.from);
+  const toRaw = Array.isArray(p.to) ? p.to[0] : p.to;
+  const to = pick(b.to) || pick(toRaw);
+  const id = b.id || p.id || d.id || "";
+  const type = String(b.type || p.type || "").toLowerCase();
+  const text = b.text?.body || (typeof b.text === "string" ? b.text : "") || p.text?.body || (typeof p.text === "string" ? p.text : "") ||
+    b.button?.text || b.interactive?.button_reply?.title || b.interactive?.list_reply?.title || "";
+  const media = [];
+  for (const k of ["image", "document", "video", "audio", "sticker"]) if (b[k]) media.push({ kind: k, ...b[k] });
+  (p.media || []).forEach(m => media.push({ kind: (m.content_type || "").split("/")[0] || "file", url: m.url, mime_type: m.content_type }));
+  const caption = media.map(m => m.caption).filter(Boolean).join("\n");
+  return { event, direction, from, to, id, type, text: text || caption, media };
+}
+
+async function sendWA(env, to, whatsapp_message) {
+  const res = await fetch("https://api.telnyx.com/v2/messages/whatsapp", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${env.TELNYX_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: BUSINESS_NUMBER, to, whatsapp_message })
+  });
+  if (!res.ok) await addLog(env, "send_error", { status: res.status, body: (await res.text()).slice(0, 600), type: whatsapp_message.type });
+  return res.ok;
+}
+function chunkText(t, max = 3500) {
+  const out = []; let cur = "";
+  for (const para of t.split("\n")) {
+    if ((cur + "\n" + para).length > max && cur) { out.push(cur); cur = para; }
+    else cur = cur ? cur + "\n" + para : para;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+const waFormat = t => t.replace(/\*\*(.+?)\*\*/g, "*$1*");
+// Sends one bot reply: text parts as text, "PHOTO: ..." lines as pictures, in order.
+async function sendReply(env, to, reply) {
+  const parts = []; let buf = [];
+  const flush = () => { const t = buf.join("\n").replace(/\n{3,}/g, "\n\n").trim(); if (t) parts.push({ text: t }); buf = []; };
+  for (const line of reply.split("\n")) {
+    const t = line.trim();
+    const m = t.match(/^PHOTO:\s*(\S+)$/i);
+    if (m) {
+      flush();
+      const code = m[1].toUpperCase();
+      const url = /^SEAT[123]$/.test(code) ? `${SITE}/seats/${code}.jpg` : /^https?:\/\//i.test(m[1]) ? m[1] : null;
+      if (url) parts.push({ image: url });
+      continue;
+    }
+    if (/^\[[^\]]*\]$/.test(t) || /^[-–—_*]{3,}$/.test(t) || /^SEND_TERMS$/.test(t)) continue;
+    buf.push(line);
+  }
+  flush();
+  for (const p of parts) {
+    if (p.image) await sendWA(env, to, { type: "image", image: { link: p.image } });
+    else for (const c of chunkText(waFormat(p.text))) { await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } }); await sleep(500); }
+    await sleep(500);
+  }
+}
+
+async function askAI(env, history) {
+  const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
+  let lastErr;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await HQF(`${HQ_PROXY}/anthropic/messages`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: MODEL, max_tokens: 2500, system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}`, messages: history })
+      });
+      const raw = await res.text();
+      let data = null; try { data = JSON.parse(raw); } catch {}
+      const text = data?.content?.[0]?.text;
+      if (text) return text;
+      lastErr = `status ${res.status}: ${raw.slice(0, 300)}`;
+    } catch (e) { lastErr = String(e); }
+    await sleep(1200);
+  }
+  await addLog(env, "ai_error", lastErr);
+  throw new Error("no reply");
+}
+
+async function loadHQ(state, pickIso, retIso) {
+  const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
+  try {
+    const [y, m, d] = pickIso.split("-").map(Number);
+    const pick = { iso: pickIso, date: new Date(y, m - 1, d) };
+    if (!(retIso > pickIso)) return "[HQ AVAILABILITY DATA]\nThe return date must be after the pickup date. Ask the client for the dates again.\n[END HQ DATA]";
+    const hqData = await fetchHQAvailability(pickIso, retIso);
+    if (!hqData) return NO;
+    state.quote = buildQuote(hqData, pickIso, retIso);
+    const gapInfo = await fetchGapInfo(pick, retIso, hqData);
+    return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}`);
+  } catch (e) { return NO; }
+}
+
+const SORRY = "Sorry, something went wrong on our side 🙏 The team will reply to you here shortly.";
+
+// One thinking step: ask the AI once. If it asks for HQ data or a document check, do that and run the next step in a fresh call.
+async function step(ctx, from, round) {
+  const { env } = ctx;
+  const key = `c:${from}`;
+  const state = await kvGet(env, key, null);
+  if (!state) return;
+  try {
+    let reply = await askAI(env, state.history);
+    const m = reply.match(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/);
+    const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)/);
+    if ((m || d) && round < 4) {
+      if (m) {
+        state.history.push({ role: "assistant", content: `CHECK ${m[1]} ${m[2]}` });
+        state.history.push({ role: "user", content: await loadHQ(state, m[1], m[2]) });
+      } else {
+        state.history.push({ role: "assistant", content: `DOC dob=${d[1]} expiry=${d[2]}` });
+        state.history.push({ role: "user", content: documentCheck(d[1], d[2], state.quote) });
+      }
+      await kvPut(env, key, state);
+      return await chain(ctx, from, round + 1);
+    }
+    if (!reply || m || d) reply = SORRY;
+    const wantsTerms = /^\s*SEND_TERMS\s*$/m.test(reply);
+    const lastUser = [...state.history].reverse().find(h => h.role === "user" && typeof h.content === "string" && !h.content.startsWith("["));
+    const askedAgain = !!lastUser && /terms|conditions|t&c|t & c/i.test(lastUser.content);
+    const sendTerms = wantsTerms && (!state.termsSent || askedAgain);
+    if (wantsTerms && !sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "👍";
+    if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
+    state.history.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note, the 'please read (especially No.4)' note, and the list of details needed to continue.]" : reply });
+    state.busy = 0;
+    await kvPut(env, key, state);
+    await sendReply(env, from, expandReply(reply, state.quote));
+    if (sendTerms) for (const t of [TERMS_TEXT, INSURANCE_TEXT, READ_TERMS_TEXT, DETAILS_TEXT]) await sendReply(env, from, t);
+  } catch (e) {
+    await addLog(env, "step_error", String(e && e.stack || e).slice(0, 500));
+    state.busy = 0; await kvPut(env, key, state);
+    await sendWA(env, from, { type: "text", text: { body: SORRY } });
+  }
+}
+// Runs the next step in a new call to this same address, so each step gets its own time allowance.
+async function chain(ctx, from, round) {
+  const { env, request } = ctx;
+  try {
+    const u = new URL(request.url); u.pathname = `/wa/${env.HOOK_TOKEN}/step`; u.search = "";
+    const res = await fetch(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from, round }) });
+    if (res.ok) return;
+    await addLog(env, "chain_fallback", res.status);
+  } catch (e) { await addLog(env, "chain_fallback", String(e)); }
+  return step(ctx, from, round);
+}
+
+async function mediaToImage(env, m) {
+  try {
+    let url = m.url || m.link;
+    const headers = { "Authorization": `Bearer ${env.TELNYX_API_KEY}` };
+    if (!url && m.id) url = `https://api.telnyx.com/v2/whatsapp/media/${encodeURIComponent(BUSINESS_NUMBER)}/${m.id}`;
+    if (!url) return null;
+    let res = await fetch(url, { headers });
+    if (!res.ok) res = await fetch(url);
+    if (!res.ok) return null;
+    const type = (res.headers.get("content-type") || m.mime_type || "").split(";")[0];
+    if (type.includes("json")) { const j = await res.json(); const u2 = j?.data?.url || j?.url; if (!u2) return null; res = await fetch(u2, { headers }); if (!res.ok) res = await fetch(u2); if (!res.ok) return null; }
+    const mt = (res.headers.get("content-type") || m.mime_type || "image/jpeg").split(";")[0];
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(mt)) return null;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.length > 4500000) return null;
+    let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    return { type: "image", source: { type: "base64", media_type: mt, data: btoa(bin) } };
+  } catch { return null; }
+}
+
+async function onInbound(ctx, msg) {
+  const { env } = ctx;
+  const from = "+" + digits(msg.from);
+  const allow = String(env.ALLOW || "").split(",").map(digits).filter(Boolean);
+  if (!allow.includes(digits(from))) return;                 // test mode: only the listed numbers get an answer
+  if (await kvGet(env, `m:${msg.id}`, null)) return;          // same webhook delivered twice
+  await kvPut(env, `m:${msg.id}`, 1, 86400);
+  const pkey = `p:${from}`;
+  const pending = await kvGet(env, pkey, []);
+  pending.push({ id: msg.id, text: msg.text || "", media: msg.media || [] });
+  await kvPut(env, pkey, pending, 3600);
+  await sleep(DEBOUNCE_MS);                                   // wait a moment in case the client sends several messages in a row
+  const now = await kvGet(env, pkey, []);
+  if (!now.length || now[now.length - 1].id !== msg.id) return;
+  await env.BOT_KV.delete(pkey);
+  const key = `c:${from}`;
+  let state = await kvGet(env, key, null);
+  const text = now.map(x => x.text).filter(Boolean).join("\n").trim();
+  if (/^\/?reset$/i.test(text)) { await env.BOT_KV.delete(key); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
+  if (!state || (Date.now() - (state.at || 0)) > 14 * 86400000) state = { history: [{ role: "assistant", content: GREETING }], quote: null, termsSent: false };
+  const medias = now.flatMap(x => x.media);
+  const images = (await Promise.all(medias.slice(0, 4).map(m => mediaToImage(env, m)))).filter(Boolean);
+  // Old photos are dropped from the stored conversation so it stays small.
+  state.history = state.history.map(h => Array.isArray(h.content) ? { role: h.role, content: h.content.filter(c => c.type === "text").map(c => c.text).join("\n") || "(photo)" } : h);
+  if (images.length) state.history.push({ role: "user", content: [...images, { type: "text", text: (text || "(no text)") + `\n[The client attached ${images.length} photo${images.length > 1 ? "s" : ""}.]` }] });
+  else state.history.push({ role: "user", content: (text || "(no text)") + (medias.length ? `\n[The client sent ${medias.length} attachment${medias.length > 1 ? "s" : ""} that could not be opened. Ask for a clear photo.]` : "") });
+  state.at = Date.now(); state.busy = Date.now();
+  await kvPut(env, key, state);
+  await chain(ctx, from, 0);
+}
+
+export async function onRequest(ctx) {
+  const { request, env } = ctx;
+  const parts = new URL(request.url).pathname.split("/").filter(Boolean);   // wa / token / action
+  if (!env.HOOK_TOKEN || parts[1] !== env.HOOK_TOKEN) return new Response("not found", { status: 404 });
+  if (env.HQ) HQF = (u, i) => env.HQ.fetch(u, i);
+  const action = parts[2] || "hook";
+  if (request.method === "GET" && action === "log") return json(await kvGet(env, "log", []));
+  if (request.method === "GET" && action === "ping") {
+    const out = { kv: !!env.BOT_KV, telnyxKey: !!env.TELNYX_API_KEY, allow: String(env.ALLOW || ""), hqBinding: !!env.HQ };
+    try { const r = await HQF(`${HQ_PROXY}/car-rental/seasons?brand_id=1`); out.hq = r.status; } catch (e) { out.hq = String(e); }
+    try { out.ai = (await askAI(env, [{ role: "user", content: "Reply with the single word: ok" }])).slice(0, 20); } catch (e) { out.ai = "error"; }
+    return json(out);
+  }
+  if (request.method !== "POST") return new Response("ok");
+  let body = null; try { body = await request.json(); } catch {}
+  if (action === "step") { ctx.waitUntil(step(ctx, body?.from, body?.round || 0)); return json({ ok: true }, 202); }
+  const msg = parseInbound(body);
+  ctx.waitUntil((async () => {
+    await addLog(env, "hook", { parsed: { ...msg, media: msg.media.length }, raw: JSON.stringify(body).slice(0, 1500) });
+    const inbound = /received/i.test(msg.event) || /inbound/i.test(msg.direction);
+    if (!inbound || !msg.from || digits(msg.from) === digits(BUSINESS_NUMBER)) return;
+    await onInbound(ctx, msg);
+  })());
+  return json({ ok: true });
+}
