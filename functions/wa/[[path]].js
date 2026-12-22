@@ -491,11 +491,27 @@ function parseInbound(body) {
   return out;
 }
 
+async function tx(env, method, path, body) {
+  const res = await fetch("https://api.telnyx.com/v2" + path, { method, headers: { "Authorization": `Bearer ${env.TELNYX_API_KEY}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  let j = null; const raw = await res.text(); try { j = JSON.parse(raw); } catch {}
+  return { status: res.status, json: j, raw: raw.slice(0, 700) };
+}
+// The business number is not a Telnyx phone number, so every send must name a messaging profile. Found (or made) once, then remembered.
+async function getProfileId(env, make) {
+  const cfg = await kvGet(env, "cfg", {});
+  if (cfg.profileId) return cfg.profileId;
+  const list = await tx(env, "GET", "/messaging_profiles?page[size]=50");
+  let p = (list.json?.data || []).find(x => /krembo/i.test(x.name || "")) || (list.json?.data || [])[0];
+  if (!p && make) { const c = await tx(env, "POST", "/messaging_profiles", { name: "Krembo bot", whitelisted_destinations: ["*"] }); p = c.json?.data; if (!p) await addLog(env, "profile_error", c.raw); }
+  if (p?.id) { cfg.profileId = p.id; await kvPut(env, "cfg", cfg); }
+  return p?.id || null;
+}
 async function sendWA(env, to, whatsapp_message) {
+  const profileId = await getProfileId(env, true);
   const res = await fetch("https://api.telnyx.com/v2/messages/whatsapp", {
     method: "POST",
     headers: { "Authorization": `Bearer ${env.TELNYX_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: BUSINESS_NUMBER, to, whatsapp_message })
+    body: JSON.stringify({ from: BUSINESS_NUMBER, to, whatsapp_message, ...(profileId ? { messaging_profile_id: profileId } : {}) })
   });
   if (!res.ok) await addLog(env, "send_error", { status: res.status, body: (await res.text()).slice(0, 600), type: whatsapp_message.type });
   return res.ok;
@@ -686,6 +702,15 @@ export async function onRequest(ctx) {
     try { const r = await HQF(`${HQ_PROXY}/car-rental/seasons?brand_id=1`); out.hq = r.status; } catch (e) { out.hq = String(e); }
     try { out.ai = (await askAI(env, [{ role: "user", content: "Reply with the single word: ok" }])).slice(0, 20); } catch (e) { out.ai = "error"; }
     return json(out);
+  }
+  if (request.method === "GET" && action === "setup") {
+    const profiles = await tx(env, "GET", "/messaging_profiles?page[size]=50");
+    const numbers = await tx(env, "GET", "/whatsapp/phone_numbers");
+    const profileId = await getProfileId(env, true);
+    const u = new URL(request.url);
+    let test = null;
+    if (u.searchParams.get("test") === "1") test = await tx(env, "POST", "/messages/whatsapp", { from: BUSINESS_NUMBER, to: "+" + digits(String(env.ALLOW).split(",")[0]), messaging_profile_id: profileId, whatsapp_message: { type: "text", text: { body: "Bot connection test ✅" } } });
+    return json({ profileId, profiles: (profiles.json?.data || []).map(p => ({ id: p.id, name: p.name, webhook_url: p.webhook_url })), profilesStatus: profiles.status, numbers: numbers.json?.data || numbers.raw, test: test && { status: test.status, raw: test.raw } });
   }
   if (request.method !== "POST") return new Response("ok");
   let body = null; try { body = await request.json(); } catch {}
