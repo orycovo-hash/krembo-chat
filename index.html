@@ -434,15 +434,19 @@ function expandReply(reply, q) {
     const seatEach = Math.min(car.days * 100, 1000);
     const sub = car.daily * car.days;
     const total = sub + 350 + seats * seatEach;
+    const dm = iso => iso.slice(8, 10) + "." + iso.slice(5, 7);
     return [
       car.photo ? `PHOTO: ${car.photo}` : null,
-      car.name,
-      `${money(car.daily)} THB/day x ${car.days} days = ${money(sub)} THB`,
-      "+ 350 THB cleaning fee",
-      seats ? `+ ${seats} child seat${seats > 1 ? "s" : ""} = ${money(seats * seatEach)} THB` : null,
-      `Total: ${money(total)} THB`,
-      (/\byoung\b/.test(flags) ? "+ 15,000" : "+ 10,000") + " THB refundable deposit. No credit cards 💳",
-      showCount ? `Available for your dates: ${car.qty} car${car.qty > 1 ? "s" : ""}` : null,
+      [
+        `${car.name}, ${dm(q.pickIso)} - ${dm(q.retIso)} (${car.days} days)`,
+        `${money(car.daily)} THB/day x ${car.days} days = ${money(sub)} THB`,
+        "+ 350 THB cleaning fee",
+        seats ? `+ ${seats} child seat${seats > 1 ? "s" : ""} = ${money(seats * seatEach)} THB` : null,
+        `Total: ${money(total)} THB`,
+        (/\byoung\b/.test(flags) ? "+ 15,000" : "+ 10,000") + " THB refundable deposit (can be other currency)",
+        "Please note: We don't accept credit cards",
+        showCount ? `Available for your dates: ${car.qty} car${car.qty > 1 ? "s" : ""}` : null
+      ].filter(x => x !== null).join("\n\n"),
       ""
     ].filter(x => x !== null).join("\n");
   }).join("\n");
