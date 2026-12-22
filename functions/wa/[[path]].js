@@ -474,26 +474,21 @@ async function addLog(env, kind, data) {
   } catch {}
 }
 
-// Pulls the useful parts out of a Telnyx webhook, whatever exact shape it has.
+// Pulls the client messages out of a Telnyx WhatsApp webhook: data.payload.messages[] (the WhatsApp layout).
 function parseInbound(body) {
   const d = body?.data || body || {};
-  const p = d.payload || d;
-  const b = p.body || p.whatsapp_message || p.message || {};
-  const event = d.event_type || p.event_type || "";
-  const direction = p.direction || b.direction || "";
-  const pick = v => (typeof v === "string" ? v : v?.phone_number || v?.number || v?.id || "");
-  const from = pick(b.from) || pick(p.from);
-  const toRaw = Array.isArray(p.to) ? p.to[0] : p.to;
-  const to = pick(b.to) || pick(toRaw);
-  const id = b.id || p.id || d.id || "";
-  const type = String(b.type || p.type || "").toLowerCase();
-  const text = b.text?.body || (typeof b.text === "string" ? b.text : "") || p.text?.body || (typeof p.text === "string" ? p.text : "") ||
-    b.button?.text || b.interactive?.button_reply?.title || b.interactive?.list_reply?.title || "";
-  const media = [];
-  for (const k of ["image", "document", "video", "audio", "sticker"]) if (b[k]) media.push({ kind: k, ...b[k] });
-  (p.media || []).forEach(m => media.push({ kind: (m.content_type || "").split("/")[0] || "file", url: m.url, mime_type: m.content_type }));
-  const caption = media.map(m => m.caption).filter(Boolean).join("\n");
-  return { event, direction, from, to, id, type, text: text || caption, media };
+  const p = d.payload || {};
+  const event = d.event_type || "";
+  const business = p.metadata?.display_phone_number || "";
+  const out = [];
+  for (const b of (Array.isArray(p.messages) ? p.messages : [])) {
+    const type = String(b.type || "").toLowerCase();
+    const media = [];
+    for (const k of ["image", "document", "video", "audio", "sticker"]) if (b[k]) media.push({ kind: k, ...b[k] });
+    const text = b.text?.body || b.button?.text || b.interactive?.button_reply?.title || b.interactive?.list_reply?.title || media.map(m => m.caption).filter(Boolean).join("\n") || "";
+    out.push({ event, from: String(b.from || ""), to: business, id: b.id || b.foreign_id || "", type, text, media });
+  }
+  return out;
 }
 
 async function sendWA(env, to, whatsapp_message) {
@@ -695,12 +690,14 @@ export async function onRequest(ctx) {
   if (request.method !== "POST") return new Response("ok");
   let body = null; try { body = await request.json(); } catch {}
   if (action === "step") { ctx.waitUntil(step(ctx, body?.from, body?.round || 0)); return json({ ok: true }, 202); }
-  const msg = parseInbound(body);
+  const msgs = parseInbound(body);
   ctx.waitUntil((async () => {
-    await addLog(env, "hook", { parsed: { ...msg, media: msg.media.length }, raw: JSON.stringify(body).slice(0, 1500) });
-    const inbound = /received/i.test(msg.event) || /inbound/i.test(msg.direction);
-    if (!inbound || !msg.from || digits(msg.from) === digits(BUSINESS_NUMBER)) return;
-    await onInbound(ctx, msg);
+    await addLog(env, "hook", { n: msgs.length, parsed: msgs.map(m => ({ ...m, media: m.media.length })), raw: JSON.stringify(body).slice(0, 1200) });
+    if (!/^whatsapp\.messages$/i.test(body?.data?.event_type || "")) return;      // only client messages; echoes and status updates are ignored
+    for (const msg of msgs) {
+      if (!msg.from || digits(msg.from) === digits(BUSINESS_NUMBER)) continue;
+      await onInbound(ctx, msg);
+    }
   })());
   return json({ ok: true });
 }
