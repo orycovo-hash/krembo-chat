@@ -171,7 +171,7 @@ GAP RULE (internal, never explain it to the client):
 - HIGH season: a car should not be booked if it leaves a gap of less than about 7 days after the previous booking on that car. LOW season: aim for a 3-day gap.
 - The availability data is already checked against HQ for this. Each car line ends with "Gap: OK", "Gap: NOT OK" or "Gap: unknown".
 - Only offer cars marked "Gap: OK".
-- "Gap: NOT OK": do not offer the car. In HIGH season, if no suitable car is OK, do not refuse the client: say you are checking with the team, and ask the team for an exception. In LOW season, when it is quiet, any gap can be fine: check with the team.
+- "Gap: NOT OK": the car is NOT available for this client. Never show it and never quote it, also not when the client asks for it by name: say politely that this car is not available for these dates, and show the cars marked "Gap: OK" instead. If no suitable car is OK, say that nothing is available for these exact dates right now and that the team will check and write here.
 - "Gap: HOLD until 16:00 today": the rental would start tomorrow and the car is free today, so until 16:00 we still try to rent it from today. You may show the car and its price, but do not promise it: say that availability for tomorrow is confirmed after 16:00 today, and that the team will confirm it then.
 - "Gap: unknown": you may show the car, and say only that the team will confirm the car.
 - Never use the word "gap" with the client and never mention this check.
@@ -292,7 +292,7 @@ To assist you better, please provide the following information:
         const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
         const pickupTomorrowBeforeCutoff = isoOf(tomorrow) === pick.iso && now.getHours() < HOLD_UNTIL_HOUR;
         const back = n => { const d = new Date(pick.date); d.setDate(d.getDate() - n); return d < today ? today : d; };
-        const gap = gapDaysFor(pick.date);
+        const gap = gapDaysFor(pick.date); const daysAhead = Math.round((pick.date - today) / 86400000); const wouldStandEmpty = daysAhead > 1 && daysAhead < gap;   // a car that is free now must be rented from today, not kept empty until pickup
         const d1 = back(1), dg = back(gap);
         if (isoOf(d1) === pick.iso) {                           // pickup is today: no earlier days left to sell, so every free car fits
           const all = {}; Object.keys(qtyByClass(baseData)).forEach(n => { all[n] = true; }); return all;
@@ -306,7 +306,7 @@ To assist you better, please provide the following information:
           const backToBack = Math.max(0, q0[name] - q1[name]);
           // Pickup tomorrow, asked before 16:00: a car that is free today could still be rented from today, so it is held.
           if (pickupTomorrowBeforeCutoff) { out[name] = backToBack > 0 ? true : "hold"; continue; }
-          out[name] = (qg[name] + backToBack) > 0;
+          out[name] = wouldStandEmpty ? backToBack > 0 : (qg[name] + backToBack) > 0;
         }
         return out;
       } catch { return null; }
