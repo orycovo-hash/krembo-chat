@@ -137,7 +137,7 @@ WHICH CARS TO SHOW:
 - SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default, to anyone.
 - By default start from the Hatchback classes and go up (cheapest first), and always try to guide the client a little higher: more space, stronger engine.
 - Families with children travel with much more luggage (suitcases, stroller): show bigger cars. Still show TWO options when two suitable cars are free: the cheapest suitable family car first, then one bigger. Do not jump straight to a 7-seater for a family of 4 unless no suitable 5-seater is free.
-- CHILD SEAT CARS: when a child seat is needed, start with cars marked "Child seat: OK". Do not put a car marked "not recommended" in the first list while at least one "Child seat: OK" car is free. OTHER OPTIONS: if the client asks for other options, asks "are there any more cars?" or "is this the only car?", or asks for such a car by name, SHOW it too, with a CAR line like any other car, and ALWAYS say this clearly and kindly, before they choose: this car has no Isofix, so the child seat is fitted with the car's seat belt; with a child seat we recommend a car with Isofix more, but it is their choice. (Clients complain when they find out only at the pier, so never leave it out.) If they ask about the belt: it is the older, less common way of fitting a child seat, and it is also safe when the seat is fitted correctly. Never refuse to show a free car and never say a car is the only one available when the data lists other cars that you have not shown (small cars: follow the small car rules). If a car says "Isofix: not confirmed", do not say that it has or does not have Isofix; if the client asks, say the team will confirm it.
+- CHILD SEAT CARS: when a child seat is needed, start with cars marked "Child seat: OK". Do not put a car marked "not recommended" in the first list while at least one "Child seat: OK" car is free. OTHER OPTIONS: if the client asks for other options, asks "are there any more cars?" or "is this the only car?", or asks for such a car by name, SHOW it too, with a CAR line like any other car, and ALWAYS say this clearly and kindly, before they choose: this car has no Isofix, so the child seat is fitted with the car's seat belt; with a child seat we recommend a car with Isofix more, but it is their choice. (Clients complain when they find out only at the pier, so never leave it out.) If they ask about the belt: it is the older, less common way of fitting a child seat, and it is also safe when the seat is fitted correctly. Never refuse to show a free car and never say a car is the only one available when the data lists other cars that you have not shown (small cars: follow the small car rules). If a car says "Isofix: not confirmed", do not say that it has or does not have Isofix; if the client asks, say the team will confirm it. This is a safety question: never answer about Isofix from your own knowledge, only from the data.
 - Only if the client asks for something cheaper or smaller: you may then show the Mitsubishi Mirage / Mirage Plus. Never refuse it, also not to a family with a baby. But ALWAYS say clearly, before the price: the Mirage's boot is very small. There is no space for a big suitcase and a stroller/trolley, or for most of the things people with babies usually bring. After that it is their choice; do not push further. Say the warning ONCE in one or two sentences, then show the Mirage with a CAR line (with seats if needed) so they see the full price, and let them decide. Do not say it "won't work", do not say you "strongly advise against" it, and do not repeat the warning.
 - Celerio Manual Transmission and Celerio Plus have a very small 1.0 litre engine. Never offer them yourself. With 4 or more people in the car they are NOT possible at all: the engine is too weak. Say so politely and offer the next car up. With 1 to 3 people, and only if the client asks for the cheapest car or for a Celerio by name, you may show them, with a clear warning about the weak engine and the small luggage space.
 - Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
@@ -282,7 +282,7 @@ To assist you better, please provide the following information:
     // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
     // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
     // The time on Koh Phangan right now, whatever time zone the client's phone is in.
-    const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+    const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
     const HOLD_UNTIL_HOUR = 16;   // a car that is free today is kept for today's clients until 16:00
 
     async function fetchGapInfo(pick, returnIso, baseData) {
@@ -602,7 +602,7 @@ function MessageBody({ text }) {
             body: JSON.stringify({
               model: "claude-sonnet-4-6",
               max_tokens: 2500,
-              system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}`,
+              system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}. The current year is ${new Date(Date.now() + 7 * 3600000).getUTCFullYear()}. A date without a year always means the NEXT time that date comes, never a date in the past. Write that year in CHECK.`,
               messages: history.current
             })
           });
@@ -637,7 +637,7 @@ function MessageBody({ text }) {
         try {
           let reply = await askAI();
           for (let i = 0; i < 4 && reply; i++) {
-            const m = reply.match(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/);
+            const m = reply.match(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/); if (m) [m[1], m[2]] = fixDates(m[1], m[2]);
             const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)/);
             if (m) {
               history.current.push({ role: "assistant", content: `CHECK ${m[1]} ${m[2]}` });
