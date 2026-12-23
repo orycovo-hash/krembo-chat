@@ -43,7 +43,7 @@ STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
 - Ask these together in ONE short message, with nothing else: no cars, no prices, no terms yet. You may do the CHECK in the background only after they answer.
 - Ask them only ONCE. If the client answers only part, or ignores the questions and asks again for cars, do not get stuck: go on and show the cars.
 - If the rental starts later than tomorrow, skip this step and show the cars.
-- Ask it as: "Are you already on the island, or arriving by ferry?" Skip the question only if the client already told you.
+- For a rental that starts today or tomorrow, ask it as: "Are you already on the island, or arriving by ferry?" Skip it if the client already told you. For any later start NEVER ask it, at any point of the conversation, also not when the client wants to visit us or asks about pickup.
 - If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
 - If they are ARRIVING BY FERRY, the BOAT question below applies, but NEVER before the cars: first show the cars and prices, and ask about the boat later, together with the details.
 DEPOSIT IN ANOTHER CURRENCY: the deposit is in cash. If the client asks to leave it in another currency instead of Thai baht: the standard 10,000 THB deposit can be 350 USD or 300 EUR in cash. (It is a little more than 10,000 THB because the cash exchange rate is lower.) Never offer it yourself; only answer when asked. The 15,000 THB young-driver deposit (drivers aged 21-24) can be 450 USD or 430 EUR in cash. For any other currency, say the team will confirm the amount.
@@ -261,7 +261,7 @@ To assist you better, please provide the following information:
     // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
     // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
     // The time on Koh Phangan right now, whatever time zone the client's phone is in.
-    const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+    const startNote = p => { const n = Math.round((Date.parse(p) - Date.parse(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) / 86400000); return n === 0 ? " (starts TODAY)" : n === 1 ? " (starts TOMORROW)" : ` (starts in ${n} days: NOT today and NOT tomorrow, so do not ask if they are already on the island)`; }; const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
     const HOLD_UNTIL_HOUR = 16;   // a car that is free today is kept for today's clients until 16:00
 
     async function fetchGapInfo(pick, returnIso, baseData) {
@@ -675,6 +675,14 @@ function clientText(raw) {
   const m = [...raw.matchAll(/<msg>([\s\S]*?)(?:<\/msg>|$)/gi)].map(x => x[1].trim()).filter(Boolean);
   return m.length ? m.join("\n[NEXT]\n") : null;
 }
+// "Already on the island?" is only for rentals that start today or tomorrow. The date is compared here, not by the AI.
+function dropIsland(text, quote) {
+  const start = quote?.pickIso; if (!start) return text;
+  const tomorrow = new Date(Date.now() + 7 * 3600000 + 86400000).toISOString().slice(0, 10);
+  if (start <= tomorrow) return text;
+  const out = text.split("\n").map(l => l.replace(/[^.!?\n]*\b(already on the island|on the island already|arriving by ferry)\b[^.!?\n]*\?[^\S\n]*/gi, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return /\w/.test(out) ? out : text;
+}
 async function askAI(env, history, note) {
   const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
   let lastErr;
@@ -707,7 +715,7 @@ async function loadHQ(state, pickIso, retIso) {
     if (!hqData) return NO;
     state.quote = buildQuote(hqData, pickIso, retIso);
     const gapInfo = await fetchGapInfo(pick, retIso, hqData);
-    return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}`);
+    return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}`);
   } catch (e) { return NO; }
 }
 
@@ -731,6 +739,7 @@ async function step(ctx, from, round) {
     // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
+    if (!isCommand(raw)) reply = dropIsland(reply, state.quote);
     if (!isCommand(raw) && LEAK.test(reply)) { await addLog(env, "leak_stopped", reply.slice(0, 200)); reply = ""; }
     const m = reply.match(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/); if (m) [m[1], m[2]] = fixDates(m[1], m[2]);
     const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)/);
