@@ -842,6 +842,14 @@ export async function onRequest(ctx) {
     for (const [k, [m, p, b]] of Object.entries(tries)) { const r = await tx(env, m, p, b); out[k] = { status: r.status, info: r.status < 300 ? JSON.stringify(r.json?.data || {}).replace(env.HOOK_TOKEN, "***").slice(0, 300) : (r.json?.errors?.[0]?.detail || r.raw).slice(0, 200) }; }
     return json(out);
   }
+  // Diagnosis: sends one text to the owner's own test number and reports what WhatsApp did with it.
+  if (action === "diag" && request.method === "POST") {
+    const body = await request.text(); const to = "+" + digits(String(env.ALLOW).split(",")[0]);
+    const r = await tx(env, "POST", "/messages/whatsapp", { from: BUSINESS_NUMBER, to, messaging_profile_id: await getProfileId(env, true), whatsapp_message: { type: "text", text: { body, preview_url: false } } });
+    const id = r.json?.data?.id; const seen = [];
+    for (let i = 0; id && i < 6; i++) { await sleep(1500); const g = await tx(env, "GET", `/messages/${id}`); const st = g.json?.data?.to?.[0]?.status; seen.push([g.status, st, JSON.stringify(g.json?.data?.errors || g.json?.errors || []).slice(0, 400)]); if (/^(delivered|read)$|fail/.test(st || "")) break; }
+    return json({ len: body.length, status: r.status, raw: r.status < 300 ? "" : r.raw, seen });
+  }
   if (action === "admins") {
     if (request.method === "POST") { const n = cleanNumber(await request.text()); if (n.length >= 9) await kvPut(env, "admins", [...new Set([...(await kvGet(env, "admins", [])), n])]); }
     return json({ admins: (await kvGet(env, "admins", [])).map(n => "…" + n.slice(-4)) });
