@@ -382,7 +382,7 @@ function formatHQData(data, gapInfo) {
     let smallHeaderDone = false;
     for (const v of ordered) {
       if (isSmall(v) && !smallHeaderDone) {
-        out += "SMALL CARS BELOW: HIDDEN. Do NOT show or mention them in a car list. Only if the client asks for a cheaper or smaller car, asks for one of them by name, or is a BUDGET CLIENT (see WHO IS ASKING), show them (with the luggage warning; Celerio never for 4 or more people):\n";
+        out += "SMALL CARS BELOW. Is the client a BUDGET CLIENT (asked for small, cheap or cheapest, or told us the driver is 21 to 24 and they are 1 to 3 people without children), or did they ask for one of these by name? YES: show THESE cars first, cheapest first, before any car from the list above. NO: do not show or mention them. Celerio never for 4 or more people. Never offer the manual one unless they ask for the cheapest or for a manual car:\n";
         smallHeaderDone = true;
       }
       const name = v.vehicle_class?.label || "Vehicle";
