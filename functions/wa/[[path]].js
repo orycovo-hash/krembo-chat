@@ -38,9 +38,9 @@ To assist you better, please provide:
 • Ages of any children accompanying you."
 
 STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
-- ONLY if the rental starts TODAY or TOMORROW (compare with the exact dates given at the end of these instructions) and the client has not said it: ask "Are you already on the island, or arriving by ferry?" If the rental starts later than tomorrow, never ask this.
+- The CHECK always comes first: as soon as you know both dates, reply with the CHECK line. The [HQ AVAILABILITY DATA] line then says when the rental starts, already calculated. ONLY if it says "starts TODAY" or "starts TOMORROW", and the client has not said it, ask: "Are you already on the island, or arriving by ferry?" If it says "starts in ... days", never ask this and show the cars right away. Never ask it before you have this data.
 - NEVER ask how old the drivers are. Our texts already explain the rules for young drivers. Only if the client tells you by himself, or a licence shows it, use the rules for that age.
-- Ask these together in ONE short message, with nothing else: no cars, no prices, no terms yet. You may do the CHECK in the background only after they answer.
+- Ask it in ONE short message, with nothing else: no cars, no prices, no terms yet.
 - Ask them only ONCE. If the client answers only part, or ignores the questions and asks again for cars, do not get stuck: go on and show the cars.
 - If the rental starts later than tomorrow, skip this step and show the cars.
 - For a rental that starts today or tomorrow, ask it as: "Are you already on the island, or arriving by ferry?" Skip it if the client already told you. For any later start NEVER ask it, at any point of the conversation, also not when the client wants to visit us or asks about pickup.
@@ -676,6 +676,7 @@ function clientText(raw) {
   return m.length ? m.join("\n[NEXT]\n") : null;
 }
 // "Already on the island?" is only for rentals that start today or tomorrow. The date is compared here, not by the AI.
+const ISLAND = /already on the island|on the island already|arriving by ferry/i;
 function dropIsland(text, quote) {
   const start = quote?.pickIso; if (!start) return text;
   const tomorrow = new Date(Date.now() + 7 * 3600000 + 86400000).toISOString().slice(0, 10);
@@ -735,6 +736,10 @@ async function step(ctx, from, round) {
     if (!isCommand(raw) && (!clientText(raw) || LEAK.test(clientText(raw)))) {
       await addLog(env, "format_retry", raw.slice(0, 200));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Write it again: only the short final message for the client, between <msg> and </msg>, without any thoughts or words about your instructions." }], note);
+    }
+    // Asked about the island before the start day was calculated: check the dates first.
+    if (!isCommand(raw) && !state.quote && ISLAND.test(raw)) {
+      raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Do not ask about the island yet. If you know both dates, reply with ONLY the CHECK line. If a date is missing, ask the client only for the missing date, between <msg> and </msg>." }], note);
     }
     // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
