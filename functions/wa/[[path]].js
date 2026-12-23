@@ -519,8 +519,23 @@ async function sendWA(env, to, whatsapp_message) {
     headers: { "Authorization": `Bearer ${env.TELNYX_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: BUSINESS_NUMBER, to, whatsapp_message, ...(profileId ? { messaging_profile_id: profileId } : {}) })
   });
-  if (!res.ok) await addLog(env, "send_error", { status: res.status, body: (await res.text()).slice(0, 600), type: whatsapp_message.type });
-  return res.ok;
+  const raw = await res.text();
+  if (!res.ok) { await addLog(env, "send_error", { status: res.status, body: raw.slice(0, 600), type: whatsapp_message.type }); return null; }
+  try { return JSON.parse(raw)?.data?.id || "ok"; } catch { return "ok"; }
+}
+// Waits until WhatsApp has really sent a picture, so the next picture or the price cannot overtake it.
+async function waitSent(env, id, maxMs) {
+  if (!id || id === "ok") { await sleep(1500); return false; }
+  const end = Date.now() + maxMs;
+  while (Date.now() < end) {
+    await sleep(600);
+    const r = await tx(env, "GET", `/messages/${encodeURIComponent(id)}`);
+    if (r.status !== 200) { await sleep(1500); return false; }
+    const st = String(r.json?.data?.to?.[0]?.status || r.json?.data?.status || "").toLowerCase();
+    if (/^(sent|delivered|read)$/.test(st)) return true;
+    if (/fail|undeliver/.test(st)) return false;
+  }
+  return false;
 }
 function chunkText(t, max = 3500) {
   const out = []; let cur = "";
@@ -533,7 +548,7 @@ function chunkText(t, max = 3500) {
 }
 const waFormat = t => t.replace(/\*\*(.+?)\*\*/g, "*$1*");
 // Sends one bot reply: text parts as text, "PHOTO: ..." lines as pictures, in order.
-async function sendReply(env, to, reply) {
+function buildParts(reply) {
   const parts = []; let buf = [];
   const flush = () => { const t = buf.join("\n").replace(/\n{3,}/g, "\n\n").trim(); if (t) parts.push({ text: t }); buf = []; };
   for (const line of reply.split("\n")) {
@@ -551,14 +566,69 @@ async function sendReply(env, to, reply) {
     buf.push(line);
   }
   flush();
-  let afterImage = false;
-  for (const p of parts) {
-    if (p.image) { await sendWA(env, to, { type: "image", image: { link: p.image } }); await sleep(250); afterImage = true; continue; }
-    // A picture takes WhatsApp a few seconds to fetch and deliver, a text arrives at once: wait so the text lands after the last picture.
-    if (afterImage) { await sleep(3000); afterImage = false; }
-    for (const c of chunkText(waFormat(p.text))) { await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } }); await sleep(500); }
-    await sleep(500);
+  return parts;
+}
+// One call sends at most IMG_PER_CALL pictures, then hands the rest to a fresh call, so a long list of cars is never cut off.
+const IMG_PER_CALL = 6;
+async function deliver(ctx, to, parts) {
+  const { env } = ctx;
+  let images = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.image) {
+      if (images >= IMG_PER_CALL) return await handOver(ctx, to, parts.slice(i));
+      if (images === 0 && await teamTookOver(env, to)) return;
+      images++;
+      await waitSent(env, await sendWA(env, to, { type: "image", image: { link: p.image } }), 3600);
+      continue;
+    }
+    for (const c of chunkText(waFormat(p.text))) { await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } }); await sleep(700); }
   }
+}
+async function handOver(ctx, to, parts) {
+  if (!parts.length) return;
+  try {
+    const u = new URL(ctx.request.url); u.pathname = `/wa/${ctx.env.HOOK_TOKEN}/deliver`; u.search = "";
+    const res = await fetch(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: to, parts }) });
+    if (res.ok) return;
+    await addLog(ctx.env, "deliver_fallback", res.status);
+  } catch (e) { await addLog(ctx.env, "deliver_fallback", String(e)); }
+  return deliver(ctx, to, parts);
+}
+
+// ---- Who the bot may talk to ----
+// k:<number>  = the team is handling this client. known = salted fingerprints of every number WhatsApp already knew. mode.until = the bot is on until then.
+const teamTookOver = async (env, num) => !!(await kvGet(env, `k:${digits(num)}`, null));
+async function fingerprint(env, num) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.HOOK_TOKEN + ":" + digits(num)));
+  return [...new Uint8Array(h)].slice(0, 5).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function isKnown(env, num) {
+  let list = null; try { list = await env.BOT_KV.get("known"); } catch {}
+  if (!list) return true;                                      // no list, or it cannot be read: stay silent rather than bother an existing client
+  return (" " + list + " ").includes(" " + await fingerprint(env, num) + " ");
+}
+const isOn = async env => ((await kvGet(env, "mode", {})).until || 0) > Date.now();
+// Next 08:00 on the island (UTC+7 = 01:00 UTC).
+function nextMorning(now = Date.now()) { const d = new Date(now); d.setUTCHours(1, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); }
+async function command(env, from, text) {
+  const say = body => sendWA(env, from, { type: "text", text: { body } });
+  const c = text.toLowerCase().replace(/[^a-z ]/g, "").trim();
+  if (c === "bot on") { await kvPut(env, "mode", { until: nextMorning() }); await say("Bot is ON until 08:00 ✅ It answers new clients only. Send \"bot off\" to stop it."); return true; }
+  if (c === "bot off") { await kvPut(env, "mode", { until: 0 }); await say("Bot is OFF ✅"); return true; }
+  if (c === "bot status") { await say((await isOn(env)) ? "Bot is ON until 08:00." : "Bot is OFF."); return true; }
+  return false;
+}
+// The team wrote to a client from the WhatsApp app: from now on the bot leaves that chat alone.
+async function onEcho(env, body) {
+  const p = body?.data?.payload || {};
+  const t = Array.isArray(p.to) ? p.to[0] : p.to;
+  const num = digits(t?.phone_number || t || p.body?.to);
+  const b = p.body || {};
+  const text = String(b.text?.body || (typeof b.text === "string" ? b.text : "") || p.text || "");
+  const auto = /^\s*Thank you for contacting Krembo/i.test(text);   // WhatsApp's own automatic greeting is not a person
+  if (!num || num === digits(BUSINESS_NUMBER) || auto) return;
+  if (!(await teamTookOver(env, num))) { await kvPut(env, `k:${num}`, 1); await addLog(env, "team_took_over", num.slice(-4)); }
 }
 
 async function askAI(env, history) {
@@ -629,8 +699,10 @@ async function step(ctx, from, round) {
     state.history.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note, the 'please read (especially No.4)' note, and the list of details needed to continue.]" : reply });
     state.busy = 0;
     await kvPut(env, key, state);
-    await sendReply(env, from, expandReply(reply, state.quote));
-    if (sendTerms) for (const t of [WA_TERMS, INSURANCE_TEXT, READ_TERMS_TEXT, DETAILS_TEXT]) await sendReply(env, from, t);
+    if (await teamTookOver(env, from)) return;
+    const parts = buildParts(expandReply(reply, state.quote));
+    if (sendTerms) for (const t of [WA_TERMS, INSURANCE_TEXT, READ_TERMS_TEXT, DETAILS_TEXT]) parts.push({ text: t });
+    if (parts.some(p => p.image) || parts.length > 4) await handOver(ctx, from, parts); else await deliver(ctx, from, parts);
   } catch (e) {
     await addLog(env, "step_error", String(e && e.stack || e).slice(0, 500));
     state.busy = 0; await kvPut(env, key, state);
@@ -673,7 +745,13 @@ async function onInbound(ctx, msg) {
   const { env } = ctx;
   const from = "+" + digits(msg.from);
   const allow = String(env.ALLOW || "").split(",").map(digits).filter(Boolean);
-  if (!allow.includes(digits(from))) return;                 // test mode: only the listed numbers get an answer
+  const isTest = allow.includes(digits(from));                // the test number always gets an answer, and it can switch the bot on and off
+  if (/^(reaction|system|unsupported|ephemeral)$/.test(msg.type)) return;
+  if (!isTest) {
+    if (await teamTookOver(env, from)) return;
+    if (!(await isOn(env))) { await kvPut(env, `k:${digits(from)}`, 1); return; }   // wrote while the bot was off: the team's client
+    if (!(await kvGet(env, `c:${from}`, null)) && await isKnown(env, from)) return; // not a new client
+  }
   if (await kvGet(env, `m:${msg.id}`, null)) return;          // same webhook delivered twice
   await kvPut(env, `m:${msg.id}`, 1, 86400);
   const pkey = `p:${from}`;
@@ -687,8 +765,12 @@ async function onInbound(ctx, msg) {
   const key = `c:${from}`;
   let state = await kvGet(env, key, null);
   const text = now.map(x => x.text).filter(Boolean).join("\n").trim();
-  if (/^\/?reset$/i.test(text)) { await env.BOT_KV.delete(key); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
+  if (isTest && await command(env, from, text)) return;
+  if (isTest && /^\/?reset$/i.test(text)) { await env.BOT_KV.delete(key); await env.BOT_KV.delete(`k:${digits(from)}`); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
   if (!state || (Date.now() - (state.at || 0)) > 14 * 86400000) state = { history: [{ role: "assistant", content: GREETING }], quote: null, termsSent: false };
+  if (isTest && await teamTookOver(env, from)) return;
+  state.count = (state.count || 0) + 1;
+  if (state.count > 60) return;                                // nobody needs 60 turns: leave it to the team
   const medias = now.flatMap(x => x.media);
   const images = (await Promise.all(medias.slice(0, 4).map(m => mediaToImage(env, m)))).filter(Boolean);
   // Old photos are dropped from the stored conversation so it stays small.
@@ -722,13 +804,29 @@ export async function onRequest(ctx) {
     if (u.searchParams.get("test") === "1") test = await tx(env, "POST", "/messages/whatsapp", { from: BUSINESS_NUMBER, to: "+" + digits(String(env.ALLOW).split(",")[0]), messaging_profile_id: profileId, whatsapp_message: { type: "text", text: { body: "Bot connection test ✅" } } });
     return json({ profileId, profiles: (profiles.json?.data || []).map(p => ({ id: p.id, name: p.name, webhook_url: p.webhook_url })), profilesStatus: profiles.status, numbers: numbers.json?.data || numbers.raw, test: test && { status: test.status, raw: test.raw } });
   }
+  // Links the business number to the messaging profile and points it here, so the team's own replies are reported to the bot.
+  if (request.method === "GET" && action === "link") {
+    const profileId = await getProfileId(env, true);
+    const u = new URL(request.url); u.pathname = `/wa/${env.HOOK_TOKEN}`; u.search = "";
+    const a = await tx(env, "PATCH", `/messaging_profiles/${profileId}`, { webhook_url: u.toString() });
+    const b = await tx(env, "PATCH", `/messaging_phone_numbers/${encodeURIComponent(BUSINESS_NUMBER)}`, { messaging_profile_id: profileId });
+    return json({ profile: a.status, hook: a.json?.data?.webhook_url ? "set" : a.raw, number: b.status, numberRaw: b.status === 200 ? b.json?.data?.messaging_profile_id : b.raw });
+  }
+  if (action === "known") {
+    if (request.method === "POST") { const t = (await request.text()).match(/\b[0-9a-f]{10}\b/g) || []; if (t.length) await env.BOT_KV.put("known", [...new Set(t)].join(" ")); }
+    const l = await env.BOT_KV.get("known"); return json({ known: l ? l.split(" ").length : 0, on: await isOn(env) });
+  }
   if (request.method !== "POST") return new Response("ok");
   let body = null; try { body = await request.json(); } catch {}
   if (action === "step") { ctx.waitUntil(step(ctx, body?.from, body?.round || 0)); return json({ ok: true }, 202); }
+  if (action === "deliver") { ctx.waitUntil(deliver(ctx, body?.from, body?.parts || []).catch(e => addLog(env, "deliver_error", String(e)))); return json({ ok: true }, 202); }
+  const event = String(body?.data?.event_type || "");
+  if (event === "message.echo") { ctx.waitUntil(onEcho(env, body)); return json({ ok: true }); }
+  if (!/^whatsapp\.messages$/i.test(event)) return json({ ok: true });     // only client messages; status updates are ignored
   const msgs = parseInbound(body);
+  if (!msgs.length) return json({ ok: true });
   ctx.waitUntil((async () => {
-    await addLog(env, "hook", { n: msgs.length, parsed: msgs.map(m => ({ ...m, media: m.media.length })), raw: JSON.stringify(body).slice(0, 1200) });
-    if (!/^whatsapp\.messages$/i.test(body?.data?.event_type || "")) return;      // only client messages; echoes and status updates are ignored
+    await addLog(env, "hook", { n: msgs.length, parsed: msgs.map(m => ({ ...m, media: m.media.length })) });
     for (const msg of msgs) {
       if (!msg.from || digits(msg.from) === digits(BUSINESS_NUMBER)) continue;
       await onInbound(ctx, msg);
