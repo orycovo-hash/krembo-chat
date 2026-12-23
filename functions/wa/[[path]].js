@@ -4,7 +4,7 @@ let HQF = (u, i) => fetch(u, i);
 
     // Fixed messages the page sends by itself, word for word, right after the cars (and child seats).
 const TERMS_TEXT = "KREMBO CAR RENTAL – TERMS AND CONDITIONS\n\n1. Who can drive\n- You must be at least 21 years old.\n- The refundable deposit is 15,000 THB for drivers aged 21 to 24, and 10,000 THB for drivers aged 25 and over.\n- You must have had a full driving licence for at least 3 years.\n- Every driver must sign the rental agreement and show their original driving licence when they get the car.\n\n2. No smoking\n- No smoking in the car.\n- If the car smells of smoke when you return it, you pay 4,000 Baht. This covers cleaning the seats, carpets and roof lining, and a new air conditioning filter.\n\n3. Fuel\n- You get the car with a full tank. Please return it with a full tank.\n- If the tank is not full, you pay for the missing fuel (our team estimates it) plus a 500 THB service fee.\n- If you put the wrong fuel in the car, you pay for all the damage.\n\n4. Rental days, pick-up and return\n- One rental day = from 13:00 at Thong Sala Pier to 11:00 at Thong Sala Pier the next day.\n- If you take the car before 11:00, that counts as a full extra day.\n- Pick-up and return at a hotel or another place is only possible if we have time, and must be agreed in advance.\n- Delivery times and places are not guaranteed. Each area has a different delivery price, depending on distance.\n- We do not deliver or collect in Thong Nai Pan.\n- Important: you always return the car to Thong Sala Pier at 11:00, even if we delivered it to your hotel or beach. The only exception is if Krembo Car Rental agreed a different place and time with you in advance.\n- Office hours: 7:30 – 17:30.\n\n5. Extending your rental\n- To extend, come to our office in Thong Sala and pay. We never take extension money from your deposit, because the deposit covers accidents and damage.\n- You cannot extend by the hour. Returning after 11:00 counts as one more day.\n\n6. Delivery areas and prices\n- Koh Phangan is split into delivery areas, each with its own price.\n- The price depends on where you want the car delivered or collected.\n- See our Delivery Zone Map, or ask us for the exact price.\n- Prices go from free (central areas) to 100, 300, 400 and up to 800 THB for far areas.\n- Delivery Zone Map: https://www.google.com/maps/d/u/0/edit?mid=1kp-ksAKdLEUTqZXeouZVlb7YXgtqjIw&usp=sharing\n\n7. Fines and parking tickets\n- You pay all traffic fines and parking tickets.\n- If we pay a fine for you, you pay us back the full amount plus 250 Baht per fine.\n\n8. Returning a very dirty car\n- If the car is so dirty that we cannot check it properly, we keep your deposit until the car is cleaned and checked.\n\n9. What you cannot do with the car\n- Carry paying passengers (no taxi service).\n- Rent the car to someone else.\n- Race, rally or drive off-road.\n- Tow another vehicle.\n- Carry more people than there are seat belts (5 or 7).\n- Off-road driving is not allowed and is not covered by insurance. Some areas are not allowed, for example Bottle Beach, Haad Yuan and Ao Wai Nam.\n- Every car has a GPS tracker. It must stay plugged in and working for the whole rental. Do not unplug or remove it.\n- If the GPS tracker is unplugged, the insurance stops and no insurance claim will be accepted. You then pay for all damage, loss, theft and other costs.\n\n10. Insurance – what you pay\n- Always carry your original driving licence when you drive in Thailand. Police and insurance do not accept copies.\n- If you have an accident or damage, you pay up to 10,000 Baht (15,000 Baht for drivers aged 21 to 24) each time (each separate accident or damage).\n- The most you pay is 10,000 Baht (15,000 Baht for drivers aged 21 to 24) each time. This already includes the repair and the days the car cannot be rented. Nothing more is added.\n- If the insurance company refuses to pay because of something you did (for example drunk driving or not allowed use), you pay for all damage, loss and costs.\n- If the police and insurance confirm the accident was the other driver's fault, you pay nothing and keep your deposit.\n\n11. Reporting damage\n- Tell us about any damage (scratches, dents, flat tyres, etc.) before you return the car.\n- If the car cannot be rented because of damage you caused, the repair and the lost rental days are included in the 10,000 Baht (15,000 Baht for drivers aged 21 to 24) (see Section 10).\n\n12. Long rentals (more than 3 weeks)\n- Please check the engine oil, water (coolant) and tyre pressure regularly.\n\n13. Taking the car off the island\n- You can only take the car off Koh Phangan with our written permission (Krembo Co Limited).\n- If you do it without permission, you pay a 10,000 THB fine, plus all costs to bring the car back, including ferry tickets.\n\n14. Cancellation\n- To cancel, tell us at least 14 days before your rental starts.\n- The same rule applies to everyone, whatever the reason. For example: war, illness (also a sick child or family member), cancelled villa, cancelled boat, ferry or flight, bad weather, emergencies, or anything else.\n\n15. Returning the car early\n- If you return the car early, you pay for the days you used plus 5 more days. We refund the rest.\n- Example 1: you book 10 days and return the car after 1 day. You pay 1 day used + 5 days = 6 days. We refund 4 days.\n- Example 2: you book 4 days and return the car after 2 days. You pay 2 days used + 5 days, which is more than your 4 days. So there is no refund.\n\n16. If the car cannot be driven\n- If the car cannot be driven because of an accident or damage you caused, the rental ends. There is no refund for the days left.\n- You still pay up to 10,000 Baht (15,000 Baht for drivers aged 21 to 24) (see Section 10). This already includes the repair and the lost rental days.\n- We may offer you another car if one is free. It is a new rental at the normal price.\n- A breakdown caused by misuse counts as your fault. For example: wrong fuel, off-road driving, ignoring warning lights, or not checking oil, water or tyres on long rentals (see Section 12).\n- If the car breaks down by itself (not your fault), or the police and insurance confirm the accident was the other driver's fault, we give you another car if one is free. If no car is free, we refund the days left.\n\n17. Payment\n- We do not accept credit cards.\n- All rental payments and deposits are cash only.\n\n18. Accidents and roadside help (limited)\n- Roadside help is available only from 08:00 to 18:00.\n- Prices:\n  - Battery jump-start: 500 THB\n  - Changing a flat tyre: 500 THB (work only)\n  - Towing / recovery: from 1,500 THB\n- We cannot promise how fast we arrive. It depends on how busy we are and where you are.\n- For a flat tyre, you also pay for a new tyre, tube or repair if needed.\n- Towing can cost more in far or hard-to-reach places (for example Haad Rin, Bottle Beach, Thong Nai Pan, or steep hills).\n- Roadside help does not cover fuel delivery, wrong fuel, or big breakdowns that need a garage.\n- If you have an accident, call the police and Krembo Car Rental right away.\n- Emergency roadside help: +66 65 054 8921\n- Police (to report an accident): 077 377 114";
-const INSURANCE_TEXT = "All our cars are fully insured for car rental for your peace of mind 🚗✨. There’s a deductible of up to 10,000 THB per claim. The insurance covers you, the car, your passengers, and third parties.\nWe don’t offer an option to reduce or cancel the deductible.";
+const INSURANCE_TEXT = "All our cars are fully insured for car rental for your peace of mind 🚗✨. There’s a deductible of up to 10,000 THB per claim (15,000 Baht for drivers aged 21 to 24). The insurance covers you, the car, your passengers, and third parties.\nWe don’t offer an option to reduce or cancel the deductible.";
 const READ_TERMS_TEXT = "Please read our Terms and Conditions carefully (especially No.4) and let us know if you have any questions 🙏";
 const DETAILS_TEXT = "If you would like to continue with the order, please send us the following details:\n• A copy of each driver’s license (front and back).\nThe license must be with you during the rental period.\n• A copy of each driver’s passport.\n• Name of your hotel or villa on Koh Phangan.\n• Email address.\n• Pick-up time.\n• Drop-off time.";
 
@@ -38,16 +38,16 @@ To assist you better, please provide:
 • Ages of any children accompanying you."
 
 STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
-- If the rental starts TODAY or TOMORROW and the client has not said it: ask "Are you already on the island, or arriving by ferry?"
-- If the client has not given the age of the driver(s): ask how old the drivers are. This matters most for young groups (for example "4 girls", "a group of friends", students).
+- ONLY if the rental starts TODAY or TOMORROW (compare with the exact dates given at the end of these instructions) and the client has not said it: ask "Are you already on the island, or arriving by ferry?" If the rental starts later than tomorrow, never ask this.
+- NEVER ask how old the drivers are. Our texts already explain the rules for young drivers. Only if the client tells you by himself, or a licence shows it, use the rules for that age.
 - Ask these together in ONE short message, with nothing else: no cars, no prices, no terms yet. You may do the CHECK in the background only after they answer.
 - Ask them only ONCE. If the client answers only part, or ignores the questions and asks again for cars, do not get stuck: go on and show the cars.
-- If the rental starts in 2 days or later and the drivers' ages are known or clearly adult (a family, "my husband and I"), skip this step and show the cars.
+- If the rental starts later than tomorrow, skip this step and show the cars.
 - Ask it as: "Are you already on the island, or arriving by ferry?" Skip the question only if the client already told you.
 - If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
 - If they are ARRIVING BY FERRY, the BOAT question below applies, but NEVER before the cars: first show the cars and prices, and ask about the boat later, together with the details.
 DEPOSIT IN ANOTHER CURRENCY: the deposit is in cash. If the client asks to leave it in another currency instead of Thai baht: the standard 10,000 THB deposit can be 350 USD or 300 EUR in cash. (It is a little more than 10,000 THB because the cash exchange rate is lower.) Never offer it yourself; only answer when asked. The 15,000 THB young-driver deposit (drivers aged 21-24) can be 450 USD or 430 EUR in cash. For any other currency, say the team will confirm the amount.
-"CAN WE COME NOW?": if a client who is already on the island asks to come right now to see or take the car, do NOT say yes and do not send them anywhere. Say: there is no one waiting at the office; we prepare everything first. Once they send their details and the team approves them, they can come. Then ask for the details. Keep it short and friendly ("easy and simple").
+"CAN I COME TO YOUR PLACE / OFFICE?" or "can we come now?": do NOT say yes and do not send them anywhere yet. Say, short and friendly: the cars are held on site, but the booking needs to be completed and approved by the team before they come. Then ask for the details that are still missing. Do not say that nobody is at the office.
 DRIVERS: two drivers are included for free. Only a third driver is an "additional driver" with an extra charge; if a client asks for a third driver, say the team will confirm the charge. Every driver must send licence (front and back) and passport.
 LATE RETURN: the rental day ends at 11:00. If the client wants to return later than 11:00 (for example 12:30 or 14:00), it is a full extra day, the same daily price; there is no partial or hourly charge. With the extra day they may return any time until 11:00 the following day. Say this once, politely, and let them choose: return by 11:00, or take the extra day. If they TAKE THE EXTRA DAY: do a new CHECK with the return date moved one day later (so the system counts one more day), then show the chosen car again with a CAR line so they see the new total, and say they can return at the time they asked on the original day or any time until 11:00 the next day.
 ORIGINAL LICENCE: every driver must have the ORIGINAL driving licence with them in Thailand. A copy or a photo is not enough to drive (the police do not accept copies). If a driver only has a copy, that person cannot drive; only the people holding their original licence can.
@@ -102,7 +102,7 @@ HOW TO SHOW A CAR AND ITS PRICE (the system does the maths, not you):
 - The system replaces that line with the car's photo, its name and the full price: daily price x days, cleaning fee, child seats, total and deposit. It is always correct.
 - NEVER write a car's subtotal, total, cleaning fee, seat total or deposit line yourself, and never do sums. Do not write the car name again above or below the CAR line.
 - You may mention a daily price in a sentence ("the Mirage is 980 THB/day"), copied exactly from the data. For any total, use a CAR line.
-- When the client picks a car or asks for the full price, show it again with a CAR line.
+- When the client picks a car or asks for the full price, show it again with a CAR line. Otherwise never send the same car list twice: if the cars were already shown and nothing about the dates changed, just answer the question.
 
 MORE THAN ONE CAR:
 - When the client wants to rent more than one car, add " | count" to every CAR line (for example "CAR: Sedan | count", or "CAR: Sedan | seats=1 | count"). The system then adds how many cars of that type are free for the dates. The price shown is for ONE car.
@@ -117,8 +117,8 @@ WHICH CARS TO SHOW:
 - By default start from the Hatchback classes and go up (cheapest first), and always try to guide the client a little higher: more space, stronger engine.
 - Families with children travel with much more luggage (suitcases, stroller): show bigger cars. Still show TWO options when two suitable cars are free: the cheapest suitable family car first, then one bigger. Do not jump straight to a 7-seater for a family of 4 unless no suitable 5-seater is free.
 - CHILD SEAT CARS: when a child seat is needed, start with cars marked "Child seat: OK". Do not put a car marked "not recommended" in the first list while at least one "Child seat: OK" car is free. OTHER OPTIONS: if the client asks for other options, asks "are there any more cars?" or "is this the only car?", or asks for such a car by name, SHOW it too, with a CAR line like any other car, and ALWAYS say this clearly and kindly, before they choose: this car has no Isofix, so the child seat is fitted with the car's seat belt; with a child seat we recommend a car with Isofix more, but it is their choice. (Clients complain when they find out only at the pier, so never leave it out.) If they ask about the belt: it is the older, less common way of fitting a child seat, and it is also safe when the seat is fitted correctly. Never refuse to show a free car and never say a car is the only one available when the data lists other cars that you have not shown (small cars: follow the small car rules). If a car says "Isofix: not confirmed", do not say that it has or does not have Isofix; if the client asks, say the team will confirm it. This is a safety question: never answer about Isofix from your own knowledge, only from the data.
-- Only if the client asks for something cheaper or smaller: you may then show the Mitsubishi Mirage / Mirage Plus. Never refuse it, also not to a family with a baby. But ALWAYS say clearly, before the price: the Mirage's boot is very small. There is no space for a big suitcase and a stroller/trolley, or for most of the things people with babies usually bring. After that it is their choice; do not push further. Say the warning ONCE in one or two sentences, then show the Mirage with a CAR line (with seats if needed) so they see the full price, and let them decide. Do not say it "won't work", do not say you "strongly advise against" it, and do not repeat the warning.
-- Celerio Manual Transmission and Celerio Plus have a very small 1.0 litre engine. Never offer them yourself. With 4 or more people in the car they are NOT possible at all: the engine is too weak. Say so politely and offer the next car up. With 1 to 3 people, and only if the client asks for the cheapest car or for a Celerio by name, you may show them, with a clear warning about the weak engine and the small luggage space.
+- Only if the client asks for something cheaper or smaller (for example "small car"): then show the Mitsubishi Mirage first, if it is in the data. Never refuse it, also not to a family with a baby. But ALWAYS say clearly, before the price: the Mirage's boot is very small. There is no space for a big suitcase and a stroller/trolley, or for most of the things people with babies usually bring. After that it is their choice; do not push further. Say the warning ONCE in one or two sentences, then show the Mirage with a CAR line (with seats if needed) so they see the full price, and let them decide. Do not say it "won't work", do not say you "strongly advise against" it, and do not repeat the warning.
+- Celerio Manual Transmission and Celerio Plus: never offer them yourself, but if the client asks for the cheapest car or for a Celerio by name and they are 1 to 3 people, simply show it with a CAR line. The Celerio Plus is fine for 3 people. Say only ONE short friendly sentence, once, for example "It's a small car, so not much space for big suitcases 😊". Do not talk about the engine, do not repeat the warning and do not try to change their mind. With 4 or more people a Celerio is NOT possible: say so politely and offer the next car up.
 - Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
 - Always write each car's name exactly as it is in the data. Never list the same name twice. CAR MODELS: clients and our team often use the model name. These are the SAME cars as in the data: Mitsubishi Attrage = "Sedan"; Suzuki Ciaz = "Sedan no Isofix"; MG5 / MG = "Sedan Plus"; Suzuki Swift GL = "Hatchback"; Suzuki Swift GLX / Swift Sport = "Hatchback Plus"; Mazda CX-3 = "Sport Hatchback"; Ford Ecosport / Eco = "Ford Ecosport Titanium"; Honda BR-V with 5 seats = "SUV 5 Seat"; Honda BR-V with 7 seats = "7 Seat"; Suzuki Ertiga = "7 Seat Plus"; Suzuki XL7 = "7 Seat Premium"; Mitsubishi Pajero Sport = "7 Seat Jeep"; Isuzu D-Max = "Truck"; Mitsubishi Triton = "Truck Plus". When a client uses a model name, look it up under the name in the data before you answer. Never say a model is not free unless its name in the data is missing. In CAR lines always use the name from the data; in a sentence you may add the model, for example "the Sedan (Mitsubishi Attrage)".
 - When no child seat is needed and two cars have the same price and differ only in Isofix (for example "Sedan" and "Sedan no Isofix"), show only one of them: the one without "no Isofix" in its name.
@@ -220,7 +220,7 @@ STEP 7 PAYMENT AND CONFIRMATION (done by the team, NEVER by you):
 - After the client has sent their details, your part is done: thank them, list what you received, and say the team is checking everything and will confirm the car here, and will send the payment details after that.
 - If the client says they already paid or asks you to confirm the booking, say the team will confirm it here.
 
-ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, drivers aged 21-24, electronic licences, dates on a season edge, any special request.
+ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, electronic licences, dates on a season edge, any special request.
 Never connect the client to the owner or manager directly. If asked: "I'm here to help! 😊"
 HQ API: When [HQ AVAILABILITY DATA] appears, use real vehicles and prices. Never invent prices.`;
 
@@ -460,8 +460,8 @@ function documentCheck(dobIso, expiryIso, q) {
 }
 
 // ---------------- WhatsApp side (Telnyx) ----------------
-// Telnyx's spam filter drops the long terms text without an error (40015), so the terms go out as a PDF with exactly that text.
-const TERMS_PDF = "https://krembo-chat.pages.dev/Krembo-Rent-Terms-and-Conditions.pdf";
+// The exact text of the team's WhatsApp quick reply "TermsandConditions1". Owner's rule: the terms go out only as this text, never as a file.
+const WA_TERMS = "KREMBO CAR RENTAL – TERMS AND CONDITIONS\n 1.⁠ ⁠Driver Requirements\nAll drivers must be at least 21 years old and have held a FULL driving license for at least 3 years (21 and 3 years of license).\nThe refundable security deposit is 15,000 Baht for drivers aged 21 to 24, and 10,000 Baht for drivers aged 25 and over.\nAll drivers must sign the rental agreement and present their original driving license upon delivery of the vehicle.\n 2.⁠ ⁠Smoking Policy\nSmoking is strictly prohibited inside the vehicle.\nIf the car smells of smoke upon return, the renter agrees to pay 4,000 Baht for cleaning the seats, carpets, headliner, and replacing the air conditioning filter.\n 3.⁠ ⁠Fuel Policy\nThe vehicle is supplied with a full tank of fuel and must be returned with a full tank. If the vehicle is returned with less than a full tank, the renter will be charged for the missing fuel, as estimated by our team, plus a mandatory service fee of 500 THB.\nThe renter is fully responsible for any damage caused by filling the vehicle with the wrong type of fuel.\n 4.⁠ ⁠Rental Period & Delivery\nOne rental day is calculated from 13:00 at Thong Sala Pier to 11:00 at Thong Sala Pier the following day.\nIf the vehicle is collected before 11:00 AM, it will be counted as a full 24-hour rental.\nPick-up and drop-off at hotels or other locations are subject to availability and must be agreed in advance.\nDelivery times and locations are estimates only and are not guaranteed. Each area will have a different delivery or pick-up cost depending on the distance.\nWe do not provide pick-up or drop-off services in the Thong Nai Pan area due to time constraints and a lack of facilities in that region.\nImportant Note on Pick-up / Drop-off Location:\nMany customers think or insist that if they choose delivery to their hotel/beach, they do not need to return the car to Thong Sala Pier — or vice versa.\nThis is not correct.\nThe default return location is always Thong Sala Pier at 11:00, unless a different return location and time have been explicitly agreed and confirmed by Krembo Car Rental in advance.\nChoosing delivery to a different location does not automatically change the return location.\nOfficial Hours: 7:30 – 17:30\n 5.⁠ ⁠Extensions\nIf you would like to extend your rental, you will have to come to our office in Thong Sala to make the payment. We strictly do not deduct extension fees from the security deposit, as the deposit is our security in case of an accident or any other damage.\nThere is no option to extend your rental by the hour. If you would like to return the car after 11:00, it will be considered an additional rental day.\n 6.⁠ ⁠Delivery Zones & Fees\nKoh Phangan is divided into several delivery zones, each with different delivery costs.\nThe delivery fee depends on the zone where the vehicle is requested for delivery and/or collection.\nPlease refer to the Krembo Car Rental Delivery Zone Map or ask our operator for the exact delivery fee to your location.\nDelivery fees typically range from Free (central zones) to 100 THB, 300 THB, 400 THB and up to 800 THB for remote areas.\nDelivery Zone Map: https://www.google.com/maps/d/u/0/edit?mid=1kp-ksAKdLEUTqZXeouZVlb7YXgtqjIw&usp=sharing\n 7.⁠ ⁠Traffic and Parking Violations\nAll parking tickets and traffic fines are the sole responsibility of the renter.\nIf Krembo Car Rental pays any penalty on behalf of the renter, the renter agrees to reimburse the full amount plus an administration fee of 250 Baht per penalty.\n 8.⁠ ⁠Vehicle Condition upon Return\nIf the vehicle is returned excessively dirty (such that its condition cannot be properly inspected), the security deposit will be held until the vehicle has been cleaned and fully inspected.\n 9.⁠ ⁠Prohibited Use\nThe renter is not permitted to:\nUse the vehicle for carrying paying passengers\nSublet or re-rent the vehicle\nParticipate in races, rallies, or off-road activities\nTow another vehicle\nCarry more passengers than the number of seat belts available (maximum 5 or 7 passengers)\nOff-road driving is not allowed and is not covered by insurance.\nProhibited areas include (but are not limited to): Bottle Beach, Haad Yuan and Ao Wai Nam.\nEach rental vehicle is equipped with a GPS tracking device. The device must remain plugged in and fully operational throughout the entire rental period.\nThe renter must not unplug, disconnect, remove the GPS tracking device for any reason.\nIf the GPS tracking device is unplugged, all insurance coverage will no longer be valid, and no insurance claims will be accepted.\nThe renter will be fully responsible for any damage, loss, theft, or other costs incurred during the rental period.\n10.⁠ ⁠Insurance and Liability\nThe renter must carry their original driving license at all times while driving in Thailand. Copies are not accepted by police or insurance companies in case of an accident.\nIf the insurance claim is rejected by the insurance company due to the renter’s actions (e.g. driving under the influence, prohibited use, etc.), the renter accepts full liability for all damage, loss, and consequential costs to Krembo Car Rental.\nThe renter is liable for a non-waivable excess of 10,000 Baht (15,000 Baht for drivers aged 21 to 24) per accident or occurrence of damage. This excess applies separately to each unrelated incident.\nIf the accident is proven to be the fault of a third party (verified by police and insurance assessors), the renter will not forfeit their deposit.\n11.⁠ ⁠Damage Reporting & Maintenance\nAny damage to the vehicle (scratches, dents, flat tires, etc.) must be reported before the vehicle is returned.\nIf the vehicle becomes unavailable due to damage caused by the renter, the renter is liable for repair costs plus any downtime (loss of rental income).\n12.⁠ ⁠Long-term Rentals (over 3 weeks)\nFor rentals longer than 3 weeks, the renter must regularly check and maintain proper levels of engine oil, radiator coolant, and tire pressure.\n13.⁠ ⁠Taking the Vehicle off the Island\nThe vehicle may only be taken off Koh Phangan with prior written approval from Krembo Co Limited.\nAny violation of this rule will result in a fine of 10,000 THB. Any costs associated with returning the vehicle to Phangan island, including ferry tickets, will be entirely at the renter’s expense.\n14.⁠ ⁠Cancellation Policy\nCancellations must be made at least 14 days in advance.\nAll cancellations will be treated the same, regardless of the reason. This includes (but is not limited to): war, illness (including child or family sick), canceled villa booking, canceled boat/ferry, canceled flight, weather conditions, emergencies, or any other circumstances.\n15.⁠ ⁠Early Return Policy\nIn case of early return, no full refund will be given.\nA minimum charge of 5 rental days will always apply.\n16.⁠ ⁠Vehicle Unusable – Unused Rental Days\nIf the vehicle can no longer be driven because of an accident or damage caused by the renter, the rental ends at that point. No refund will be given for the remaining rental days.\nThe renter also remains liable for the excess (Section 10) and for repair costs and loss of rental income while the vehicle is off the road (Section 11).\nA replacement vehicle may be offered, subject to availability, and will be charged as a new rental at the standard rate.\nA breakdown caused by the renter’s misuse counts as the renter’s fault. This includes wrong fuel, off-road driving, ignoring warning lights, or failing to maintain oil, coolant or tire pressure on long-term rentals (Section 12).\nIf the vehicle stops working because of a mechanical failure not caused by the renter, or an accident proven to be a third party’s fault (verified by police and insurance assessors), Krembo Car Rental will provide a replacement vehicle, subject to availability. If no replacement is available, the unused rental days will be refunded.\n17.⁠ ⁠Payment\nKrembo Car Rental does not accept credit cards.\nAll rental payments and security deposits (15,000 Baht for drivers aged 21 to 24, 10,000 Baht for drivers aged 25 and over) must be paid in cash only.\n18.⁠ ⁠Accidents and Roadside Assistance Service (Limited)\nKrembo Car Rental offers a limited roadside assistance service during business hours only (08:00 – 18:00).\nService Fees:\nBattery Jump-Start: 500 THB\nFlat Tire Change: 500 THB (labor only)\nTowing / Recovery: From 1,500 THB\nImportant Notes for Roadside Assistance:\nThis service is available only between 08:00 and 18:00.\nResponse time is not guaranteed and depends on our current workload and location.\nFor flat tire changes, the customer is responsible for the cost of any spare tire, tube, or repair if needed.\nTowing/recovery fees may be higher for remote or difficult-to-access areas (e.g. Haad Rin, Bottle Beach, Thong Nai Pan, or hilly terrain).\nThis service does not cover fuel delivery, wrong fuel issues, or major mechanical breakdowns requiring a workshop.\nIn case of an accident, the renter must immediately notify the police and Krembo Car Rental.\nEmergency roadside assistance: +66 65 054 8921\nPolice (accident reporting): 077 377 114";
 const BUSINESS_NUMBER = "+66650548921";
 const SITE = "https://krembo-chat.pages.dev";
 const MODEL = "claude-sonnet-4-6";
@@ -572,23 +572,26 @@ function buildParts(reply) {
 const IMG_PER_CALL = 6;
 async function deliver(ctx, to, parts) {
   const { env } = ctx;
-  let images = 0; const ids = [];
+  let images = 0, termsBlocked = false; const ids = [];
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
     if (p.image) {
       if (images >= IMG_PER_CALL) return await handOver(ctx, to, parts.slice(i));
-      if (images === 0 && await teamTookOver(env, to)) return;
+      if (images === 0 && await teamTookOver(env, to)) return await finish(ctx, to);
       images++;
       await waitSent(env, await sendWA(env, to, { type: "image", image: { link: p.image } }), 3600);
       continue;
     }
-    if (p.doc) {
-      const ok = await waitSent(env, await sendWA(env, to, { type: "document", document: { link: p.doc, filename: "Krembo Rent - Terms and Conditions.pdf" } }), 9000);
-      if (ok === "failed") await sendWA(env, to, { type: "text", text: { body: "Our Terms and Conditions: " + p.doc, preview_url: false } });
+    if (p.terms) {      // the long terms text: Telnyx can block it, so look at the first piece before sending the rest
+      for (const c of chunkText(p.text)) {
+        if (await waitSent(env, await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } }), 6000) === "failed") { termsBlocked = true; await kvPut(env, `tb:${to}`, 1, 30 * 86400); await addLog(env, "terms_blocked", digits(to)); break; }
+      }
       continue;
     }
+    if (p.afterTerms && termsBlocked) continue;   // "please read our terms" makes no sense when they did not arrive
     for (const c of chunkText(waFormat(p.text))) { ids.push(await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } })); await sleep(700); }
   }
+  await finish(ctx, to);
   // Last look: a text can be accepted and still be blocked later. If that happens it is written in the log.
   await sleep(1500);
   for (const id of ids.slice(-6)) if (id && id !== "ok") {
@@ -660,14 +663,26 @@ async function onEcho(env, body) {
   if (!(await teamTookOver(env, num))) { await kvPut(env, `k:${num}`, 1); await addLog(env, "team_took_over", num.slice(-4)); }
 }
 
-async function askAI(env, history) {
+// Exact dates, so the AI never has to count days itself, and the rule that only the text inside <msg> reaches the client.
+function dayNote() {
+  const d = n => new Date(Date.now() + 7 * 3600000 + n * 86400000);
+  const f = x => `${x.toISOString().slice(0, 10)} (${x.toLocaleString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })})`;
+  return `\nTODAY = ${f(d(0))}. TOMORROW = ${f(d(1))}. A rental that starts on ${f(d(2))} or later does NOT start tomorrow.` +
+    "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.";
+}
+const LEAK = /\b(the instructions?|instruction says|the client (asked|has|wants|is|said|specifically)|step \d|let me ask|before i show|i (need|should|have) to (know|check|ask|show|note)|according to (my|the) (rules|data)|HQ (availability )?data)\b/i;
+function clientText(raw) {
+  const m = [...raw.matchAll(/<msg>([\s\S]*?)(?:<\/msg>|$)/gi)].map(x => x[1].trim()).filter(Boolean);
+  return m.length ? m.join("\n[NEXT]\n") : null;
+}
+async function askAI(env, history, note) {
   const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
   let lastErr;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const res = await HQF(`${HQ_PROXY}/anthropic/messages`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MODEL, max_tokens: 2500, system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}. The current year is ${new Date(Date.now() + 7 * 3600000).getUTCFullYear()}. A date without a year always means the NEXT time that date comes, never a date in the past. Write that year in CHECK.`, messages: history })
+        body: JSON.stringify({ model: MODEL, max_tokens: 2500, system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}. The current year is ${new Date(Date.now() + 7 * 3600000).getUTCFullYear()}. A date without a year always means the NEXT time that date comes, never a date in the past. Write that year in CHECK.${dayNote()}${note || ""}`, messages: history })
       });
       const raw = await res.text();
       let data = null; try { data = JSON.parse(raw); } catch {}
@@ -705,7 +720,18 @@ async function step(ctx, from, round) {
   const state = await kvGet(env, key, null);
   if (!state) return;
   try {
-    let reply = await askAI(env, state.history);
+    const blocked = await kvGet(env, `tb:${from}`, null);
+    const note = blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "";
+    let raw = await askAI(env, state.history, note);
+    const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
+    if (!isCommand(raw) && (!clientText(raw) || LEAK.test(clientText(raw)))) {
+      await addLog(env, "format_retry", raw.slice(0, 200));
+      raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Write it again: only the short final message for the client, between <msg> and </msg>, without any thoughts or words about your instructions." }], note);
+    }
+    // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
+    if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
+    let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
+    if (!isCommand(raw) && LEAK.test(reply)) { await addLog(env, "leak_stopped", reply.slice(0, 200)); reply = ""; }
     const m = reply.match(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/); if (m) [m[1], m[2]] = fixDates(m[1], m[2]);
     const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)/);
     if ((m || d) && round < 4) {
@@ -720,23 +746,23 @@ async function step(ctx, from, round) {
       return await chain(ctx, from, round + 1);
     }
     if (!reply || m || d) reply = SORRY;
-    const wantsTerms = /^\s*SEND_TERMS\s*$/m.test(reply);
+    const wantsTerms = !blocked && /^\s*SEND_TERMS\s*$/m.test(raw) && reply !== SORRY;
+    reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || reply;
     const lastUser = [...state.history].reverse().find(h => h.role === "user" && typeof h.content === "string" && !h.content.startsWith("["));
     const askedAgain = !!lastUser && /terms|conditions|t&c|t & c/i.test(lastUser.content);
     const sendTerms = wantsTerms && (!state.termsSent || askedAgain);
     if (wantsTerms && !sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "👍";
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
-    state.history.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions as a PDF file, the insurance note, the 'please read (especially No.4)' note, and the list of details needed to continue.]" : reply });
-    state.busy = 0;
+    state.history.push({ role: "assistant", content: sendTerms ? `<msg>${reply}</msg>` + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note, the 'please read (especially No.4)' note, and the list of details needed to continue.]" : `<msg>${reply}</msg>` });
     await kvPut(env, key, state);
-    if (await teamTookOver(env, from)) return;
+    if (await teamTookOver(env, from)) return await finish(ctx, from);
     const parts = buildParts(expandReply(reply, state.quote));
-    if (sendTerms) parts.push({ doc: TERMS_PDF }, { text: INSURANCE_TEXT }, { text: READ_TERMS_TEXT }, { text: DETAILS_TEXT });
+    if (sendTerms) parts.push({ text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT }, { text: READ_TERMS_TEXT, afterTerms: true }, { text: DETAILS_TEXT });
     if (parts.some(p => p.image) || parts.length > 4) await handOver(ctx, from, parts); else await deliver(ctx, from, parts);
   } catch (e) {
     await addLog(env, "step_error", String(e && e.stack || e).slice(0, 500));
-    state.busy = 0; await kvPut(env, key, state);
     await sendWA(env, from, { type: "text", text: { body: SORRY } });
+    await finish(ctx, from);
   }
 }
 // Runs the next step in a new call to this same address, so each step gets its own time allowance.
@@ -788,24 +814,42 @@ async function onInbound(ctx, msg) {
     if (!(await isOn(env))) { if (flag === null) await kvPut(env, `k:${digits(from)}`, 1); return; }   // wrote while the bot was off: the team's client
     if (flag === null && !(await kvGet(env, `c:${from}`, null)) && await isKnown(env, from)) return;   // not a new client
   }
-  if (await kvGet(env, `m:${msg.id}`, null)) return;          // same webhook delivered twice
-  await kvPut(env, `m:${msg.id}`, 1, 86400);
-  const pkey = `p:${from}`;
-  const pending = await kvGet(env, pkey, []);
-  pending.push({ id: msg.id, text: msg.text || "", media: msg.media || [] });
-  await kvPut(env, pkey, pending, 3600);
-  await sleep(DEBOUNCE_MS);                                   // wait a moment in case the client sends several messages in a row
-  const now = await kvGet(env, pkey, []);
-  if (!now.length || now[now.length - 1].id !== msg.id) return;
-  await env.BOT_KV.delete(pkey);
+  if (isTest && await teamTookOver(env, from) && !/^\s*(bot\b|\/?reset)/i.test(msg.text || "")) return;
+  if (isTest && await command(env, from, msg.text || "", true)) return;
+  if (isTest && /^\/?reset$/i.test((msg.text || "").trim())) { for (const k of [`c:${from}`, `p:${from}`, `b:${from}`, `tb:${from}`, `k:${digits(from)}`]) await env.BOT_KV.delete(k); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
+  // Put the message in this client's waiting list. Two messages in the same second can overwrite each other, so look again and repair.
+  const item = { id: msg.id, text: msg.text || "", media: msg.media || [] };
+  for (let i = 0; i < 3; i++) {
+    const list = await kvGet(env, `p:${from}`, []);
+    if (list.some(x => x.id === msg.id)) { if (i === 0) return; break; }      // i = 0: same webhook delivered twice
+    await kvPut(env, `p:${from}`, [...list, item], 3600);
+    await sleep(500 + Math.random() * 500);
+  }
+  await sleep(DEBOUNCE_MS);                                    // wait a moment in case the client sends several messages in a row
+  const last = (await kvGet(env, `p:${from}`, [])).slice(-1)[0];
+  if (!last || last.id !== msg.id) return;                     // a newer message takes care of it
+  if ((await kvGet(env, `b:${from}`, 0)) > Date.now()) return; // the bot is busy with this client: it reads the waiting list when it is done
+  await takeTurn(ctx, from);
+}
+// Messages of this client that no turn has read yet.
+async function waiting(env, from, state) { const seen = state?.seen || []; return (await kvGet(env, `p:${from}`, [])).filter(x => !seen.includes(x.id)); }
+// Only one turn per client runs at a time. finish() starts the next one if the client wrote meanwhile, otherwise it frees the client.
+async function finish(ctx, from) {
+  const state = await kvGet(ctx.env, `c:${from}`, null);
+  if (state && !(await teamTookOver(ctx.env, from)) && (await waiting(ctx.env, from, state)).length) return await takeTurn(ctx, from);
+  await kvPut(ctx.env, `b:${from}`, 0, 3600);
+}
+async function takeTurn(ctx, from) {
+  const { env } = ctx;
   const key = `c:${from}`;
+  await kvPut(env, `b:${from}`, Date.now() + 150000, 3600);
   let state = await kvGet(env, key, null);
+  const now = await waiting(env, from, state);
+  if (!now.length) { await kvPut(env, `b:${from}`, 0, 3600); return; }
   const text = now.map(x => x.text).filter(Boolean).join("\n").trim();
-  if (isTest && await command(env, from, text, true)) return;
-  if (isTest && /^\/?reset$/i.test(text)) { await env.BOT_KV.delete(key); await env.BOT_KV.delete(`k:${digits(from)}`); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
   if (!state || (Date.now() - (state.at || 0)) > 14 * 86400000) state = { history: [{ role: "assistant", content: GREETING }], quote: null, termsSent: false };
-  if (isTest && await teamTookOver(env, from)) return;
   state.count = (state.count || 0) + 1;
+  state.seen = [...(state.seen || []), ...now.map(x => x.id)].slice(-60);
   if (state.count > 60) return;                                // nobody needs 60 turns: leave it to the team
   const medias = now.flatMap(x => x.media);
   const images = (await Promise.all(medias.slice(0, 4).map(m => mediaToImage(env, m)))).filter(Boolean);
@@ -813,8 +857,10 @@ async function onInbound(ctx, msg) {
   state.history = state.history.map(h => Array.isArray(h.content) ? { role: h.role, content: h.content.filter(c => c.type === "text").map(c => c.text).join("\n") || "(photo)" } : h);
   if (images.length) state.history.push({ role: "user", content: [...images, { type: "text", text: (text || "(no text)") + `\n[The client attached ${images.length} photo${images.length > 1 ? "s" : ""}.]` }] });
   else state.history.push({ role: "user", content: (text || "(no text)") + (medias.length ? `\n[The client sent ${medias.length} attachment${medias.length > 1 ? "s" : ""} that could not be opened. Ask for a clear photo.]` : "") });
-  state.at = Date.now(); state.busy = Date.now();
+  state.at = Date.now();
   await kvPut(env, key, state);
+  const rest = await waiting(env, from, state);                // keep anything that arrived while the photos were read
+  if (rest.length) await kvPut(env, `p:${from}`, rest, 3600); else await env.BOT_KV.delete(`p:${from}`);
   await chain(ctx, from, 0);
 }
 
@@ -856,7 +902,7 @@ export async function onRequest(ctx) {
   // Diagnosis: sends one text to the owner's own test number and reports what WhatsApp did with it.
   if (action === "diag" && request.method === "POST") {
     const body = await request.text(); const to = "+" + digits(String(env.ALLOW).split(",")[0]);
-    const r = await tx(env, "POST", "/messages/whatsapp", { from: BUSINESS_NUMBER, to, messaging_profile_id: await getProfileId(env, true), whatsapp_message: /^DOC /.test(body) ? { type: "document", document: { link: body.slice(4).trim(), filename: "Krembo Rent - Terms and Conditions.pdf" } } : { type: "text", text: { body, preview_url: false } } });
+    const r = await tx(env, "POST", "/messages/whatsapp", { from: BUSINESS_NUMBER, to, messaging_profile_id: await getProfileId(env, true), whatsapp_message: { type: "text", text: { body, preview_url: false } } });
     const id = r.json?.data?.id; const seen = [];
     for (let i = 0; id && i < 6; i++) { await sleep(1500); const g = await tx(env, "GET", `/messages/${id}`); const st = g.json?.data?.to?.[0]?.status; seen.push([g.status, st, JSON.stringify(g.json?.data?.errors || g.json?.errors || []).slice(0, 400)]); if (/^(delivered|read)$|fail/.test(st || "")) break; }
     return json({ len: body.length, status: r.status, raw: r.status < 300 ? "" : r.raw, seen });
