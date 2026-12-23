@@ -341,7 +341,7 @@ function findRentalDates(userTexts) {
   return all.length >= 2 ? [all[0], all[1]] : null;
 }
 
-function findPhoto(v) {
+const CAR_PHOTOS = {"7-seat": 11, "7-seat-jeep": 11, "7-seat-premium": 12, "celerio-manual-transmission": 9, "celerio-plus": 10, "ford-ecosport-titanium": 9, "hatchback": 9, "hatchback-plus": 10, "sport-hatchback": 10, "suv-5-seat": 9, "truck": 9, "mitsubishi-mirage": 9, "sedan": 9, "sedan-no-isofix": 10, "sedan-plus": 10, "7-seat-plus": 12, "truck-plus": 10}; const carSlug = n => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const carPhotos = n => { const k = carSlug(n), c = CAR_PHOTOS[k] || 0; return Array.from({ length: c }, (_, i) => `PHOTO: https://krembo-chat.pages.dev/cars/${k}-${String(i + 1).padStart(2, "0")}.jpg`); }; function findPhoto(v) {
   const c = v.vehicle_class || {};
   const p = c.public_image_link || c.image_url || c.image || c.images?.[0]?.public_link || c.images?.[0]?.url || c.images?.[0];
   return typeof p === "string" && /^https?:\/\//.test(p) ? p : null;
@@ -415,7 +415,7 @@ function expandReply(reply, q) {
     const total = sub + 350 + seats * seatEach;
     const dm = iso => iso.slice(8, 10) + "." + iso.slice(5, 7);
     return [
-      car.photo ? `PHOTO: ${car.photo}` : null,
+      ...(carPhotos(car.name).length ? carPhotos(car.name) : [car.photo ? `PHOTO: ${car.photo}` : null]),
       [
         `${car.name}, ${dm(q.pickIso)} - ${dm(q.retIso)} (${car.days} days)`,
         `${money(car.daily)} THB/day x ${car.days} days = ${money(sub)} THB`,
@@ -552,7 +552,7 @@ async function sendReply(env, to, reply) {
   }
   flush();
   for (const p of parts) {
-    if (p.image) await sendWA(env, to, { type: "image", image: { link: p.image } });
+    if (p.image) { await sendWA(env, to, { type: "image", image: { link: p.image } }); await sleep(250); continue; }
     else for (const c of chunkText(waFormat(p.text))) { await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } }); await sleep(500); }
     await sleep(500);
   }
