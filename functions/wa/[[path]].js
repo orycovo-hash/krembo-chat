@@ -617,6 +617,8 @@ async function command(env, from, text) {
   if (c === "bot on") { await kvPut(env, "mode", { until: nextMorning() }); await say("Bot is ON until 08:00 ✅ It answers new clients only. Send \"bot off\" to stop it."); return true; }
   if (c === "bot off") { await kvPut(env, "mode", { until: 0 }); await say("Bot is OFF ✅"); return true; }
   if (c === "bot status") { await say((await isOn(env)) ? "Bot is ON until 08:00." : "Bot is OFF."); return true; }
+  const one = text.match(/^\s*bot stop\s+([+\d\s().-]{8,})$/i);
+  if (one) { const num = digits(one[1]); await kvPut(env, `k:${num}`, 1); await say(`OK, the bot will not write to +${num} any more ✅`); return true; }
   return false;
 }
 // The team wrote to a client from the WhatsApp app: from now on the bot leaves that chat alone.
@@ -808,9 +810,14 @@ export async function onRequest(ctx) {
   if (request.method === "GET" && action === "link") {
     const profileId = await getProfileId(env, true);
     const u = new URL(request.url); u.pathname = `/wa/${env.HOOK_TOKEN}`; u.search = "";
-    const a = await tx(env, "PATCH", `/messaging_profiles/${profileId}`, { webhook_url: u.toString() });
-    const b = await tx(env, "PATCH", `/messaging_phone_numbers/${encodeURIComponent(BUSINESS_NUMBER)}`, { messaging_profile_id: profileId });
-    return json({ profile: a.status, hook: a.json?.data?.webhook_url ? "set" : a.raw, number: b.status, numberRaw: b.status === 200 ? b.json?.data?.messaging_profile_id : b.raw });
+    const tries = {
+      profile: ["PATCH", `/messaging_profiles/${profileId}`, { webhook_url: u.toString(), whitelisted_destinations: ["*"] }],
+      whatsappNumber: ["PATCH", `/whatsapp/phone_numbers/${encodeURIComponent(BUSINESS_NUMBER)}`, { messaging_profile_id: profileId }],
+      bulk: ["POST", "/messaging_numbers_bulk_updates", { messaging_profile_id: profileId, numbers: [BUSINESS_NUMBER], assign_only: true }]
+    };
+    const out = {};
+    for (const [k, [m, p, b]] of Object.entries(tries)) { const r = await tx(env, m, p, b); out[k] = { status: r.status, info: r.status < 300 ? JSON.stringify(r.json?.data || {}).replace(env.HOOK_TOKEN, "***").slice(0, 300) : (r.json?.errors?.[0]?.detail || r.raw).slice(0, 200) }; }
+    return json(out);
   }
   if (action === "known") {
     if (request.method === "POST") { const t = (await request.text()).match(/\b[0-9a-f]{10}\b/g) || []; if (t.length) await env.BOT_KV.put("known", [...new Set(t)].join(" ")); }
