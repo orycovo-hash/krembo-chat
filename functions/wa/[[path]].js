@@ -551,9 +551,12 @@ async function sendReply(env, to, reply) {
     buf.push(line);
   }
   flush();
+  let afterImage = false;
   for (const p of parts) {
-    if (p.image) { await sendWA(env, to, { type: "image", image: { link: p.image } }); await sleep(250); continue; }
-    else for (const c of chunkText(waFormat(p.text))) { await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } }); await sleep(500); }
+    if (p.image) { await sendWA(env, to, { type: "image", image: { link: p.image } }); await sleep(250); afterImage = true; continue; }
+    // A picture takes WhatsApp a few seconds to fetch and deliver, a text arrives at once: wait so the text lands after the last picture.
+    if (afterImage) { await sleep(3000); afterImage = false; }
+    for (const c of chunkText(waFormat(p.text))) { await sendWA(env, to, { type: "text", text: { body: c, preview_url: false } }); await sleep(500); }
     await sleep(500);
   }
 }
