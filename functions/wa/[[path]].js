@@ -611,14 +611,30 @@ async function isKnown(env, num) {
 const isOn = async env => ((await kvGet(env, "mode", {})).until || 0) > Date.now();
 // Next 08:00 on the island (UTC+7 = 01:00 UTC).
 function nextMorning(now = Date.now()) { const d = new Date(now); d.setUTCHours(1, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); }
-async function command(env, from, text) {
+// Numbers as people type them: "+66 6-2409-9221" and "062 409 9221" are the same phone.
+const cleanNumber = t => { const d = digits(t).replace(/^00/, ""); return /^0\d{8,9}$/.test(d) ? "66" + d.slice(1) : d; };
+// owner = the number(s) in ALLOW. Admins (kept in the store, added by the owner) can switch the bot too.
+async function command(env, from, text, owner) {
   const say = body => sendWA(env, from, { type: "text", text: { body } });
-  const c = text.toLowerCase().replace(/[^a-z ]/g, "").trim();
-  if (c === "bot on") { await kvPut(env, "mode", { until: nextMorning() }); await say("Bot is ON until 08:00 ✅ It answers new clients only. Send \"bot off\" to stop it."); return true; }
-  if (c === "bot off") { await kvPut(env, "mode", { until: 0 }); await say("Bot is OFF ✅"); return true; }
-  if (c === "bot status") { await say((await isOn(env)) ? "Bot is ON until 08:00." : "Bot is OFF."); return true; }
-  const one = text.match(/^\s*bot stop\s+([+\d\s().-]{8,})$/i);
-  if (one) { const num = digits(one[1]); await kvPut(env, `k:${num}`, 1); await say(`OK, the bot will not write to +${num} any more ✅`); return true; }
+  const m = text.match(/^\s*bot\s+([a-z]+)\s*([+\d\s().\-\u2010-\u2015\u2060]*)[.!]?\s*$/i);
+  if (!m) return false;
+  const verb = m[1].toLowerCase(), num = cleanNumber(m[2]), hasNum = num.length >= 9;
+  if (m[2].trim() && !hasNum) { await say("That number looks too short. Please send it with the country code."); return true; }
+  if (hasNum && verb === "stop") { await kvPut(env, `k:${num}`, 1); await say(`OK, the bot will not write to +${num} any more ✅`); return true; }
+  if (hasNum && verb === "start") { await kvPut(env, `k:${num}`, 0); await say(`OK, the bot will answer +${num} again ✅` + ((await isOn(env)) ? "" : " The bot is OFF now, so it starts when you send \"bot on\".")); return true; }
+  if (/^(add|remove|list)$/.test(verb)) {
+    if (!owner) { await say("Only Ory can add or remove people."); return true; }
+    const list = await kvGet(env, "admins", []);
+    if (verb === "list") { await say(list.length ? "Can switch the bot:\n" + list.map(n => "+" + n).join("\n") : "Only you can switch the bot."); return true; }
+    if (!hasNum) { await say(`Please send the number too, for example: bot ${verb} +66 ...`); return true; }
+    const next = verb === "add" ? [...new Set([...list, num])] : list.filter(n => n !== num);
+    await kvPut(env, "admins", next);
+    await say(verb === "add" ? `+${num} can now switch the bot ✅` : `+${num} can no longer switch the bot ✅`); return true;
+  }
+  if (hasNum) return false;
+  if (verb === "on" || verb === "start") { await kvPut(env, "mode", { until: nextMorning() }); await say("Bot is ON until 08:00 ✅ It answers new clients only. Send \"bot off\" to stop it."); return true; }
+  if (verb === "off" || verb === "stop") { await kvPut(env, "mode", { until: 0 }); await say("Bot is OFF ✅"); return true; }
+  if (verb === "status") { await say((await isOn(env)) ? "Bot is ON until 08:00." : "Bot is OFF."); return true; }
   return false;
 }
 // The team wrote to a client from the WhatsApp app: from now on the bot leaves that chat alone.
@@ -750,9 +766,15 @@ async function onInbound(ctx, msg) {
   const isTest = allow.includes(digits(from));                // the test number always gets an answer, and it can switch the bot on and off
   if (/^(reaction|system|unsupported|ephemeral)$/.test(msg.type)) return;
   if (!isTest) {
-    if (await teamTookOver(env, from)) return;
-    if (!(await isOn(env))) { await kvPut(env, `k:${digits(from)}`, 1); return; }   // wrote while the bot was off: the team's client
-    if (!(await kvGet(env, `c:${from}`, null)) && await isKnown(env, from)) return; // not a new client
+    if ((await kvGet(env, "admins", [])).includes(digits(from))) {                  // a team member: commands only, never answered like a client
+      if (await kvGet(env, `m:${msg.id}`, null)) return;
+      await kvPut(env, `m:${msg.id}`, 1, 86400);
+      await command(env, from, msg.text || "", false); return;
+    }
+    const flag = await kvGet(env, `k:${digits(from)}`, null);                       // 1 = the team has this client, 0 = "bot start <number>" was sent
+    if (flag) return;
+    if (!(await isOn(env))) { if (flag === null) await kvPut(env, `k:${digits(from)}`, 1); return; }   // wrote while the bot was off: the team's client
+    if (flag === null && !(await kvGet(env, `c:${from}`, null)) && await isKnown(env, from)) return;   // not a new client
   }
   if (await kvGet(env, `m:${msg.id}`, null)) return;          // same webhook delivered twice
   await kvPut(env, `m:${msg.id}`, 1, 86400);
@@ -767,7 +789,7 @@ async function onInbound(ctx, msg) {
   const key = `c:${from}`;
   let state = await kvGet(env, key, null);
   const text = now.map(x => x.text).filter(Boolean).join("\n").trim();
-  if (isTest && await command(env, from, text)) return;
+  if (isTest && await command(env, from, text, true)) return;
   if (isTest && /^\/?reset$/i.test(text)) { await env.BOT_KV.delete(key); await env.BOT_KV.delete(`k:${digits(from)}`); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
   if (!state || (Date.now() - (state.at || 0)) > 14 * 86400000) state = { history: [{ role: "assistant", content: GREETING }], quote: null, termsSent: false };
   if (isTest && await teamTookOver(env, from)) return;
@@ -818,6 +840,10 @@ export async function onRequest(ctx) {
     const out = {};
     for (const [k, [m, p, b]] of Object.entries(tries)) { const r = await tx(env, m, p, b); out[k] = { status: r.status, info: r.status < 300 ? JSON.stringify(r.json?.data || {}).replace(env.HOOK_TOKEN, "***").slice(0, 300) : (r.json?.errors?.[0]?.detail || r.raw).slice(0, 200) }; }
     return json(out);
+  }
+  if (action === "admins") {
+    if (request.method === "POST") { const n = cleanNumber(await request.text()); if (n.length >= 9) await kvPut(env, "admins", [...new Set([...(await kvGet(env, "admins", [])), n])]); }
+    return json({ admins: (await kvGet(env, "admins", [])).map(n => "…" + n.slice(-4)) });
   }
   if (action === "known") {
     if (request.method === "POST") { const t = (await request.text()).match(/\b[0-9a-f]{10}\b/g) || []; if (t.length) await env.BOT_KV.put("known", [...new Set(t)].join(" ")); }
