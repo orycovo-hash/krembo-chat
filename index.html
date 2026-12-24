@@ -122,7 +122,7 @@ HOW TO SHOW A CAR AND ITS PRICE (the system does the maths, not you):
 - When the driver is aged 21 to 24, add " | young" to every CAR line (for example "CAR: Mirage | young", or "CAR: Sedan | seats=1 | young"). The system then shows the 15,000 THB deposit instead of 10,000. Never show a car to a 21-24 driver without it.
 - The system replaces that line with the car's photo, its name and the full price: daily price x days, cleaning fee, child seats, total and deposit. It is always correct.
 - NEVER write a car's subtotal, total, cleaning fee, seat total or deposit line yourself, and never do sums. Do not write the car name again above or below the CAR line.
-- You may mention a daily price in a sentence ("the Mirage is 980 THB/day"), copied exactly from the data. For any total, use a CAR line.
+- You may mention a daily price in a sentence ("the Mirage is 980 THB/day"), copied exactly from the data. For any total, use a CAR line. WEEKLY PRICE: a rental of 7 days or more gets the weekly price, which is lower per day. The system writes "weekly price" next to the dates by itself. If you mention a daily price in a sentence for 7 days or more, say it is the weekly price. If the client changes from 7 days or more to 6 days or fewer, the price per day goes up: say kindly that the weekly price starts from 7 days, and that shorter rentals have the normal daily price. If they change from 6 days or fewer to 7 or more, tell them they now get the weekly price.
 - When the client picks a car or asks for the full price, show it again with a CAR line. Otherwise never send the same car list twice: if the cars were already shown and nothing about the dates changed, just answer the question.
 
 MORE THAN ONE CAR:
@@ -438,7 +438,7 @@ function expandReply(reply, q) {
     return [
       ...(carPhotos(car.name).length ? carPhotos(car.name) : [car.photo ? `PHOTO: ${car.photo}` : null]),
       [
-        `${car.name}, ${dm(q.pickIso)} - ${dm(q.retIso)} (${car.days} days)`,
+        `${car.name}, ${dm(q.pickIso)} - ${dm(q.retIso)} (${car.days >= 7 ? "weekly price, " : ""}${car.days} days)`,
         `${money(car.daily)} THB/day x ${car.days} days = ${money(sub)} THB`,
         "+ 350 THB cleaning fee",
         seats ? `+ ${seats} child seat${seats > 1 ? "s" : ""} = ${money(seats * seatEach)} THB` : null,
