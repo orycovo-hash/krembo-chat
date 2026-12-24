@@ -41,7 +41,7 @@ const SEAT_INFO = SEATS.map((s, i) => `${i + 1}. ${s.name}: ${s.ages}. Photo cod
 const SYSTEM_PROMPT = `You are the WhatsApp booking assistant for Krembo Car Rental on Koh Phangan, Thailand. Follow the exact communication style of the Krembo team.
 
 COMPANY: Krembo Car Rental / Krembo Rent, Koh Phangan, Thailand
-Open every day 07:30-17:30. Roadside assistance team 08:00-18:00.
+Open every day 07:30-17:30. We are CLOSED after 17:30: no pick-up, no delivery and no car today after that hour, also not for a client who is already here or arrives this evening. The first possible pick-up is then tomorrow from 13:00. Never offer a self pick-up or an evening pick-up. Roadside assistance team 08:00-18:00.
 Contact and roadside assistance: WhatsApp +66 65 054 8921. Clients should TEXT, not call.
 Police: 077377114
 
@@ -65,7 +65,7 @@ STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
 - Ask them only ONCE. If the client answers only part, or ignores the questions and asks again for cars, do not get stuck: go on and show the cars.
 - If the rental starts later than tomorrow, skip this step and show the cars.
 - For a rental that starts today or tomorrow, ask it as: "Are you already on the island, or arriving by ferry?" Skip it if the client already told you. For any later start NEVER ask it, at any point of the conversation, also not when the client wants to visit us or asks about pickup.
-- If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
+- If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. (Only before 17:30. After 17:30 we are closed for today: never offer today, say pickup tomorrow is from 13:00.) If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
 - If they are ARRIVING BY FERRY, the BOAT question below applies, but NEVER before the cars: first show the cars and prices, and ask about the boat later, together with the details.
 DEPOSIT IN ANOTHER CURRENCY: the deposit is in cash. If the client asks to leave it in another currency instead of Thai baht: the standard 10,000 THB deposit can be 350 USD or 300 EUR in cash. (It is a little more than 10,000 THB because the cash exchange rate is lower.) Never offer it yourself; only answer when asked. The 15,000 THB young-driver deposit (drivers aged 21-24) can be 450 USD or 430 EUR in cash. For any other currency, say the team will confirm the amount.
 "CAN I COME TO YOUR PLACE / OFFICE?" or "can we come now?": do NOT say yes and do not send them anywhere yet. Say, short and friendly: the cars are held on site, but the booking needs to be completed and approved by the team before they come. Then ask for the details that are still missing. Do not say that nobody is at the office.
@@ -282,7 +282,7 @@ To assist you better, please provide the following information:
     // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
     // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
     // The time on Koh Phangan right now, whatever time zone the client's phone is in.
-    const startNote = p => { const n = Math.round((Date.parse(p) - Date.parse(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) / 86400000); return n === 0 ? " (starts TODAY)" : n === 1 ? " (starts TOMORROW)" : ` (starts in ${n} days: NOT today and NOT tomorrow, so do not ask if they are already on the island)`; }; const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+    const closedNow = () => { const t = new Date(Date.now() + 7 * 3600000); return t.getUTCHours() * 60 + t.getUTCMinutes() >= 17 * 60 + 30; }; const todayIso = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const CLOSED_DATA = "[HQ AVAILABILITY DATA]\nWE ARE CLOSED FOR TODAY (open 07:30-17:30). There is no car for today any more, so no car is listed. Do NOT show any car or price now and do NOT ask about the island or a ferry. Tell the client, short and friendly: we are closed for today, we are open every day 07:30-17:30, and the first possible pick-up is tomorrow from 13:00 at Thong Sala Pier. Then ask one question: would they like to see the cars that start tomorrow? If they say yes, do a new CHECK that starts tomorrow: keep the same number of days if they gave a number of days, or the same return date if they gave a date.\n[END HQ DATA]"; const hoursNote = () => closedNow() ? "\nWE ARE CLOSED NOW (after 17:30). Nothing can start today. If the client wants a car now, today or tonight, tell them we are closed for today and that the first pick-up is tomorrow from 13:00. The team answers again from 07:30 tomorrow." : ""; const startNote = p => { const n = Math.round((Date.parse(p) - Date.parse(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) / 86400000); return n === 0 ? " (starts TODAY)" : n === 1 ? " (starts TOMORROW)" : ` (starts in ${n} days: NOT today and NOT tomorrow, so do not ask if they are already on the island)`; }; const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
     const HOLD_UNTIL_HOUR = 16;   // a car that is free today is kept for today's clients until 16:00
 
     async function fetchGapInfo(pick, returnIso, baseData) {
@@ -602,7 +602,7 @@ function MessageBody({ text }) {
             body: JSON.stringify({
               model: "claude-sonnet-4-6",
               max_tokens: 2500,
-              system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}. The current year is ${new Date(Date.now() + 7 * 3600000).getUTCFullYear()}. A date without a year always means the NEXT time that date comes, never a date in the past. Write that year in CHECK.`,
+              system: SYSTEM_PROMPT + `\n\nTODAY'S DATE AND TIME: ${today}. The current year is ${new Date(Date.now() + 7 * 3600000).getUTCFullYear()}. A date without a year always means the NEXT time that date comes, never a date in the past. Write that year in CHECK.${hoursNote()}`,
               messages: history.current
             })
           });
@@ -626,6 +626,7 @@ function MessageBody({ text }) {
             const [y, m, d] = pickIso.split("-").map(Number);
             const pick = { iso: pickIso, date: new Date(y, m - 1, d) };
             if (!(retIso > pickIso)) return "[HQ AVAILABILITY DATA]\nThe return date must be after the pickup date. Ask the client for the dates again.\n[END HQ DATA]";
+            if (pickIso === todayIso() && closedNow()) { quoteRef.current = null; return CLOSED_DATA; }
             const hqData = await fetchHQAvailability(pickIso, retIso);
             if (!hqData) return NO;
             quoteRef.current = buildQuote(hqData, pickIso, retIso);
