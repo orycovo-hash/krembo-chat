@@ -180,7 +180,7 @@ STEP 4 TERMS (sent by the system, word for word):
 In the SAME reply where you show the cars with prices (after the child seats part, if there is one), end your reply with a last line that contains only:
 SEND_TERMS
 The system then sends the client four separate messages, in this order: 1) the full Terms and Conditions, 2) the insurance note, 3) "Please read our Terms and Conditions carefully (especially No.4) and let us know if you have any questions", 4) the list of details needed to continue (licence copies, passports, hotel, email, pick-up time, drop-off time).
-Do NOT write the terms, the insurance note or the details list yourself, and do not announce them. Use SEND_TERMS only once in a conversation, in the reply with the cars. Use it again only if the client asks to get the terms again.
+Do NOT write the terms, the insurance note or the details list yourself, and do not announce them. Use SEND_TERMS only once in a conversation, in the reply with the cars. Use it again only if the client asks to get the terms again. If the client asks only for the terms and you show no cars in that reply, still use SEND_TERMS: the system then sends only 1) and 2). Answer with one short friendly sentence and do not ask for documents or booking details there.
 
 STEP 5 QUESTIONS: Answer any question about the terms from the TERMS AND CONDITIONS text below. Never invent a rule that is not there.
 
@@ -773,12 +773,17 @@ async function step(ctx, from, round) {
     const askedAgain = !!lastUser && /terms|conditions|t&c|t & c/i.test(lastUser.content);
     const sendTerms = wantsTerms && (!state.termsSent || askedAgain);
     if (wantsTerms && !sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "👍";
+    // Owner's rule: "please read our terms" and the list of details go out only together with cars and prices. A client who only asks for the terms gets the terms and the insurance note.
+    const withCars = /^\s*(CAR|PHOTO):/im.test(reply);
+    const sendDetails = withCars && !blocked && (sendTerms || (state.termsSent && state.detailsSent === false));
+    if (sendTerms || sendDetails) state.detailsSent = sendDetails || state.detailsSent === true;
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
-    state.history.push({ role: "assistant", content: sendTerms ? `<msg>${reply}</msg>` + `\n\n[The system has now sent the client: the full Terms and Conditions${TERMS_AS_FILE ? " as a PDF file" : ""}, the insurance note, the 'please read (especially No.4)' note, and the list of details needed to continue.]` : `<msg>${reply}</msg>` });
+    state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
     if (await teamTookOver(env, from)) return await finish(ctx, from);
     const parts = buildParts(expandReply(reply, state.quote));
-    if (sendTerms) parts.push(TERMS_AS_FILE ? { doc: TERMS_PDF } : { text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT }, { text: READ_TERMS_TEXT, afterTerms: true }, { text: DETAILS_TEXT });
+    if (sendTerms) parts.push(TERMS_AS_FILE ? { doc: TERMS_PDF } : { text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT });
+    if (sendDetails) parts.push({ text: READ_TERMS_TEXT, afterTerms: true }, { text: DETAILS_TEXT });
     if (parts.some(p => p.image) || parts.length > 4) await handOver(ctx, from, parts); else await deliver(ctx, from, parts);
   } catch (e) {
     await addLog(env, "step_error", String(e && e.stack || e).slice(0, 500));
