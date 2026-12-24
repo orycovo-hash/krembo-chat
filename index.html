@@ -201,7 +201,7 @@ STEP 4 TERMS (sent by the system, word for word):
 In the SAME reply where you show the cars with prices (after the child seats part, if there is one), end your reply with a last line that contains only:
 SEND_TERMS
 The system then sends the client four separate messages, in this order: 1) the full Terms and Conditions, 2) the insurance note, 3) "Please read our Terms and Conditions carefully (especially No.4) and let us know if you have any questions", 4) the list of details needed to continue (licence copies, passports, hotel, email, pick-up time, drop-off time).
-Do NOT write the terms, the insurance note or the details list yourself, and do not announce them. Use SEND_TERMS only once in a conversation, in the reply with the cars. Use it again only if the client asks to get the terms again.
+Do NOT write the terms, the insurance note or the details list yourself, and do not announce them. Use SEND_TERMS only once in a conversation, in the reply with the cars. Use it again only if the client asks to get the terms again. If the client asks only for the terms and you show no cars in that reply, still use SEND_TERMS: the system then sends only 1) and 2). Answer with one short friendly sentence and do not ask for documents or booking details there.
 
 STEP 5 QUESTIONS: Answer any question about the terms from the TERMS AND CONDITIONS text below. Never invent a rule that is not there.
 
@@ -656,18 +656,19 @@ function MessageBody({ text }) {
           if (wantsTerms && !sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "👍";
           if (sendTerms) termsSentRef.current = true;
           if (sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏";
+          const withCars = /^\s*(CAR|PHOTO):/im.test(reply);
           // The AI's own words go into the history; the client sees the version with exact prices and dates filled in.
-          history.current.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note, the 'please read (especially No.4)' note, and the list of details needed to continue.]" : reply });
+          history.current.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note" + (withCars ? ", the 'please read (especially No.4)' note, and the list of details needed to continue.]" : ".]") : reply });
           reply = expandReply(reply, quoteRef.current);
           setLoading(false);
           typeMessage(reply, new Date());
           const typingMs = reply.split(" ").length * 40 + 100;
           if (sendTerms) {
-            [TERMS_TEXT, INSURANCE_TEXT, READ_TERMS_TEXT, DETAILS_TEXT].forEach((t, n) => {
+            (withCars ? [TERMS_TEXT, INSURANCE_TEXT, READ_TERMS_TEXT, DETAILS_TEXT] : [TERMS_TEXT, INSURANCE_TEXT]).forEach((t, n) => {
               setTimeout(() => setMsgs(prev => [...prev, { role: "ai", text: t, time: new Date() }]), typingMs + 600 * (n + 1));
             });
           }
-          setTimeout(() => setQr(getQR(sendTerms ? DETAILS_TEXT : reply)), typingMs + (sendTerms ? 3000 : 0));
+          setTimeout(() => setQr(getQR(sendTerms && withCars ? DETAILS_TEXT : reply)), typingMs + (sendTerms ? 3000 : 0));
         } catch {
           setMsgs(prev => [...prev, { role: "ai", text: "Oops 😅 Please try again or text us on WhatsApp: +66 65 054 8921", time: new Date() }]);
           setLoading(false);
