@@ -627,7 +627,13 @@ async function fingerprint(env, num) {
 async function isKnown(env, num) {
   let list = null; try { list = await env.BOT_KV.get("known"); } catch {}
   if (!list) return true;                                      // no list, or it cannot be read: stay silent rather than bother an existing client
-  return (" " + list + " ").includes(" " + await fingerprint(env, num) + " ");
+  const f = " " + await fingerprint(env, num) + " ";
+  return (" " + list + " ").includes(f) || await isRegistered(env, num);
+}
+// registered = fingerprints of the numbers saved in WhatsApp with a name (Ory's rule: saved with a name = registered client).
+async function isRegistered(env, num) {
+  let list = null; try { list = await env.BOT_KV.get("registered"); } catch { return true; }
+  return !!list && (" " + list + " ").includes(" " + await fingerprint(env, num) + " ");
 }
 const isOn = async env => ((await kvGet(env, "mode", {})).until || 0) > Date.now();
 // Next 08:00 on the island (UTC+7 = 01:00 UTC).
@@ -666,7 +672,9 @@ async function onEcho(env, body) {
   const b = p.body || {};
   const text = String(b.text?.body || (typeof b.text === "string" ? b.text : "") || p.text || "");
   const auto = /^\s*Thank you for contacting Krembo/i.test(text);   // WhatsApp's own automatic greeting is not a person
-  if (!num || num === digits(BUSINESS_NUMBER) || auto) return;
+  if (!num || num === digits(BUSINESS_NUMBER)) return;
+  await kvPut(env, "last_echo", { at: new Date().toISOString(), to: num.slice(-4), auto });
+  if (auto) return;
   if (!(await teamTookOver(env, num))) { await kvPut(env, `k:${num}`, 1); await addLog(env, "team_took_over", num.slice(-4)); }
 }
 
@@ -900,6 +908,7 @@ export async function onRequest(ctx) {
   if (env.HQ) HQF = (u, i) => env.HQ.fetch(u, i);
   const action = parts[2] || "hook";
   if (request.method === "GET" && action === "log") return json(await kvGet(env, "log", []));
+  if (request.method === "GET" && action === "lastecho") return json(await kvGet(env, "last_echo", null));
   if (request.method === "GET" && action === "ping") {
     const out = { kv: !!env.BOT_KV, telnyxKey: !!env.TELNYX_API_KEY, allow: String(env.ALLOW || ""), hqBinding: !!env.HQ };
     try { const r = await HQF(`${HQ_PROXY}/car-rental/seasons?brand_id=1`); out.hq = r.status; } catch (e) { out.hq = String(e); }
@@ -915,18 +924,23 @@ export async function onRequest(ctx) {
     if (u.searchParams.get("test") === "1") test = await tx(env, "POST", "/messages/whatsapp", { from: BUSINESS_NUMBER, to: "+" + digits(String(env.ALLOW).split(",")[0]), messaging_profile_id: profileId, whatsapp_message: { type: "text", text: { body: "Bot connection test ✅" } } });
     return json({ profileId, profiles: (profiles.json?.data || []).map(p => ({ id: p.id, name: p.name, webhook_url: p.webhook_url })), profilesStatus: profiles.status, numbers: numbers.json?.data || numbers.raw, test: test && { status: test.status, raw: test.raw } });
   }
-  // Links the business number to the messaging profile and points it here, so the team's own replies are reported to the bot.
-  if (request.method === "GET" && action === "link") {
-    const profileId = await getProfileId(env, true);
-    const u = new URL(request.url); u.pathname = `/wa/${env.HOOK_TOKEN}`; u.search = "";
-    const tries = {
-      profile: ["PATCH", `/messaging_profiles/${profileId}`, { webhook_url: u.toString(), whitelisted_destinations: ["*"] }],
-      whatsappNumber: ["PATCH", `/whatsapp/phone_numbers/${encodeURIComponent(BUSINESS_NUMBER)}`, { messaging_profile_id: profileId }],
-      bulk: ["POST", "/messaging_numbers_bulk_updates", { messaging_profile_id: profileId, numbers: [BUSINESS_NUMBER], assign_only: true }]
-    };
-    const out = {};
-    for (const [k, [m, p, b]] of Object.entries(tries)) { const r = await tx(env, m, p, b); out[k] = { status: r.status, info: r.status < 300 ? JSON.stringify(r.json?.data || {}).replace(env.HOOK_TOKEN, "***").slice(0, 300) : (r.json?.errors?.[0]?.detail || r.raw).slice(0, 200) }; }
-    return json(out);
+  // The number must be assigned to the messaging profile, otherwise Telnyx does not report the team's own replies (message.echo).
+  // GET shows the WhatsApp business profile, POST assigns. The profile clients see is saved first and put back if the call changed it.
+  if (action === "link") {
+    const path = `/whatsapp/phone_numbers/${encodeURIComponent(BUSINESS_NUMBER)}/profile`;
+    const FIELDS = ["display_name", "about", "description", "category", "email", "website", "address"];
+    const pub = o => Object.fromEntries(FIELDS.map(k => [k, o?.[k] ?? null]));
+    const before = await tx(env, "GET", path);
+    if (request.method !== "POST") return json({ status: before.status, profile: before.json?.data || before.raw });
+    if (before.status >= 300 || !before.json?.data) return json({ error: "profile could not be read, nothing changed", status: before.status });
+    await kvPut(env, "wa_profile_backup", before.json.data);
+    const r = await tx(env, "PATCH", path, { profile_id: await getProfileId(env, true) });
+    const after = await tx(env, "GET", path);
+    const a = pub(before.json.data), b = pub(after.json?.data);
+    const changed = after.status < 300 ? FIELDS.filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])) : [];
+    let restored = null;
+    if (changed.length) restored = (await tx(env, "PATCH", path, Object.fromEntries(changed.filter(k => k !== "display_name" && a[k] !== null).map(k => [k, a[k]])))).status;
+    return json({ status: r.status, info: r.status < 300 ? "ok" : r.raw, profile_id: after.json?.data?.profile_id ?? null, changed, restored });
   }
   // Diagnosis: sends one text to the owner's own test number and reports what WhatsApp did with it.
   if (action === "diag" && request.method === "POST") {
@@ -943,8 +957,13 @@ export async function onRequest(ctx) {
   // The team (or Claude for the team) answers this client by hand: the bot stays silent for that number, like "bot stop <number>".
   if (action === "take" && request.method === "POST") { const n = digits(await request.text()); if (n.length < 8 || n.length > 15) return json({ error: "number" }, 400); await kvPut(env, `k:${n}`, 1); return json({ stopped: n.slice(-4) }); }
   if (action === "known") {
-    if (request.method === "POST") { const t = (await request.text()).match(/\b[0-9a-f]{10}\b/g) || []; if (t.length) await env.BOT_KV.put("known", [...new Set(t)].join(" ")); }
-    const l = await env.BOT_KV.get("known"); return json({ known: l ? l.split(" ").length : 0, on: await isOn(env) });
+    const which = new URL(request.url).searchParams.get("list") === "registered" ? "registered" : "known";
+    if (request.method === "POST") {
+      const t = (await request.text()).match(/\b[0-9a-f]{10}\b/g) || [];
+      if (t.length) { const old = await env.BOT_KV.get(which); if (old) await env.BOT_KV.put(which + "_backup", old); await env.BOT_KV.put(which, [...new Set(t)].join(" ")); }
+    }
+    const n = l => (l ? l.split(" ").length : 0);
+    return json({ known: n(await env.BOT_KV.get("known")), registered: n(await env.BOT_KV.get("registered")), on: await isOn(env) });
   }
   if (request.method !== "POST") return new Response("ok");
   let body = null; try { body = await request.json(); } catch {}
