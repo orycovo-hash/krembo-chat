@@ -341,7 +341,7 @@ function findRentalDates(userTexts) {
   return all.length >= 2 ? [all[0], all[1]] : null;
 }
 
-const LOUD_RETRY = "[SYSTEM, not the client] That was not sent. Write the whole message again, only the final message for the client: no thinking aloud, no corrections, no words about data. If a type of car is not free, say it is booked for these dates. Use CAR lines only for cars that are in the list for these dates."; const LOUD = /(^|\n|[.!?]\s)\s*wait\s*[—–-]|\b(is|are|was|were|isn't|aren't) (not |n't )?in the data\b|\b(the|my) data\b|let me (check|think|see)\b|\bactually, (looking|the|i)\b|let me (work with|re-?check|correct|look at) (what|the|that|this)/i; const CAR_PHOTOS = {"7-seat": 11, "7-seat-jeep": 11, "7-seat-premium": 12, "celerio-manual-transmission": 9, "celerio-plus": 10, "ford-ecosport-titanium": 9, "hatchback": 9, "hatchback-plus": 10, "sport-hatchback": 10, "suv-5-seat": 9, "truck": 9, "mitsubishi-mirage": 9, "sedan": 9, "sedan-no-isofix": 10, "sedan-plus": 10, "7-seat-plus": 12, "truck-plus": 10}; const carSlug = n => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const carPhotos = n => { const k = carSlug(n), c = CAR_PHOTOS[k] || 0; return Array.from({ length: c }, (_, i) => `PHOTO: https://krembo-chat.pages.dev/cars/${k}-${String(i + 1).padStart(2, "0")}.jpg`); }; function findPhoto(v) {
+const unknownCars = (reply, quote) => { let q = quote; const out = []; for (const line of String(reply || "").split("\n")) { const t = line.trim(), rl = t.match(RENTAL_LINE); if (rl) { q = findQuote(quote, rl[1], rl[2]); continue; } if (!/^CAR:/i.test(t) || !q || !Object.keys(q.cars || {}).length) continue; const name = t.slice(4).split("|")[0].trim(); if (!q.cars[name.toLowerCase()]) out.push(name); } return [...new Set(out)]; }; const LOUD_RETRY = "[SYSTEM, not the client] That was not sent. Write the whole message again, only the final message for the client: no thinking aloud, no corrections, no words about data. If a type of car is not free, say it is booked for these dates. Use CAR lines only for cars that are in the list for these dates."; const LOUD = /(^|\n|[.!?]\s)\s*wait\s*[—–-]|\b(is|are|was|were|isn't|aren't) (not |n't )?in the data\b|\b(the|my) data\b|let me (check|think|see)\b|\bactually, (looking|the|i)\b|let me (work with|re-?check|correct|look at) (what|the|that|this)/i; const CAR_PHOTOS = {"7-seat": 11, "7-seat-jeep": 11, "7-seat-premium": 12, "celerio-manual-transmission": 9, "celerio-plus": 10, "ford-ecosport-titanium": 9, "hatchback": 9, "hatchback-plus": 10, "sport-hatchback": 10, "suv-5-seat": 9, "truck": 9, "mitsubishi-mirage": 9, "sedan": 9, "sedan-no-isofix": 10, "sedan-plus": 10, "7-seat-plus": 12, "truck-plus": 10}; const carSlug = n => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const carPhotos = n => { const k = carSlug(n), c = CAR_PHOTOS[k] || 0; return Array.from({ length: c }, (_, i) => `PHOTO: https://krembo-chat.pages.dev/cars/${k}-${String(i + 1).padStart(2, "0")}.jpg`); }; function findPhoto(v) {
   const c = v.vehicle_class || {};
   const p = c.public_image_link || c.image_url || c.image || c.images?.[0]?.public_link || c.images?.[0]?.url || c.images?.[0];
   return typeof p === "string" && /^https?:\/\//.test(p) ? p : null;
@@ -379,7 +379,7 @@ function formatHQData(data, gapInfo) {
       const photo = findPhoto(v);
       out += `${name} | ${seats} | ${extra} | ${price} | Free: ${v.availability?.quantity} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
     }
-    return out + "[END HQ DATA]";
+    const booked = (data?.data?.applicable_classes || []).filter(v => !(v.availability?.quantity > 0)).map(v => v.vehicle_class?.label).filter(Boolean); if (booked.length) out += `BOOKED for these dates (never write a CAR line for one of these and never offer it; if the client asks for one, say it is booked): ${booked.join(", ")}\n`; return out + "[END HQ DATA]";
   } catch(e) { return null; }
 }
 
@@ -741,7 +741,7 @@ function badCars(reply, state) {
   }
   return bad;
 }
-const carProblems = (reply, state) => [...new Set(badCars(reply, state).map(c => c.why === "small" ? `The ${c.name} is too small for this group (4 or more people).` : `The ${c.name} was already shown to this client for the same dates.`))];
+const carProblems = (reply, state) => [...unknownCars(reply, state.quote).map(n => `The ${n} is booked for these dates: say so if the client asked for this type, and show the closest cars marked "Gap: OK" instead.`), ...new Set(badCars(reply, state).map(c => c.why === "small" ? `The ${c.name} is too small for this group (4 or more people).` : `The ${c.name} was already shown to this client for the same dates.`))];
 function dropCars(reply, state) {
   if (!state.quote) return reply;
   const bad = new Set(badCars(reply, state).map(c => c.i)); if (!bad.size) return reply;
