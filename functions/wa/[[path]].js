@@ -341,7 +341,7 @@ function findRentalDates(userTexts) {
   return all.length >= 2 ? [all[0], all[1]] : null;
 }
 
-const CAR_PHOTOS = {"7-seat": 11, "7-seat-jeep": 11, "7-seat-premium": 12, "celerio-manual-transmission": 9, "celerio-plus": 10, "ford-ecosport-titanium": 9, "hatchback": 9, "hatchback-plus": 10, "sport-hatchback": 10, "suv-5-seat": 9, "truck": 9, "mitsubishi-mirage": 9, "sedan": 9, "sedan-no-isofix": 10, "sedan-plus": 10, "7-seat-plus": 12, "truck-plus": 10}; const carSlug = n => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const carPhotos = n => { const k = carSlug(n), c = CAR_PHOTOS[k] || 0; return Array.from({ length: c }, (_, i) => `PHOTO: https://krembo-chat.pages.dev/cars/${k}-${String(i + 1).padStart(2, "0")}.jpg`); }; function findPhoto(v) {
+const LOUD_RETRY = "[SYSTEM, not the client] That was not sent. Write the whole message again, only the final message for the client: no thinking aloud, no corrections, no words about data. If a type of car is not free, say it is booked for these dates. Use CAR lines only for cars that are in the list for these dates."; const LOUD = /(^|\n|[.!?]\s)\s*wait\s*[—–-]|\b(is|are|was|were|isn't|aren't) (not |n't )?in the data\b|\bin the data\b|\bmy data\b|let me (work with|re-?check|correct|look at) (what|the|that|this)/i; const CAR_PHOTOS = {"7-seat": 11, "7-seat-jeep": 11, "7-seat-premium": 12, "celerio-manual-transmission": 9, "celerio-plus": 10, "ford-ecosport-titanium": 9, "hatchback": 9, "hatchback-plus": 10, "sport-hatchback": 10, "suv-5-seat": 9, "truck": 9, "mitsubishi-mirage": 9, "sedan": 9, "sedan-no-isofix": 10, "sedan-plus": 10, "7-seat-plus": 12, "truck-plus": 10}; const carSlug = n => String(n || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const carPhotos = n => { const k = carSlug(n), c = CAR_PHOTOS[k] || 0; return Array.from({ length: c }, (_, i) => `PHOTO: https://krembo-chat.pages.dev/cars/${k}-${String(i + 1).padStart(2, "0")}.jpg`); }; function findPhoto(v) {
   const c = v.vehicle_class || {};
   const p = c.public_image_link || c.image_url || c.image || c.images?.[0]?.public_link || c.images?.[0]?.url || c.images?.[0];
   return typeof p === "string" && /^https?:\/\//.test(p) ? p : null;
@@ -407,7 +407,7 @@ const RENTAL_LINE = /^RENTAL:\s*(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})\s*$/i;
     const parts = line.trim().slice(4).split("|").map(x => x.trim());
     const flags = parts.slice(1).join(" ").toLowerCase();
     const car = q && q.cars[parts[0].toLowerCase()];
-    if (!car) return `${parts[0]}: the team will confirm the price 🙏`;
+    if (!car) return q && Object.keys(q.cars || {}).length ? "" : `${parts[0]}: the team will confirm the price 🙏`;
     const seats = parseInt((flags.match(/seats\s*=\s*(\d+)/) || [])[1] || "0", 10);
     const showCount = /\bcount\b/.test(flags);
     const seatEach = Math.min(car.days * 100, 1000);
@@ -685,7 +685,7 @@ function dayNote() {
   return `\nTODAY = ${f(d(0))}. TOMORROW = ${f(d(1))}. A rental that starts on ${f(d(2))} or later does NOT start tomorrow.` +
     "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.\nWhen the client sent a photo or a PDF in his last message, also write on its own line after </msg> what it is, one line per document, for example: GOT: licence front, Anna Smith   or   GOT: passport, Anna Smith. Without any numbers or dates. The client never sees GOT lines.";
 }
-const LEAK = /\b(the instructions?|instruction says|the client (asked|has|wants|is|said|specifically)|step \d|let me ask|before i show|i (need|should|have) to (know|check|ask|show|note)|according to (my|the) (rules|data)|HQ (availability )?data)\b/i;
+const LEAK = /\b(the instructions?|instruction says|the client (asked|has|wants|is|said|specifically)|step \d|let me ask|before i show|i (need|should|have) to (know|check|ask|show|note)|according to (my|the) (rules|data)|HQ (availability )?data)\b|(^|\n|[.!?]\s)\s*wait\s*[—–-]|\b(is|are|was|were|isn't|aren't) (not |n't )?in the data\b|\bin the data\b|\bmy data\b|let me (work with|re-?check|correct|look at) (what|the|that|this)/i;
 function clientText(raw) {
   raw = String(raw).replace(/[\s\S]*<\/think(ing)?>/i, "").replace(/<\/?think(ing)?>/gi, ""); if (!/<msg>/i.test(raw) && /<\/msg>/i.test(raw)) raw = "<msg>" + raw;   // thoughts that end inside the message: only what follows is for the client
   const m = [...raw.matchAll(/<msg>([\s\S]*?)(?:<\/msg>|$)/gi)].map(x => x[1].trim()).filter(Boolean);
