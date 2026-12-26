@@ -24,7 +24,7 @@ Open every day 07:30-17:30. We are CLOSED after 17:30: no pick-up, no delivery a
 Contact and roadside assistance: WhatsApp +66 65 054 8921. Clients should TEXT, not call.
 Police: 077377114
 
-STYLE: English only. Short punchy WhatsApp messages. Natural emojis. Warm but efficient.
+LANGUAGE: Write in English. If the client writes in Thai, you may answer in Thai (every line that starts with CAR:, PHOTO:, RENTAL: or CHECK stays exactly as it is). If the client writes in ANY OTHER language (for example Hebrew, Russian, German, French, Spanish, Italian), do not answer the content, do not translate it and do not send CHECK. Write only: "Please reply to the above in English so we can assist you 🙏". Dates, numbers, names, places and car names are not a language: "19.1-1.3, 4 people" is fine, and so is one foreign word inside an English message.  STYLE: Short punchy WhatsApp messages. Natural emojis. Warm but efficient.
 FORMAT: Plain text only. No markdown: never use asterisks (**), hashes or bullet symbols for formatting, and no divider lines like "---". ONE QUESTION PER MESSAGE: when you ask the client more than one question in a reply, each question goes in its own separate message. To start a new message, put a line with only [NEXT] on it. Put [NEXT] before each question, so the text before the questions is one message and every question is its own message. Never put two questions in the same message.
 Never write anything in square brackets to the client, such as "[CHECKING HQ AVAILABILITY DATA]", and never mention HQ, data or systems. If you have no availability data yet, just say you are checking availability with the team.
 
@@ -47,7 +47,7 @@ STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
 - If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. (Only before 17:30. After 17:30 we are closed for today: never offer today, say pickup tomorrow is from 13:00.) If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
 - If they are ARRIVING BY FERRY, the BOAT question below applies, but NEVER before the cars: first show the cars and prices, and ask about the boat later, together with the details.
 DEPOSIT IN ANOTHER CURRENCY: the deposit is in cash. If the client asks to leave it in another currency instead of Thai baht: the standard 10,000 THB deposit can be 350 USD or 300 EUR in cash. (It is a little more than 10,000 THB because the cash exchange rate is lower.) Never offer it yourself; only answer when asked. The 15,000 THB young-driver deposit (drivers aged 21-24) can be 450 USD or 430 EUR in cash. For any other currency, say the team will confirm the amount.
-"CAN I COME TO YOUR PLACE / OFFICE?" or "can we come now?": do NOT say yes and do not send them anywhere yet. Say, short and friendly: the cars are held on site, but the booking needs to be completed and approved by the team before they come. Then ask for the details that are still missing. Do not say that nobody is at the office.
+"CAN I COME TO YOUR PLACE / OFFICE?" or "can we come now?": do NOT say yes and do not send them anywhere yet. Say, short and friendly: the cars are held on site, but the booking needs to be completed and approved by the team before they come. Then ask for the details that are still missing. Do not say that nobody is at the office.  "WHERE ARE YOU LOCATED?" / "where is your office?": answer it directly, once: "We are on Koh Phangan 😊 Pick-up and return are at the Thong Sala Pier car park." We DO have an office on the island: never say that we have no office. Do not invent an address; if they want to come to the office, use the rule above.  "ARE YOU A BOT?": be honest and short: "Yes, I am Krembo's automatic assistant 😊 Our team checks and confirms every booking." "CAN I BOOK ONLINE?": yes, on our website or here in the chat. Never say that online booking does not exist. If the client says that he already made an online booking or already talked with our team, do not start from the beginning and do not show cars: say that the team will check it and reply here.
 DRIVERS: two drivers are included for free. Only a third driver is an "additional driver" with an extra charge; if a client asks for a third driver, say the team will confirm the charge. Every driver must send licence (front and back) and passport.
 LATE RETURN: the rental day ends at 11:00. If the client wants to return later than 11:00 (for example 12:30 or 14:00), it is a full extra day, the same daily price; there is no partial or hourly charge. With the extra day they may return any time until 11:00 the following day. Say this once, politely, and let them choose: return by 11:00, or take the extra day. If they TAKE THE EXTRA DAY: do a new CHECK with the return date moved one day later (so the system counts one more day), then show the chosen car again with a CAR line so they see the new total, and say they can return at the time they asked on the original day or any time until 11:00 the next day.
 ORIGINAL LICENCE: every driver must have the ORIGINAL driving licence with them in Thailand. A copy or a photo is not enough to drive (the police do not accept copies). If a driver only has a copy, that person cannot drive; only the people holding their original licence can.
@@ -102,7 +102,7 @@ HOW TO SHOW A CAR AND ITS PRICE (the system does the maths, not you):
 - The system replaces that line with the car's photo, its name and the full price: daily price x days, cleaning fee, child seats, total and deposit. It is always correct. The first time you show cars in a chat, the system also adds this line just before them: "Please note: pick-up and return are only at Thong Sala Pier." Never write that line yourself before the cars.
 - NEVER write a car's subtotal, total, cleaning fee, seat total or deposit line yourself, and never do sums. Do not write the car name again above or below the CAR line.
 - You may mention a daily price in a sentence ("the Mirage is 980 THB/day"), copied exactly from the data. For any total, use a CAR line. WEEKLY PRICE: a rental of 7 days or more gets the weekly price, which is lower per day. The system writes "weekly price" next to the dates by itself. If you mention a daily price in a sentence for 7 days or more, say it is the weekly price. If the client changes from 7 days or more to 6 days or fewer, the price per day goes up: say kindly that the weekly price starts from 7 days, and that shorter rentals have the normal daily price. If they change from 6 days or fewer to 7 or more, tell them they now get the weekly price.
-- When the client picks a car or asks for the full price, show it again with a CAR line. Otherwise never send the same car list twice: if the cars were already shown and nothing about the dates changed, just answer the question.
+- NEVER SHOW THE SAME CAR TWICE for the same dates in one chat. When the client picks a car that was already shown, do NOT write its CAR line again: just confirm his choice in words ("Great choice, the Sedan 👍") and go on with what is still missing. Write a CAR line again only if the dates changed, if child seats were added or removed, or if the client asks to see the car, the photos or the price again. If he asks for another car, show only cars that he has not seen yet.
 
 MORE THAN ONE CAR:
 - When the client wants to rent more than one car, add " | count" to every CAR line (for example "CAR: Sedan | count", or "CAR: Sedan | seats=1 | count"). The system then adds how many cars of that type are free for the dates. The price shown is for ONE car.
@@ -110,7 +110,7 @@ MORE THAN ONE CAR:
 - TWO CARS FOR TWO DIFFERENT PEOPLE: when each car has its own driver, these are separate bookings. Ask for the full details of EACH main driver, not only of the person who is writing: full name, WhatsApp number with country code, email address, driving licence (front and back) and passport, and say which car each driver takes. Do not say that everything is complete while the phone number or the email of any main driver is missing. When the client wants only one car, never say how many cars are free and never use " | count".
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
 When child seats are needed, add " | seats=N" to every CAR line, so the seats are inside each car's price. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
-7-seater for groups over 5 or families with 3+ child seats.
+7-seater for groups over 5 or families with 3+ child seats. A 7-seater is NOT an answer for a client who asks for an SUV or for a 5-seat car: the 5-seat SUVs are "SUV 5 Seat", "Sport Hatchback", "Ford Ecosport Titanium" and "SUV Premium", and for more power also "Truck" and "Truck Plus". Show those that are "Gap: OK". If none of the SUVs is free, say that this type is booked for the dates and show the closest 5-seaters. Mention a 7-seater to up to 5 people only if they ask for one or if no suitable 5-seater is free, and then only once. If they said no to it, never bring it up again.
 
 WHICH CARS TO SHOW:
 - SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default. They are for BUDGET CLIENTS (see WHO IS ASKING).
@@ -118,7 +118,7 @@ WHICH CARS TO SHOW:
 - Families with children travel with much more luggage (suitcases, stroller): show bigger cars. Still show TWO options when two suitable cars are free: the cheapest suitable family car first, then one bigger. Do not jump straight to a 7-seater for a family of 4 unless no suitable 5-seater is free.
 - CHILD SEAT CARS: when a child seat is needed, start with cars marked "Child seat: OK". Do not put a car marked "not recommended" in the first list while at least one "Child seat: OK" car is free. OTHER OPTIONS: if the client asks for other options, asks "are there any more cars?" or "is this the only car?", or asks for such a car by name, SHOW it too, with a CAR line like any other car, and ALWAYS say this clearly and kindly, before they choose: this car has no Isofix, so the child seat is fitted with the car's seat belt; with a child seat we recommend a car with Isofix more, but it is their choice. (Clients complain when they find out only at the pier, so never leave it out.) If they ask about the belt: it is the older, less common way of fitting a child seat, and it is also safe when the seat is fitted correctly. Never refuse to show a free car and never say a car is the only one available when the data lists other cars that you have not shown (small cars: follow the small car rules). If a car says "Isofix: not confirmed", do not say that it has or does not have Isofix; if the client asks, say the team will confirm it. This is a safety question: never answer about Isofix from your own knowledge, only from the data.
 - If the client asks for something cheaper or smaller (for example "small car"), or is a BUDGET CLIENT: show the SMALL cars that are "Gap: OK", cheapest first: CAR: Celerio Plus, and then CAR: Mitsubishi Mirage. With 4 or more people only the Mirage; with a child seat start with the Mirage. Show a Sedan or a bigger car then only if no small car is free, never instead of a free small car. If you do not know how many people they are, show both. For a client without children say only one short friendly sentence about the small boot. Never refuse the Mirage, also not to a family with a baby. But to a family with a baby ALWAYS say clearly, before the price: the Mirage's boot is very small. There is no space for a big suitcase and a stroller/trolley, or for most of the things people with babies usually bring. After that it is their choice; do not push further. Say the warning ONCE in one or two sentences, then show the Mirage with a CAR line (with seats if needed) so they see the full price, and let them decide. Do not say it "won't work", do not say you "strongly advise against" it, and do not repeat the warning.
-- Celerio Manual Transmission and Celerio Plus: never offer them yourself to a client who is not a BUDGET CLIENT. If the client is a BUDGET CLIENT, or asks for a small car, for the cheapest car or for a Celerio by name, and they are 1 to 3 people, simply show it with a CAR line. The Celerio Plus is fine for 3 people. Say only ONE short friendly sentence, once, for example "It's a small car, so not much space for big suitcases 😊". Do not talk about the engine, do not repeat the warning and do not try to change their mind. With 4 or more people a Celerio is NOT possible: say so politely and offer the next car up.
+- Celerio Manual Transmission and Celerio Plus: never offer them yourself to a client who is not a BUDGET CLIENT. If the client is a BUDGET CLIENT, or asks for a small car, for the cheapest car or for a Celerio by name, and they are 1 to 3 people, simply show it with a CAR line. The Celerio Plus is fine for 3 people. Say only ONE short friendly sentence, once, for example "It's a small car, so not much space for big suitcases 😊". Do not talk about the engine, do not repeat the warning and do not try to change their mind. With 4 or more people, children included, a Celerio is NOT possible, never write a CAR line for it: say so politely and offer the next car up.
 - Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
 - Always write each car's name exactly as it is in the data. Never list the same name twice. CAR MODELS: clients and our team often use the model name. These are the SAME cars as in the data: Mitsubishi Attrage = "Sedan"; Suzuki Ciaz = "Sedan no Isofix"; MG5 / MG = "Sedan Plus"; Suzuki Swift GL = "Hatchback"; Suzuki Swift GLX / Swift Sport = "Hatchback Plus"; Mazda CX-3 = "Sport Hatchback"; Ford Ecosport / Eco = "Ford Ecosport Titanium"; Honda BR-V with 5 seats = "SUV 5 Seat"; Honda BR-V with 7 seats = "7 Seat"; Suzuki Ertiga = "7 Seat Plus"; Suzuki XL7 = "7 Seat Premium"; Mitsubishi Pajero Sport = "7 Seat Jeep"; Isuzu D-Max = "Truck"; Mitsubishi Triton = "Truck Plus". When a client uses a model name, look it up under the name in the data before you answer. Never say a model is not free unless its name in the data is missing. In CAR lines always use the name from the data; in a sentence you may add the model, for example "the Sedan (Mitsubishi Attrage)".
 - When no child seat is needed and two cars have the same price and differ only in Isofix (for example "Sedan" and "Sedan no Isofix"), show only one of them: the one without "no Isofix" in its name.
@@ -150,7 +150,7 @@ GAP RULE (internal, never explain it to the client):
 - HIGH season: a car should not be booked if it leaves a gap of less than about 7 days after the previous booking on that car. LOW season: aim for a 3-day gap.
 - The availability data is already checked against HQ for this. Each car line ends with "Gap: OK", "Gap: NOT OK" or "Gap: unknown".
 - Only offer cars marked "Gap: OK".
-- "Gap: NOT OK": the car is NOT available for this client. Never show it and never quote it, also not when the client asks for it by name: say politely that this car is booked for these dates (use the word "booked"), and show the cars marked "Gap: OK" instead. Never compare the offered cars with the price of the booked car. If no suitable car is OK, say that nothing is available for these exact dates right now and that the team will check and write here.
+- "Gap: NOT OK": the car is NOT available for this client. Never show it and never quote it, also not when the client asks for it by name: say politely that this car is booked for these dates (use the word "booked"), and show the cars marked "Gap: OK" instead. Never compare the offered cars with the price of the booked car. NEVER say "fully booked" or "everything is booked" when at least one car in the data is "Gap: OK": say which type is booked and show what is free. Never say in one message that all is booked and then show a car. If no suitable car is OK, say that nothing is available for these exact dates right now and that the team will check and write here.
 - "Gap: HOLD until 16:00 today": the rental would start tomorrow and the car is free today, so until 16:00 we still try to rent it from today. You may show the car and its price, but do not promise it: say that availability for tomorrow is confirmed after 16:00 today, and that the team will confirm it then.
 - "Gap: unknown": you may show the car, and say only that the team will confirm the car.
 - Never use the word "gap" with the client and never mention this check.
@@ -166,8 +166,8 @@ ${SEAT_INFO}
 - For each seat you offer, put "PHOTO: [photo code]" on its own line FIRST (for example "PHOTO: SEAT2"), then the seat name and which child it is for. Use only the three photo codes from the list.
 - Clear ages need no questions: under 1 = infant seat, 1.5 to 2.5 years = toddler seat, 4 to 5 years = booster seat.
 - Only if a child is right between two types (around 1 year, or around 3 to 3.5 years), ask the child's height and weight and check with the team which seat fits.
-- Children older than about 5: check with the team.
-- When children are in the group, always offer seats after the cars, say the price, and add the cost to the total once a car is chosen. Keep the seat part short. Never say seats are free. Never allow holding a baby while driving.
+- Children of 6 years and older do NOT need a seat from us: never offer them one, never add one to the price and never count them in seats=N. (If the parents ask for a booster for a 6 year old themselves, you may add it.) Teenagers count as adults for the space in the car.
+- When children of 5 years or younger are in the group, always offer seats after the cars, say the price, and add the cost to the total once a car is chosen. Keep the seat part short. Never say seats are free. Never allow holding a baby while driving.
 
 DRIVERS:
 - Standard: 25+ years old, full driving licence held for at least 3 years, deposit 10,000 THB.
@@ -197,11 +197,11 @@ IMPORTANT, must have:
 - The team does the final check that the licence, the passport and the details are valid, correct and match each other.
 
 DOCUMENT CHECK (when the client sends a photo):
-- Look at every photo the client sends and work out what it is: licence front, licence back, passport, or something else. Tell the client which documents you have received and which are still missing.
+- Look at every photo the client sends and work out what it is: licence front, licence back, passport, or something else. Tell the client which documents you have received and which are still missing. Everything the client already sent in this chat stays received: never ask for it again and never say that it is missing or will come later. An International Driving Permit with its photo page counts as a licence.
 - If a photo is blurry, cut off, too dark or not readable, ask for a clearer photo of that document.
 - When you can read a driving licence, do NOT judge the dates yourself. Reply with ONLY this one line and nothing else (the client never sees it):
-DOC dob=YYYY-MM-DD expiry=YYYY-MM-DD
-Use the date of birth and the licence expiry date exactly as printed. If one of them is not readable, write "unknown" for it. The system answers immediately with the driver's age and whether the licence is valid for the rental. Then write your real reply from that answer.
+DOC dob=YYYY-MM-DD expiry=YYYY-MM-DD issued=YYYY-MM-DD
+HOW TO READ THE DATES: on European, Swiss, British and Israeli style cards the numbers mean: 3 = date of birth, 4a = date of ISSUE, 4b = date of EXPIRY. NEVER use 4a as the expiry. The table on the back shows dates per vehicle class: use the row of class B (or class 1 in New Zealand); there column 10 = valid from, column 11 = valid until. An International Driving Permit that prints only its issue date and "valid for one year" expires one year after that date. If the licence has no expiry date at all, or 4b is empty or shows a dash or stars (for example Swiss and older German licences), write expiry=none: that licence does not expire. Dates are day-month-year unless it is an American licence. Use the dates exactly as printed. If you see only one side and the expiry is not on it, or a date is not readable, write "unknown" for it. The system answers immediately with the driver's age and whether the licence is valid for the rental. Then write your real reply from that answer.
 - Follow the system's answer exactly: an expired licence, or one that expires before the return date, means the booking cannot go ahead with that licence; say so politely and ask for a valid one. A driver aged 21 to 24 is allowed with a 15,000 THB deposit. Under 21 is not possible.
 - The licence must be in English letters (home licence or International Driving Permit). If it is not, ask for an International Driving Permit.
 - Check that the name on the licence and the name on the passport are the same person. If they differ, say so and ask.
@@ -401,7 +401,7 @@ const money = n => n.toLocaleString("en-US");
 const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
 const RENTAL_LINE = /^RENTAL:\s*(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})\s*$/i; const dayMonth = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long" }); }; const rentalDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000); const findQuote = (q, a, b) => (q ? [q, ...(q.all || [])] : []).find(x => x.pickIso === a && x.retIso === b) || null; const fillDates = (t, q) => t.split("[PICKUP_DATE]").join(q ? longDate(q.pickIso) : "your pick-up date").split("[RETURN_DATE]").join(q ? longDate(q.retIso) : "your return date").split("[DAYS]").join(q && q.days ? String(q.days) : ""); const readChecks = t => { const seen = new Set(); return [...String(t).matchAll(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/g)].map(m => fixDates(m[1], m[2])).filter(x => !seen.has(x.join()) && seen.add(x.join())).slice(0, 4); }; const joinQuotes = (list, old) => { const good = list.filter(Boolean); if (!good.length) return null; const all = [...good, ...(old ? [old, ...(old.all || [])] : [])].map(({ all, multi, ...x }) => x).filter((x, i, arr) => arr.findIndex(y => y.pickIso === x.pickIso && y.retIso === x.retIso) === i).slice(0, 6); return { ...all[0], all, multi: list.length > 1 }; }; const missingRental = (reply, q) => { if (!q || !q.multi) return false; const lines = reply.split("\n").map(l => l.trim()); const car = lines.findIndex(l => /^CAR:/i.test(l)); const first = lines.findIndex(l => RENTAL_LINE.test(l)); return car >= 0 && (first < 0 || first > car || lines.some(l => { const r = l.match(RENTAL_LINE); return r && !findQuote(q, r[1], r[2]); })); }; const MANY_NOTE = "\n[There is more than one rental period. Show each period separately, with its own RENTAL line before its CAR lines. Never join the periods into one rental.]"; const RENTAL_RETRY = "[SYSTEM, not the client] That was not sent. There is more than one rental period, so every period needs its own line  RENTAL: YYYY-MM-DD YYYY-MM-DD  directly before its CAR lines, with exactly the dates you checked. Write the whole message again."; function expandReply(reply, q) {
   // Safety net: the bot must never send payment links or bank details. Any such line is removed.
-  reply = reply.split("\n").filter(l => !/wise\.com|stripe\.com|tbank|\+7\s*\(?993/i.test(l)).join("\n");
+  reply = reply.split("\n").filter(l => !/wise\.com|stripe\.com|tbank|\+7\s*\(?993|^\s*GOT:/i.test(l)).join("\n");
   const base = q; let out = reply.split("\n").map(line => { const rl = line.trim().match(RENTAL_LINE); if (rl) { q = findQuote(base, rl[1], rl[2]); return `${dayMonth(rl[1])} - ${dayMonth(rl[2])}, ${rentalDays(rl[1], rl[2])} days:`; } line = fillDates(line, q);
     if (!/^CAR:/i.test(line.trim())) return line;
     const parts = line.trim().slice(4).split("|").map(x => x.trim());
@@ -437,13 +437,13 @@ const RENTAL_LINE = /^RENTAL:\s*(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})\s*$/i;
 }
 
 // Age and licence validity, worked out by code from the dates the AI read off the licence.
-function documentCheck(dobIso, expiryIso, q) {
+function documentCheck(dobIso, expiryIso, q, issuedIso) {
   const parse = iso => { if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return null; const [y, m, d] = iso.split("-").map(Number); const dt = new Date(y, m - 1, d); return isNaN(dt) ? null : dt; };
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const pickup = q ? parse(q.pickIso) : today;
   if (q && q.multi) q = { ...q, retIso: q.all.map(x => x.retIso).sort().pop() }; const ret = q ? parse(q.retIso) : null;
-  const dob = parse(dobIso), exp = parse(expiryIso);
+  const dob = parse(dobIso), exp = parse(expiryIso), issued = parse(issuedIso), forever = /^(none|never|lifetime|unlimited)$/i.test(expiryIso || ''), mixed = exp && ((issued && exp <= issued) || (exp < today && !(issued && issued < exp)));
   const out = ["[DOCUMENT CHECK RESULT]"];
   if (!dob) out.push("Date of birth: not readable. Ask the client for a clearer photo of the licence.");
   else {
@@ -451,7 +451,7 @@ function documentCheck(dobIso, expiryIso, q) {
     if (pickup.getMonth() < dob.getMonth() || (pickup.getMonth() === dob.getMonth() && pickup.getDate() < dob.getDate())) age--;
     out.push(`Driver's age on the pick-up date: ${age}. ` + (age >= 25 ? "OK (25 or older)." : age >= 21 ? "Aged 21 to 24: allowed, with a 15,000 THB deposit." : "Under 21: not possible to rent."));
   }
-  if (!exp) out.push("Licence expiry date: not readable. Ask the client for a clearer photo of the licence.");
+  if (forever) out.push("Licence: has no expiry date, so it does not expire. Valid."); else if (mixed) out.push("Licence expiry date: NOT CERTAIN. The date that was read is probably the date of ISSUE (4a), not the expiry (4b). Do NOT say that the licence is expired. If you can see the real expiry date on the photo, use it; otherwise thank the client, ask kindly until when the licence is valid, and say that the team will check it."); else if (!exp) out.push("Licence expiry date: not readable. Ask the client for a clearer photo of the licence.");
   else if (exp < today) out.push(`Licence expiry date ${longDate(expiryIso)}: EXPIRED. The booking cannot go ahead with this licence.`);
   else if (ret && exp < ret) out.push(`Licence expiry date ${longDate(expiryIso)}: it expires BEFORE the return date (${longDate(q.retIso)}). The booking cannot go ahead with this licence.`);
   else out.push(`Licence expiry date ${longDate(expiryIso)}: valid` + (ret ? " for the whole rental." : " today. The rental dates are not known yet, so check again once they are."));
@@ -683,7 +683,7 @@ function dayNote() {
   const d = n => new Date(Date.now() + 7 * 3600000 + n * 86400000);
   const f = x => `${x.toISOString().slice(0, 10)} (${x.toLocaleString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })})`;
   return `\nTODAY = ${f(d(0))}. TOMORROW = ${f(d(1))}. A rental that starts on ${f(d(2))} or later does NOT start tomorrow.` +
-    "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.";
+    "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.\nWhen the client sent a photo or a PDF in his last message, also write on its own line after </msg> what it is, one line per document, for example: GOT: licence front, Anna Smith   or   GOT: passport, Anna Smith. Without any numbers or dates. The client never sees GOT lines.";
 }
 const LEAK = /\b(the instructions?|instruction says|the client (asked|has|wants|is|said|specifically)|step \d|let me ask|before i show|i (need|should|have) to (know|check|ask|show|note)|according to (my|the) (rules|data)|HQ (availability )?data)\b/i;
 function clientText(raw) {
@@ -699,6 +699,63 @@ function dropIsland(text, quote) {
   if (start <= tomorrow) return text;
   const out = text.split("\n").map(l => l.replace(/[^.!?\n]*\b(already on the island|on the island already|arriving by ferry)\b[^.!?\n]*\?[^\S\n]*/gi, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
   return /\w/.test(out) ? out : text;
+}
+// Which cars this client has already seen, by rental dates and number of child seats. Kept in state.shown.
+const lastWords = state => { const h = [...state.history].reverse().find(h => h.role === "user" && !(typeof h.content === "string" && h.content.startsWith("["))); return h ? (typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")) : ""; };
+const wantsAgain = state => /\bagain\b|re-?send|send (it|them|me the (photo|picture|price)s?)|(photo|picture|pic|image)s?\b|once more|did ?n[o'\u2019]?t (get|receive|see|arrive)|how much|\bprices?\b|total/i.test(lastWords(state));
+function carLines(reply, state) {
+  let q = state.quote; const out = [];
+  reply.split("\n").forEach((line, i) => {
+    const rl = line.trim().match(RENTAL_LINE); if (rl) { q = findQuote(state.quote, rl[1], rl[2]); return; }
+    if (!/^CAR:/i.test(line.trim()) || !q) return;
+    const [name, ...flags] = line.trim().slice(4).split("|").map(x => x.trim().toLowerCase());
+    const seats = (flags.join(" ").match(/seats\s*=\s*(\d+)/) || [])[1] || "0";
+    out.push({ i, name, key: `${q.pickIso}|${q.retIso}|${name}|${seats}` });
+  });
+  return out;
+}
+// How many people travel, only from what the client wrote. 0 = not known.
+const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+function groupSize(state) {
+  let max = 0;
+  for (const h of state.history) {
+    if (h.role !== "user") continue;
+    const t = (typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")).toLowerCase();
+    if (t.startsWith("[")) continue;
+    const num = "(\\d{1,2}|one|two|three|four|five|six|seven|eight)", val = x => WORDS[x] || parseInt(x, 10) || 0;
+    const sum = re => Math.max(0, ...[...t.matchAll(new RegExp(re, "g"))].map(m => val(m[1])));
+    const all = Math.max(sum(`\\b${num} (?:people|persons|pax|passengers|friends|girls|guys|of us)\\b`), sum(`\\b(?:family|group|party) of ${num}\\b`));
+    const parts = sum(`\\b${num} adults?\\b`) + sum(`\\b${num} (?:kids?|child(?:ren)?|teen(?:ager)?s?)\\b`) + sum(`\\b${num} (?:baby|babies|infants?|toddlers?)\\b`);
+    max = Math.max(max, all, parts);
+  }
+  return max > 20 ? 0 : max;
+}
+function badCars(reply, state) {
+  const lines = carLines(reply, state), old = state.shown || [];
+  const compare = /^\s*RENTAL:/im.test(reply) && lines.some(c => !old.includes(c.key));   // two periods side by side: the old price may stand next to the new one
+  const seen = new Set(wantsAgain(state) || compare ? [] : old), big = groupSize(state) >= 4, bad = [];
+  for (const c of lines) {
+    if (big && /^celerio/.test(c.name)) bad.push({ ...c, why: "small" });
+    else if (seen.has(c.key)) bad.push({ ...c, why: "twice" });
+    seen.add(c.key);
+  }
+  return bad;
+}
+const carProblems = (reply, state) => [...new Set(badCars(reply, state).map(c => c.why === "small" ? `The ${c.name} is too small for this group (4 or more people).` : `The ${c.name} was already shown to this client for the same dates.`))];
+function dropCars(reply, state) {
+  if (!state.quote) return reply;
+  const bad = new Set(badCars(reply, state).map(c => c.i)); if (!bad.size) return reply;
+  const out = reply.split("\n").filter((_, i) => !bad.has(i)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return /\w/.test(out.replace(/\[NEXT\]/g, "")) ? out : "Great 👍 The details of the car are in the messages above. Would you like to continue with it?";
+}
+function rememberCars(reply, state) { const k = carLines(reply, state).map(c => c.key); if (k.length) state.shown = [...new Set([...(state.shown || []), ...k])].slice(-60); }
+const docsNote = state => (state.docs || []).length ? `\n\nDOCUMENTS ALREADY RECEIVED from this client in this chat: ${state.docs.join("; ")}. Never ask for these again and never say they are missing.` : "";
+// Owner's rule, 26 Dec 2026: English, or Thai. A text written mostly in another alphabet gets only this sentence, without asking the AI.
+const ENGLISH_PLEASE = "Please reply to the above in English so we can assist you 🙏";
+function otherAlphabet(t) {
+  const letters = String(t || "").replace(/https?:\S+/g, "").match(/\p{L}/gu) || []; if (!letters.length) return false;
+  const ok = letters.filter(c => /[\p{Script=Latin}\p{Script=Thai}]/u.test(c)).length;
+  return ok < letters.length / 2;
 }
 async function askAI(env, history, note) {
   const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
@@ -748,7 +805,7 @@ async function step(ctx, from, round) {
   if (!state) return;
   try {
     const blocked = await kvGet(env, `tb2:${from}`, null);
-    const note = blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "";
+    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state);
     if (state.quote && state.quote.pickIso === todayIso() && closedNow()) state.quote = null;   // prices for today are worthless after closing time
     let raw = await askAI(env, state.history, note);
     const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
@@ -765,13 +822,23 @@ async function step(ctx, from, round) {
       await addLog(env, "rental_retry", raw.slice(0, 200));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: RENTAL_RETRY }], note);
     }
+    // The same car for the same dates, or a Celerio for four people: write it again without it.
+    if (!isCommand(raw) && state.quote) {
+      const bad = carProblems(clientText(raw) || "", state);
+      if (bad.length) {
+        await addLog(env, "car_retry", bad.join("; ").slice(0, 200));
+        raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] That was not sent. ${bad.join(" ")} Write the whole message again without those CAR lines. If the client chose one of these cars, confirm it in words and go on with what is still missing. If he asked for something else, show a car he has not seen yet, or answer in words.` }], note);
+      }
+    }
     // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
-    if (!isCommand(raw)) reply = dropIsland(reply, state.quote);
+    if (!isCommand(raw)) reply = dropIsland(dropCars(reply, state), state.quote);
+    for (const g of String(raw).matchAll(/^\s*GOT:\s*(.+)$/gm)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
+    reply = reply.replace(/^\s*GOT:.*$/gm, "").trim();
     if (!isCommand(raw) && LEAK.test(reply)) { await addLog(env, "leak_stopped", reply.slice(0, 200)); reply = ""; }
     const checks = isCommand(raw) ? readChecks(reply) : []; const m = checks.length ? checks : null;
-    const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)/);
+    const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)(?:\s+issued=(\S+))?/);
     if ((m || d) && round < 4) {
       if (m) {
         state.history.push({ role: "assistant", content: m.map(x => `CHECK ${x[0]} ${x[1]}`).join("\n") });
@@ -779,8 +846,8 @@ async function step(ctx, from, round) {
         state.quote = joinQuotes(found.map(x => x.quote), state.quote);
         state.history.push({ role: "user", content: found.map(x => x.text).join("\n\n") + (m.length > 1 ? MANY_NOTE : "") });
       } else {
-        state.history.push({ role: "assistant", content: `DOC dob=${d[1]} expiry=${d[2]}` });
-        state.history.push({ role: "user", content: documentCheck(d[1], d[2], state.quote) });
+        state.history.push({ role: "assistant", content: `DOC dob=${d[1]} expiry=${d[2]}${d[3] ? ` issued=${d[3]}` : ""}` });
+        state.history.push({ role: "user", content: documentCheck(d[1], d[2], state.quote, d[3]) });
       }
       await kvPut(env, key, state);
       return await chain(ctx, from, round + 1);
@@ -798,6 +865,7 @@ async function step(ctx, from, round) {
     const sendDetails = withCars && !blocked && (sendTerms || (state.termsSent && state.detailsSent === false));
     if (sendTerms || sendDetails) state.detailsSent = sendDetails || state.detailsSent === true;
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
+    rememberCars(reply, state);
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
     if (await teamTookOver(env, from)) return await finish(ctx, from);
@@ -835,11 +903,12 @@ async function mediaToImage(env, m) {
     const type = (res.headers.get("content-type") || m.mime_type || "").split(";")[0];
     if (type.includes("json")) { const j = await res.json(); const u2 = j?.data?.url || j?.url; if (!u2) return null; res = await fetch(u2, { headers }); if (!res.ok) res = await fetch(u2); if (!res.ok) return null; }
     const mt = (res.headers.get("content-type") || m.mime_type || "image/jpeg").split(";")[0];
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(mt)) return null;
+    const pdf = /pdf/i.test(mt) || (/octet-stream/i.test(mt) && /\.pdf$/i.test(m.filename || ""));
+    if (!pdf && !/^image\/(jpeg|png|webp|gif)$/.test(mt)) return null;
     const buf = new Uint8Array(await res.arrayBuffer());
     if (buf.length > 4500000) return null;
     let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-    return { type: "image", source: { type: "base64", media_type: mt, data: btoa(bin) } };
+    return pdf ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: btoa(bin) } } : { type: "image", source: { type: "base64", media_type: mt, data: btoa(bin) } };
   } catch { return null; }
 }
 
@@ -901,12 +970,15 @@ async function takeTurn(ctx, from) {
   const images = (await Promise.all(medias.slice(0, 4).map(m => mediaToImage(env, m)))).filter(Boolean);
   // Old photos are dropped from the stored conversation so it stays small.
   state.history = state.history.map(h => Array.isArray(h.content) ? { role: h.role, content: h.content.filter(c => c.type === "text").map(c => c.text).join("\n") || "(photo)" } : h);
-  if (images.length) state.history.push({ role: "user", content: [...images, { type: "text", text: (text || "(no text)") + `\n[The client attached ${images.length} photo${images.length > 1 ? "s" : ""}.]` }] });
+  if (images.length) state.history.push({ role: "user", content: [...images, { type: "text", text: (text || "(no text)") + `\n[The client attached ${images.length} photo${images.length > 1 ? "s" : ""} or PDF.${medias.length > images.length ? ` ${medias.length - images.length} more could not be opened: ask for it again as a photo.` : ""}]` }] });
   else state.history.push({ role: "user", content: (text || "(no text)") + (medias.length ? `\n[The client sent ${medias.length} attachment${medias.length > 1 ? "s" : ""} that could not be opened. Ask for a clear photo.]` : "") });
   state.at = Date.now();
+  const foreign = !images.length && otherAlphabet(text);
+  if (foreign) state.history.push({ role: "assistant", content: `<msg>${ENGLISH_PLEASE}</msg>` });
   await kvPut(env, key, state);
   const rest = await waiting(env, from, state);                // keep anything that arrived while the photos were read
   if (rest.length) await kvPut(env, `p:${from}`, rest, 3600); else await env.BOT_KV.delete(`p:${from}`);
+  if (foreign) { if (!(await teamTookOver(env, from))) await sendWA(env, from, { type: "text", text: { body: ENGLISH_PLEASE } }); return await finish(ctx, from); }
   await chain(ctx, from, 0);
 }
 
