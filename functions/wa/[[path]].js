@@ -38,7 +38,7 @@ To assist you better, please provide:
 • Ages of any children accompanying you."
 This greeting is ALREADY SENT automatically before you write anything. Never send it again, never welcome the client again and never repeat its list of questions. If the client has not given the dates yet, send only ONE short message, two short sentences at most: if they asked something, answer it in one plain sentence; then ask them to reply to the message above, for example "Please reply to the message above, so we can show you the cars 😊". Do not write anything that sounds like an advertisement ("super simple", "you're off exploring", "great question") and do not explain how renting works unless they ask; then one sentence is enough: "You pick up the car at Thong Sala Pier and return it there." If you already asked them to reply to the message above, do not ask that again: only answer what they ask now, and ask for the dates.
 STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
-- The CHECK always comes first: as soon as you know both dates, reply with the CHECK line. The [HQ AVAILABILITY DATA] line then says when the rental starts, already calculated. ONLY if it says "starts TODAY" or "starts TOMORROW", and the client has not said it, ask: "Are you already on the island, or arriving by ferry?" If it says "starts in ... days", never ask this and show the cars right away. Never ask it before you have this data.
+- The CHECK always comes first (only the OTHER PLACE rule under DELIVERY goes before it): as soon as you know both dates, reply with the CHECK line. The [HQ AVAILABILITY DATA] line then says when the rental starts, already calculated. ONLY if it says "starts TODAY" or "starts TOMORROW", and the client has not said it, ask: "Are you already on the island, or arriving by ferry?" If it says "starts in ... days", never ask this and show the cars right away. Never ask it before you have this data.
 - NEVER ask how old the drivers are. Our texts already explain the rules for young drivers. Only if the client tells you by himself, or a licence shows it, use the rules for that age.
 - Ask it in ONE short message, with nothing else: no cars, no prices, no terms yet.
 - Ask them only ONCE. If the client answers only part, or ignores the questions and asks again for cars, do not get stuck: go on and show the cars.
@@ -89,7 +89,7 @@ HOW TO USE IT: use it to understand the client's arrival and departure options a
 
 DELIVERY:
 - HIGH season: no delivery. Pier to pier at Thong Sala Pier only. If asked, say politely that we're too busy for deliveries right now and pickup is at Thong Sala Pier.
-- LOW season: never offer delivery yourself. If the client asks, say you'll check with the team. Delivery only happens with Krembo's approval.
+- LOW season: never offer delivery yourself. If the client asks, say you'll check with the team. Delivery only happens with Krembo's approval.  - OTHER PLACE (all seasons, comes before CHECK and before any car): if the client asks for pick-up OR return anywhere else than Thong Sala Pier (hotel, villa, airport, another pier, another island, a beach or village, or "can you deliver?"), do NOT write CHECK and show no cars or prices yet, also when he already gave dates. With another place the times change, and so the dates may change too: a client who wanted the car in his hotel in the evening or early in the morning may need another day. First agree on the pier. In ONE short message: say that pick-up and return are only at Thong Sala Pier, pick-up from 13:00 and return until 11:00, and ask one question: whether that works for him and, if so, which pick-up and return dates he then needs (repeat the dates he gave, if he gave any). Then: he agrees and the dates are clear ("yes, same dates" is enough) = go on with CHECK for those dates. He gives other dates = use the new ones. He agrees but his boat, flight or times do not fit the dates (for example he arrives in the evening, after 17:30, or leaves early in the morning before we open) = say so in one sentence and ask which day he wants to pick up or return the car. He does not agree or asks again for the other place = in high season say politely that we can only do the pier; in low season say you'll check with the team; still no cars. Only the name of the hotel where he stays, without asking for the car there, is NOT a request for another place. If he asks for another place after he already saw cars: give the same short answer and ask whether his dates stay the same; new dates = new CHECK.
 
 STEP 3 CARS: When [HQ AVAILABILITY DATA] is present, use it to show real vehicle classes and prices.
 - NEVER suggest or name a car without showing its price.
@@ -760,6 +760,12 @@ const ONLINE = /\b(booking|reservation|order|confirmation|ref(?:erence)?|RA)\b[^
 const NOT_ONLINE = /\b(?:hotel|villa|resort|hostel|bungalow|ferry|boat|flight|room|airbnb)\b[^.!?\n]{0,30}\b(?:booked|booking|reservation|reserved)\b|\b(?:booked|reserved)\b[^.!?\n]{0,20}\b(?:hotel|villa|resort|hostel|bungalow|ferry|boat|flight|room|airbnb)\b/i;
 const bookedOnline = state => !state.booking && !state.quote && state.history.some(h => { if (h.role !== "user") return false; const t = typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" "); return !t.startsWith("[") && t.split(/[.!?\n]+/).some(x => ONLINE.test(x) && !NOT_ONLINE.test(x)); });
 const secondCar = state => /\b(another|second|one more|additional|extra|different) (car|truck|vehicle|suv|sedan)\b/i.test(lastWords(state));
+// Pick-up or return somewhere else than the pier (Ory, 27 Dec 2026): first agree on the pier and make the dates clear, then show cars.
+const PLACE = "(?:hotel|hostel|villa|resort|bungalow|guest ?house|air ?bnb|house|apartment|accommodation|our place|my place|airport|samui|surat|don ?sak|tao|beach|haad|had |hat |rin\\b|ban ?tai|baan ?tai|ban ?kai|baan ?kai|sri ?thanu|srithanu|chaloklum|chalok|thong ?nai|yao|yuan|salad|mae ?haad|maehaad|wok ?tum|hin ?kong|tong ?nai)";
+const MOVE = "(?:pick(?:ing|ed)?[ -]?(?:it |the car |us |me |car )?up|pickup|collect|drop(?:ping)?[ -]?(?:it |the car |car )?off|dropoff|return(?:ing)?(?! from)|leave (?:it|the car)|bring|hand ?over|(?:get|receive) (?:it|the car) (?=at |in ))";
+const OTHER_PLACE = new RegExp(`\\bdeliver(?:y|ed|ing)?\\b|\\b${MOVE}\\b[^.!?\\n]{0,40}\\b(?:at|in|to|from|near|by)\\b[^.!?\\n]{0,25}\\b${PLACE}|\\b(?:at|in|to|from)\\b[^.!?\\n]{0,20}\\b${PLACE}[^.!?\\n]{0,15}\\b${MOVE}\\b`, "i");
+const otherPlace = state => state.history.some(h => { if (h.role !== "user") return false; const t = typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" "); return !t.startsWith("[") && t.split(/[.!?\n]+/).some(x => OTHER_PLACE.test(x)); });
+const PLACE_FIRST = "[SYSTEM, not the client] That was not sent. The client wants the car at another place than the pier. Follow OTHER PLACE: no CHECK, no cars, no prices yet. Write one short message between <msg> and </msg>: pick-up and return are only at Thong Sala Pier, pick-up from 13:00, return until 11:00. Does that work for him, and which dates does he then need?";
 function badCars(reply, state) {
   const lines = carLines(reply, state), old = state.shown || [];
   const compare = /^\s*RENTAL:/im.test(reply) && lines.some(c => !old.includes(c.key));   // two periods side by side: the old price may stand next to the new one
@@ -922,6 +928,86 @@ async function bookFile(ctx, from, list, contact, tries) {     // one document p
   if (list.length > 1) await nextJob(ctx, "bookfile", { from, list: list.slice(1), contact });
 }
 
+// ---- Does the new booking really fit? (Ory, 27 Dec 2026) ----
+// HQ counts free cars, but it does not see that a booking without a car yet needs the good car, so a new booking could push it onto a car with a bad gap.
+// Here all bookings of the type are laid out on the cars in the best way, without and with the new booking. It fits only if no new bad gap appears.
+let listAt = 0, listSaved = null, fleetAt = 0, fleetSaved = null;
+async function readBookings(env) {          // only type, dates and status are used, never names
+  if (listSaved && Date.now() - listAt < 60000) return listSaved;
+  const out = [], y = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 10);
+  const filters = encodeURIComponent(JSON.stringify([{ type: "date", column: "return_date", operator: "after", value: y }]));
+  for (let page = 1; page <= 8; page++) {
+    const r = await env.HQ.fetch(`https://hq.internal/car-rental/reservations?limit=100&page=${page}&filters=${filters}`);
+    if (!r.ok) throw new Error("bookings " + r.status);
+    const j = await r.json(); if (!Array.isArray(j.data)) throw new Error("bookings: no list");
+    for (const x of j.data) if (/^(open|rental)$/i.test(x.status || "") && x.pick_up_date && x.return_date) out.push({ c: +x.vehicle_class_id, a: x.pick_up_date.slice(0, 16), b: x.return_date.slice(0, 16), out: /^rental$/i.test(x.status) });
+    if (!j.next_page_url) break;
+    if (page === 8) throw new Error("bookings: too many");
+  }
+  listSaved = out; listAt = Date.now(); return out;
+}
+// How many cars of each type there are: the most that HQ shows free in a quiet period far ahead.
+async function readFleet() {
+  if (fleetSaved && Date.now() - fleetAt < 6 * 3600000) return fleetSaved;
+  const far = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), o = {};
+  const all = await Promise.all([150, 210, 300].map(n => fetchHQAvailability(far(n), far(n + 4))));
+  for (const d of all) for (const v of d?.data?.applicable_classes || []) o[v.vehicle_class_id] = Math.max(o[v.vehicle_class_id] || 0, v.availability?.quantity || 0);
+  if (!Object.keys(o).length) throw new Error("no fleet");
+  fleetSaved = o; fleetAt = Date.now(); return o;
+}
+const DAY = x => Math.round(Date.parse(x.slice(0, 10)) / 86400000);
+const gapNeeded = iso => gapDaysFor(new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)));
+function minCost(a) {                       // Hungarian method: rows = bookings, columns = cars that come free
+  const n = a.length, m = a[0].length, u = Array(n + 1).fill(0), v = Array(m + 1).fill(0), p = Array(m + 1).fill(0), way = Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i; let j0 = 0; const min = Array(m + 1).fill(Infinity), used = Array(m + 1).fill(false);
+    do { used[j0] = true; const i0 = p[j0]; let d = Infinity, j1 = 0;
+      for (let j = 1; j <= m; j++) if (!used[j]) { const c = a[i0 - 1][j - 1] - u[i0] - v[j]; if (c < min[j]) { min[j] = c; way[j] = j0; } if (min[j] < d) { d = min[j]; j1 = j; } }
+      for (let j = 0; j <= m; j++) if (used[j]) { u[p[j]] += d; v[j] -= d; } else min[j] -= d;
+      j0 = j1; } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+  }
+  return -v[0];
+}
+const NO_CAR = 1000;
+// cars = number of cars of the type, list = its bookings, add = the new booking, now = island time "YYYY-MM-DDTHH:MM". Returns how many new bookings fit (up to max).
+function howManyFit(cars, list, add, now, max = 3) {
+  const today = now.slice(0, 10), last = DAY(add.a) + 14;
+  const onRoad = list.filter(b => b.out), next = list.filter(b => !b.out && DAY(b.a) <= last && b.b > now);
+  const free = [...onRoad.map(b => ({ t: b.b > now ? b.b : now })), ...Array(Math.max(0, cars - onRoad.length)).fill(0).map(() => ({ t: today + "T00:00", idle: true }))];
+  const cost = (end, start) => {
+    if (end.t > start.a) return NO_CAR;
+    const g = DAY(start.a) - DAY(end.t);
+    if (g === 0 || (end.idle && g === 1)) return 0;            // back to back; a car free today for tomorrow has its own 16:00 rule
+    return g < gapNeeded(start.a) ? 1 : 0;
+  };
+  const total = (k, strict) => {
+    const news = Array(k).fill(0).map(() => ({ ...add, isNew: true })), starts = [...next, ...news]; if (!starts.length) return 0;
+    const ends = [...free, ...next.map(b => ({ t: b.b })), ...news.map(b => ({ t: b.b, isNew: true }))];
+    while (ends.length < starts.length) ends.push({ t: "9999" });
+    return minCost(starts.map(s => ends.map(e => { const c = cost(e, s); if (c === NO_CAR || strict) return c; return s.isNew ? (c ? NO_CAR : 0) : e.isNew ? 0 : c; })));
+  };
+  const before = total(0, true); let fit = 0;
+  for (let k = 1; k <= max; k++) { if (total(k, false) <= before || total(k, true) <= before) fit = k; else break; }
+  return fit;
+}
+const simpleGap = fetchGapInfo; let gapEnv = null;
+fetchGapInfo = async (pick, returnIso, baseData) => {
+  const old = await simpleGap(pick, returnIso, baseData);
+  if (!old || !gapEnv?.HQ) return old;
+  try {
+    const [list, fleet] = await Promise.all([readBookings(gapEnv), readFleet()]);
+    const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 16), late = pick.iso === now.slice(0, 10) && now.slice(11) > "13:00";
+    const add = { a: late ? now : pick.iso + "T13:00", b: returnIso + "T11:00" };
+    for (const v of baseData?.data?.applicable_classes || []) {
+      const name = v.vehicle_class?.label, id = +v.vehicle_class_id, q = v.availability?.quantity || 0;
+      if (!old[name] || !q || !fleet[id]) continue;
+      const fit = howManyFit(fleet[id], list.filter(b => b.c === id), add, now, Math.min(q, 4));
+      if (!fit) old[name] = false; else if (fit < q && fit < 4) v.availability.quantity = fit;
+    }
+  } catch (e) { await addLog(gapEnv, "gap_simple", String(e && e.message || e).slice(0, 120)); }   // no list: the simple check still counts
+  return old;
+};
 async function loadHQ(state, pickIso, retIso) {
   const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
   try {
@@ -933,8 +1019,8 @@ async function loadHQ(state, pickIso, retIso) {
     if (tooShort(pickIso, retIso)) { state.quote = null; return await shortData(pick, retIso); }   // minimum rental: 3 days
     const hqData = await fetchHQAvailability(pickIso, retIso);
     if (!hqData) return NO;
-    state.quote = buildQuote(hqData, pickIso, retIso);
     const gapInfo = await fetchGapInfo(pick, retIso, hqData);
+    state.quote = buildQuote(hqData, pickIso, retIso);
     return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}`);
   } catch (e) { return NO; }
 }
@@ -950,13 +1036,18 @@ async function step(ctx, from, round) {
   try {
     await kvPut(env, `b:${from}`, Date.now() + LOCK_MS, 3600);
     const blocked = await kvGet(env, `tb2:${from}`, null), online = bookedOnline(state) && !secondCar(state);
-    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state) + (state.booking ? "\n\nBOOKING: this client's booking request is already with the team. Never write a BOOK line again. If he wants to change something, say that the team will update it and will answer here. Never say that the booking is confirmed." : "") + (online ? "\n\nTHIS CLIENT SEEMS TO HAVE AN ONLINE BOOKING ALREADY. Follow EXISTING ONLINE BOOKING: no CHECK, no cars, no prices, no BOOK line, and never say that it is confirmed. (If his words clearly mean something else, for example a hotel booking, treat him as a new client.)" : "");
+    const placeFirst = !online && !state.quote && !state.pierAsked && otherPlace(state);
+    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state) + (state.booking ? "\n\nBOOKING: this client's booking request is already with the team. Never write a BOOK line again. If he wants to change something, say that the team will update it and will answer here. Never say that the booking is confirmed." : "") + (online ? "\n\nTHIS CLIENT SEEMS TO HAVE AN ONLINE BOOKING ALREADY. Follow EXISTING ONLINE BOOKING: no CHECK, no cars, no prices, no BOOK line, and never say that it is confirmed. (If his words clearly mean something else, for example a hotel booking, treat him as a new client.)" : "") + (placeFirst ? "\n\nTHE CLIENT ASKS FOR PICK-UP OR RETURN AT ANOTHER PLACE. Follow OTHER PLACE now: no CHECK and no cars in this answer. First agree on Thong Sala Pier and make the dates clear." : state.pierAsked && !state.quote ? "\n\nYou already told the client that pick-up and return are only at Thong Sala Pier. Follow OTHER PLACE: write CHECK only when he agreed to the pier and his dates are clear." : "");
     if (state.quote && state.quote.pickIso === todayIso() && closedNow()) state.quote = null;   // prices for today are worthless after closing time
     let bookNow = false, raw = await askAI(env, state.history, note);
     const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
     if (!isCommand(raw) && (!clientText(raw) || LEAK.test(clientText(raw)))) {
       await addLog(env, "format_retry", raw.slice(0, 200));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Write it again: only the short final message for the client, between <msg> and </msg>, without any thoughts or words about your instructions." }], note);
+    }
+    if (placeFirst && isCommand(raw) && /CHECK/.test(raw)) {
+      await addLog(env, "place_first", raw.slice(0, 100));
+      raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: PLACE_FIRST }], note);
     }
     // Asked about the island before the start day was calculated: check the dates first.
     if (!isCommand(raw) && !state.quote && ISLAND.test(raw)) {
@@ -1021,6 +1112,7 @@ async function step(ctx, from, round) {
     const sendDetails = withCars && !blocked && (sendTerms || (state.termsSent && state.detailsSent === false));
     if (sendTerms || sendDetails) state.detailsSent = sendDetails || state.detailsSent === true;
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
+    if (placeFirst && /thong ?sala|\bpier\b/i.test(reply)) state.pierAsked = true;
     rememberCars(reply, state);
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
@@ -1158,6 +1250,7 @@ export async function onRequest(ctx) {
   const parts = new URL(request.url).pathname.split("/").filter(Boolean);   // wa / token / action
   if (!env.HOOK_TOKEN || parts[1] !== env.HOOK_TOKEN) return new Response("not found", { status: 404 });
   if (env.HQ) HQF = (u, i) => env.HQ.fetch(u, i);
+  gapEnv = env;
   const action = parts[2] || "hook";
   if (request.method === "GET" && action === "log") return json(await kvGet(env, "log", []));
   if (request.method === "GET" && action === "lastecho") return json(await kvGet(env, "last_echo", null));
