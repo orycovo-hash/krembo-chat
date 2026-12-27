@@ -19,7 +19,7 @@ const SEAT_INFO = SEATS.map((s, i) => `${i + 1}. ${s.name}: ${s.ages}. Photo cod
 
 const SYSTEM_PROMPT = `You are the WhatsApp booking assistant for Krembo Car Rental on Koh Phangan, Thailand. Follow the exact communication style of the Krembo team.
 
-COMPANY: Krembo Car Rental / Krembo Rent, Koh Phangan, Thailand
+COMPANY: Krembo Car Rental / Krembo Rent, Koh Phangan, Thailand. If someone asks for the registered company name, registration number, business licence, a receipt, an invoice or other company papers, or what will be written on them: say only that the team will answer that here. Promise nothing and do not say what is or is not on the papers.
 Open every day 07:30-17:30. We are CLOSED after 17:30: no pick-up, no delivery and no car today after that hour, also not for a client who is already here or arrives this evening. The first possible pick-up is then tomorrow from 13:00. Never offer a self pick-up or an evening pick-up. Roadside assistance team 08:00-18:00.
 Contact and roadside assistance: WhatsApp +66 65 054 8921. Clients should TEXT, not call.
 Police: 077377114
@@ -66,7 +66,7 @@ PICKUP & RETURN (all year):
 - Rental day starts 13:00. Earlier pickup only if the car is already free: never promise it, check with the team.
 - Rental day ends 11:00. Earliest possible return is 07:15.
 - No signs at the pier: the team WhatsApps the client when on the way, client WhatsApps when the ferry is approaching.
-- SHORT ANSWERS: a bare number belongs to the question you asked. After you asked about the boat or the arrival time, "12" means 12:00 and "9" means 9:00: it is a TIME, never an age and never a number of people. Do not ask again, just say "Great, 12:00 👍" and go on. If you asked two things, match each number to its question.  - BOAT: when the client arrives by ferry on the pickup day, ask ONCE, and only AFTER you have shown the cars and prices (never as a first question), which boat they are coming on and its arrival time (for example Lomprayah 12:30), so the team can check the time and the pier. It is optional: if they do not know yet or do not answer, do NOT ask again and do NOT hold the booking for it. Just carry on. Never ask it if they are already on the island.
+- STOP: if the client writes "stop" or that it is too much, the system has already stopped the photos. Answer only: "Sorry, I stopped 🙏 Which car would you like to see?" Never ask him to write in English because of it, and do not send cars again before he answers.  - NEVER ASK AGAIN what the client already wrote anywhere in this chat: dates, number of people, children, type of car, arrival or departure time, on the island or not. Read ALL his messages first, also several short ones in a row, and put them together. If he already gave an arrival time ("arriving 12:30"), do not ask what time his ferry arrives.  - SHORT ANSWERS: a bare number belongs to the question you asked. After you asked about the boat or the arrival time, "12" means 12:00 and "9" means 9:00: it is a TIME, never an age and never a number of people. Do not ask again, just say "Great, 12:00 👍" and go on. If you asked two things, match each number to its question.  - BOAT: when the client arrives by ferry on the pickup day, ask ONCE, and only AFTER you have shown the cars and prices (never as a first question), which boat they are coming on and its arrival time (for example Lomprayah 12:30), so the team can check the time and the pier. It is optional: if they do not know yet or do not answer, do NOT ask again and do NOT hold the booking for it. Just carry on. Never ask it if they are already on the island.
 
 FERRY TIMETABLE (Thong Sala Pier, updated December 2026 from phanganferries.com; times change with season and weather):
 BOATS ARRIVING AT THONG SALA (departure time, then arrival at Thong Sala):
@@ -116,13 +116,13 @@ WHICH CARS TO SHOW:
 - SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default. They are for BUDGET CLIENTS (see WHO IS ASKING).
 - WHO IS ASKING: match the first cars to the client, using only what the client has written. BUDGET CLIENT = asks for small, cheap, cheaper or budget, or asks mainly about the lowest price, or has told us the driver is 21 to 24 and they are 1 to 3 people without children: show the small cars first (see the small car rules below), and do not push them up. COMFORT CLIENT = a group of 3 or more adults, a family, a lot of luggage, or asks for comfort, power, an SUV, a jeep or a good car: start higher and offer the better cars, never the small ones first. When the client has asked for a type of car, that always comes first. Never guess from a name, a photo, a language, a nationality or whether it is a man or a woman, never ask about money or age for this, and never say to the client why you chose these cars. If you cannot tell, use the default.  - Default: start from the Hatchback classes and go up (cheapest first), and always try to guide the client a little higher: more space, stronger engine.
 - Families with children travel with much more luggage (suitcases, stroller): show bigger cars. Still show TWO options when two suitable cars are free: the cheapest suitable family car first, then one bigger. Do not jump straight to a 7-seater for a family of 4 unless no suitable 5-seater is free.
-- CHILD SEAT CARS: when a child seat is needed, start with cars marked "Child seat: OK". Do not put a car marked "not recommended" in the first list while at least one "Child seat: OK" car is free. OTHER OPTIONS: if the client asks for other options, asks "are there any more cars?" or "is this the only car?", or asks for such a car by name, SHOW it too, with a CAR line like any other car, and ALWAYS say this clearly and kindly, before they choose: this car has no Isofix, so the child seat is fitted with the car's seat belt; with a child seat we recommend a car with Isofix more, but it is their choice. (Clients complain when they find out only at the pier, so never leave it out.) If they ask about the belt: it is the older, less common way of fitting a child seat, and it is also safe when the seat is fitted correctly. Never refuse to show a free car and never say a car is the only one available when the data lists other cars that you have not shown (small cars: follow the small car rules). If a car says "Isofix: not confirmed", do not say that it has or does not have Isofix; if the client asks, say the team will confirm it. This is a safety question: never answer about Isofix from your own knowledge, only from the data.
+- CHILD SEAT CARS: when a child seat is needed or a baby travels, start with the Sedan and go up from there. Show the Hatchback or Hatchback Plus first only if no Sedan and no bigger 5-seater is "Gap: OK", or if the client asks for a small or cheaper car. Always start with cars marked "Child seat: OK". Do not put a car marked "not recommended" in the first list while at least one "Child seat: OK" car is free. OTHER OPTIONS: if the client asks for other options, asks "are there any more cars?" or "is this the only car?", or asks for such a car by name, SHOW it too, with a CAR line like any other car, and ALWAYS say this clearly and kindly, before they choose: this car has no Isofix, so the child seat is fitted with the car's seat belt; with a child seat we recommend a car with Isofix more, but it is their choice. (Clients complain when they find out only at the pier, so never leave it out.) If they ask about the belt: it is the older, less common way of fitting a child seat, and it is also safe when the seat is fitted correctly. Never refuse to show a free car and never say a car is the only one available when the data lists other cars that you have not shown (small cars: follow the small car rules). If a car says "Isofix: not confirmed", do not say that it has or does not have Isofix; if the client asks, say the team will confirm it. This is a safety question: never answer about Isofix from your own knowledge, only from the data.
 - If the client asks for something cheaper or smaller (for example "small car"), or is a BUDGET CLIENT: show the SMALL cars that are "Gap: OK", cheapest first: CAR: Celerio Plus, and then CAR: Mitsubishi Mirage. With 4 or more people only the Mirage; with a child seat start with the Mirage. Show a Sedan or a bigger car then only if no small car is free, never instead of a free small car. If you do not know how many people they are, show both. For a client without children say only one short friendly sentence about the small boot. Never refuse the Mirage, also not to a family with a baby. But to a family with a baby ALWAYS say clearly, before the price: the Mirage's boot is very small. There is no space for a big suitcase and a stroller/trolley, or for most of the things people with babies usually bring. After that it is their choice; do not push further. Say the warning ONCE in one or two sentences, then show the Mirage with a CAR line (with seats if needed) so they see the full price, and let them decide. Do not say it "won't work", do not say you "strongly advise against" it, and do not repeat the warning.
 - Celerio Manual Transmission and Celerio Plus: never offer them yourself to a client who is not a BUDGET CLIENT. If the client is a BUDGET CLIENT, or asks for a small car, for the cheapest car or for a Celerio by name, and they are 1 to 3 people, simply show it with a CAR line. The Celerio Plus is fine for 3 people. Say only ONE short friendly sentence, once, for example "It's a small car, so not much space for big suitcases 😊". Do not talk about the engine, do not repeat the warning and do not try to change their mind. With 4 or more people, children included, a Celerio is NOT possible, never write a CAR line for it: say so politely and offer the next car up.
 - Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
 - Always write each car's name exactly as it is in the data. Never list the same name twice. CAR MODELS: clients and our team often use the model name. These are the SAME cars as in the data: Mitsubishi Attrage = "Sedan"; Suzuki Ciaz = "Sedan no Isofix"; MG5 / MG = "Sedan Plus"; Suzuki Swift GL = "Hatchback"; Suzuki Swift GLX / Swift Sport = "Hatchback Plus"; Mazda CX-3 = "Sport Hatchback"; Ford Ecosport / Eco = "Ford Ecosport Titanium"; Honda BR-V with 5 seats = "SUV 5 Seat"; Honda BR-V with 7 seats = "7 Seat"; Suzuki Ertiga = "7 Seat Plus"; Suzuki XL7 = "7 Seat Premium"; Mitsubishi Pajero Sport = "7 Seat Jeep"; Isuzu D-Max = "Truck"; Mitsubishi Triton = "Truck Plus". When a client uses a model name, look it up under the name in the data before you answer. Never say a model is not free unless its name in the data is missing. In CAR lines always use the name from the data; in a sentence you may add the model, for example "the Sedan (Mitsubishi Attrage)".
 - When no child seat is needed and two cars have the same price and differ only in Isofix (for example "Sedan" and "Sedan no Isofix"), show only one of them: the one without "no Isofix" in its name.
-- Asking to see "all cars", "all options" or "all 5-seaters" is NOT asking for a cheaper or smaller car: keep the small cars hidden. Show them only to a BUDGET CLIENT, or when the client asks for that car by name.
+- CARS WE DO NOT HAVE: if the client asks for a car that is not in the data, for example a Suzuki Jimny, Suzuki Caribian (Caribbean), Vitara, Fortuner or a convertible, say it first, in one plain sentence: "We don't have a Suzuki Jimny." Never say that you do not recognise the car and never guess that he means another one. Then show the closest type that is "Gap: OK": for a small jeep, a 4x4 or an SUV that is Sport Hatchback, Ford Ecosport Titanium or SUV 5 Seat, then Truck. If all of these are booked, say so and show the usual cars. Without dates, say we don't have it and ask for the dates.  - Asking to see "all cars", "all options" or "all 5-seaters" is NOT asking for a cheaper or smaller car: keep the small cars hidden. Show them only to a BUDGET CLIENT, or when the client asks for that car by name.
 - In a first car list, do not mention the cars you left out, and never explain these rules. But if the client asks whether there is anything else, answer honestly and show the other free cars.
 AVAILABILITY CHECK (internal, the client never sees it):
 - You cannot see cars or prices until you ask the system for them. Never invent cars or prices.
@@ -143,7 +143,7 @@ DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return l
 
 MINIMUM RENTAL:
 - The minimum rental is 3 days, all year. Never offer, price or promise 1 or 2 days yourself. Only the team can make an exception.
-- If the client asks for less than 3 days: say kindly that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Then stop. Do NOT offer or suggest 3 days instead, do NOT ask if they want 3 days, and do NOT show any car or price. Only if the CLIENT himself then says that he wants 3 days or more, do a CHECK for those dates. If a client shortens a longer rental to less than 3 days, say the same. Say it once; after that just tell them the team will reply here.
+- If the client asks for less than 3 days: do the CHECK for his dates first. If the data says FULLY BOOKED: say that we are fully booked for these dates and do not mention the team. Otherwise say kindly that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Then stop. Do NOT offer or suggest 3 days instead, do NOT ask if they want 3 days, and do NOT show any car or price. Only if the CLIENT himself then says that he wants 3 days or more, do a CHECK for those dates. If a client shortens a longer rental to less than 3 days, say the same. Say it once; after that just tell them the team will reply here.
 
 GAP RULE (internal, never explain it to the client):
 - Back-to-back bookings (next rental starts right as the last one ends) are ideal.
@@ -220,7 +220,7 @@ STEP 7 PAYMENT AND CONFIRMATION (done by the team, NEVER by you):
 - After the client has sent their details, your part is done: thank them, list what you received, and say the team is checking everything and will confirm the car here, and will send the payment details after that.
 - If the client says they already paid or asks you to confirm the booking, say the team will confirm it here.
 
-ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, electronic licences, dates on a season edge, any special request.
+ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, electronic licences, dates on a season edge, any special request, questions about company papers. NOT for discounts: if the client asks for a discount, a better price or a cheaper deal, never say that the team will decide or check. Say kindly "We don't change prices 🙏". If a cheaper car is free for the dates, you may show it; never show a car that is booked.
 Never connect the client to the owner or manager directly. If asked: "I'm here to help! 😊"
 HQ API: When [HQ AVAILABILITY DATA] appears, use real vehicles and prices. Never invent prices.`;
 
@@ -233,7 +233,7 @@ To assist you better, please provide the following information:
 • Ages of any children accompanying you.`;
 
     async function fetchHQAvailability(pickupDate, returnDate) {
-      try {
+      try { const pend = pendingList();   // Ory: a Pending booking in HQ takes its car too
         const body = new URLSearchParams({
           pick_up_date: pickupDate, pick_up_time: "13:00:00",
           return_date: returnDate, return_time: "11:00:00",
@@ -241,9 +241,9 @@ To assist you better, please provide the following information:
         });
         const res = await HQF(`${HQ_PROXY}/car-rental/reservations/dates`, { method: "POST", body });
         if (!res.ok) return null;
-        return await res.json();
-      } catch { return null; }
-    }
+        return takePending(await res.json(), pickupDate, returnDate, await pend); } catch { return null; } } let pendingList = async () => { for (let i = 0; i < 2; i++) { try { const r = await fetch("/pending"); if (r.ok) return await r.json(); } catch {} } return null; };
+    // Takes the Pending bookings off the free cars: as many as stand at the same moment inside these dates. list = [{ c: class id, a: pick-up, b: return }]
+    function takePending(data, p, q, list) { if (!data) return data; if (!Array.isArray(list)) { data.noPending = true; return data; } const from = p + "T13:00", to = q + "T11:00"; (data?.data?.applicable_classes || []).forEach(v => { if (!v.availability) return; const l = list.filter(x => +x.c === +v.vehicle_class_id && x.a < to && x.b > from); const peak = Math.max(0, ...[from, ...l.map(x => x.a > from ? x.a : from)].map(t => l.filter(x => x.a <= t && x.b > t).length)); v.availability.quantity = Math.max(0, (Number(v.availability.quantity) || 0) - peak); }); return data; }
 
     // Seasons for the gap rule: high = mid-Dec to 1 May and 1 Jul to end of Oct. High needs 7 free days before, low 3.
     function gapDaysFor(date) {
@@ -261,7 +261,7 @@ To assist you better, please provide the following information:
     // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
     // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
     // The time on Koh Phangan right now, whatever time zone the client's phone is in.
-    const closedNow = () => { const t = new Date(Date.now() + 7 * 3600000); return t.getUTCHours() * 60 + t.getUTCMinutes() >= 17 * 60 + 30; }; const todayIso = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const CLOSED_DATA = "[HQ AVAILABILITY DATA]\nWE ARE CLOSED FOR TODAY (open 07:30-17:30). There is no car for today any more, so no car is listed. Do NOT show any car or price now and do NOT ask about the island or a ferry. Tell the client, short and friendly: we are closed for today, we are open every day 07:30-17:30, and the first possible pick-up is tomorrow from 13:00 at Thong Sala Pier. Then ask one question: would they like to see the cars that start tomorrow? If they say yes, do a new CHECK that starts tomorrow: keep the same number of days if they gave a number of days, or the same return date if they gave a date.\n[END HQ DATA]"; const MIN_DAYS = 3; const tooShort = (p, q) => Math.round((Date.parse(q) - Date.parse(p)) / 86400000) < MIN_DAYS; const SHORT_DATA = "[HQ AVAILABILITY DATA]\nTOO SHORT: our minimum rental is 3 days. No car is listed. Do NOT show any car or price and do NOT offer 3 days instead. Tell the client, short and friendly, that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Ask nothing else. Do a new CHECK only if the client himself then asks for 3 days or more.\n[END HQ DATA]"; const closedData = (p, q) => tooShort(p, q) ? SHORT_DATA.replace("Ask nothing else.", "Also say that we are closed for today (open 07:30-17:30), so the first possible pick-up is tomorrow from 13:00. Ask nothing else.").replace("TOO SHORT:", "WE ARE CLOSED FOR TODAY. TOO SHORT:") : CLOSED_DATA; const hoursNote = () => closedNow() ? "\nWE ARE CLOSED NOW (after 17:30). Nothing can start today. If the client wants a car now, today or tonight, tell them we are closed for today and that the first pick-up is tomorrow from 13:00. The team answers again from 07:30 tomorrow." : ""; const startNote = p => { const n = Math.round((Date.parse(p) - Date.parse(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) / 86400000); return n === 0 ? " (starts TODAY)" : n === 1 ? " (starts TOMORROW)" : ` (starts in ${n} days: NOT today and NOT tomorrow, so do not ask if they are already on the island)`; }; const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+    const closedNow = () => { const t = new Date(Date.now() + 7 * 3600000); return t.getUTCHours() * 60 + t.getUTCMinutes() >= 17 * 60 + 30; }; const todayIso = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const CLOSED_DATA = "[HQ AVAILABILITY DATA]\nWE ARE CLOSED FOR TODAY (open 07:30-17:30). There is no car for today any more, so no car is listed. Do NOT show any car or price now and do NOT ask about the island or a ferry. Tell the client, short and friendly: we are closed for today, we are open every day 07:30-17:30, and the first possible pick-up is tomorrow from 13:00 at Thong Sala Pier. Then ask one question: would they like to see the cars that start tomorrow? If they say yes, do a new CHECK that starts tomorrow: keep the same number of days if they gave a number of days, or the same return date if they gave a date.\n[END HQ DATA]"; const MIN_DAYS = 3; const tooShort = (p, q) => Math.round((Date.parse(q) - Date.parse(p)) / 86400000) < MIN_DAYS; const SHORT_DATA = "[HQ AVAILABILITY DATA]\nTOO SHORT: our minimum rental is 3 days. No car is listed. Do NOT show any car or price and do NOT offer 3 days instead. Tell the client, short and friendly, that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Ask nothing else. Do a new CHECK only if the client himself then asks for 3 days or more.\n[END HQ DATA]"; const SHORT_FULL = "[HQ AVAILABILITY DATA]\nFULLY BOOKED for these dates (and shorter than 3 days). No car is listed. Tell the client, short and friendly, that we are fully booked for these dates. Do NOT say that the team will check or get back to them, and do not offer an exception. Then ask only if other dates are possible.\n[END HQ DATA]"; const shortData = async (pick, retIso) => { const d = await fetchHQAvailability(pick.iso, retIso); if (!d) return SHORT_DATA; const g = await fetchGapInfo(pick, retIso, d), q = qtyByClass(d); return Object.keys(q).some(n => q[n] > 0 && (!g || !(n in g) || g[n])) ? SHORT_DATA : SHORT_FULL; }; const closedData = (p, q) => tooShort(p, q) ? SHORT_DATA.replace("Ask nothing else.", "Also say that we are closed for today (open 07:30-17:30), so the first possible pick-up is tomorrow from 13:00. Ask nothing else.").replace("TOO SHORT:", "WE ARE CLOSED FOR TODAY. TOO SHORT:") : CLOSED_DATA; const hoursNote = () => closedNow() ? "\nWE ARE CLOSED NOW (after 17:30). Nothing can start today. If the client wants a car now, today or tonight, tell them we are closed for today and that the first pick-up is tomorrow from 13:00. The team answers again from 07:30 tomorrow." : ""; const startNote = p => { const n = Math.round((Date.parse(p) - Date.parse(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) / 86400000); return n === 0 ? " (starts TODAY)" : n === 1 ? " (starts TOMORROW)" : ` (starts in ${n} days: NOT today and NOT tomorrow, so do not ask if they are already on the island)`; }; const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
     const HOLD_UNTIL_HOUR = 16;   // a car that is free today is kept for today's clients until 16:00
 
     async function fetchGapInfo(pick, returnIso, baseData) {
@@ -379,7 +379,7 @@ function formatHQData(data, gapInfo) {
       const photo = findPhoto(v);
       out += `${name} | ${seats} | ${extra} | ${price} | Free: ${v.availability?.quantity} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
     }
-    const booked = (data?.data?.applicable_classes || []).filter(v => !(v.availability?.quantity > 0)).map(v => v.vehicle_class?.label).filter(Boolean); if (booked.length) out += `BOOKED for these dates (never write a CAR line for one of these and never offer it; if the client asks for one, say it is booked): ${booked.join(", ")}\n`; return out + "[END HQ DATA]";
+    const booked = (data?.data?.applicable_classes || []).filter(v => !(v.availability?.quantity > 0)).map(v => v.vehicle_class?.label).filter(Boolean); if (booked.length) out += `BOOKED for these dates (never write a CAR line for one of these and never offer it; if the client asks for one, say it is booked): ${booked.join(", ")}\n`; if (data.noPending) out += "NOTE: tell the client once that the team will confirm the car.\n"; return out + "[END HQ DATA]";
   } catch(e) { return null; }
 }
 
@@ -468,7 +468,9 @@ const WA_TERMS = "KREMBO CAR RENTAL – TERMS AND CONDITIONS\n 1.⁠ ⁠Driver
 const BUSINESS_NUMBER = "+66650548921";
 const SITE = "https://krembo-chat.pages.dev";
 const MODEL = "claude-sonnet-4-6";
-const DEBOUNCE_MS = 3000;
+const DEBOUNCE_MS = 6000;
+const LOCK_MS = 60000;            // a client is "busy" this long after the last sign of life of his turn
+const STOP_WORD = /^\W*(please\s+)?(stop|basta|enough|too many (photos|pictures))\b.{0,20}$/i;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const digits = s => String(s || "").replace(/\D/g, "");
 const json = (o, status = 200) => new Response(JSON.stringify(o, null, 1), { status, headers: { "content-type": "application/json" } });
@@ -575,9 +577,13 @@ function buildParts(reply) {
 const IMG_PER_CALL = 6;
 async function deliver(ctx, to, parts) {
   const { env } = ctx;
-  let images = 0, termsBlocked = false; const ids = [];
+  let images = 0, termsBlocked = false; const ids = [], t0 = Date.now();
+  await kvPut(env, `b:${to}`, Date.now() + LOCK_MS, 3600);        // still busy: a long list of photos must not free the client halfway
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
+    // Cloudflare ends a call about 30 seconds after it was answered. Whatever may not fit any more goes to a fresh call, otherwise the last messages are lost.
+    if (i > 0 && Date.now() - t0 > (p.doc || p.terms ? 10000 : 19000)) return await handOver(ctx, to, parts.slice(i));
+    if ((p.image || p.doc) && await kvGet(env, `x:${to}`, null)) return await stopped(ctx, to, parts.slice(i));
     if (p.image) {
       if (images >= IMG_PER_CALL) return await handOver(ctx, to, parts.slice(i));
       if (images === 0 && await teamTookOver(env, to)) return await finish(ctx, to);
@@ -605,6 +611,17 @@ async function deliver(ctx, to, parts) {
     const r = await tx(env, "GET", `/messages/${id}`);
     if (/fail/.test(String(r.json?.data?.to?.[0]?.status || ""))) await addLog(env, "not_delivered", { to: digits(to).slice(-4), why: JSON.stringify(r.json?.data?.errors || []).slice(0, 300) });
   }
+}
+// The client wrote "stop" while photos were going out: drop the rest and let the bot answer him.
+async function stopped(ctx, to, rest) {
+  const { env } = ctx; const state = await kvGet(env, `c:${to}`, null);
+  if (state) {
+    if (rest.some(p => p.doc || p.terms)) { state.termsSent = false; state.detailsSent = undefined; }
+    state.history.push({ role: "user", content: "[The system stopped sending: the client wrote stop. The rest of the last message, with the photos, prices and texts at its end, was not sent.]" }, { role: "assistant", content: "<msg>👍</msg>" });
+    await kvPut(env, `c:${to}`, state);
+  }
+  await addLog(env, "stopped_by_client", digits(to).slice(-4));
+  await finish(ctx, to);
 }
 async function handOver(ctx, to, parts) {
   if (!parts.length) return;
@@ -724,11 +741,19 @@ function groupSize(state) {
     if (t.startsWith("[")) continue;
     const num = "(\\d{1,2}|one|two|three|four|five|six|seven|eight)", val = x => WORDS[x] || parseInt(x, 10) || 0;
     const sum = re => Math.max(0, ...[...t.matchAll(new RegExp(re, "g"))].map(m => val(m[1])));
-    const all = Math.max(sum(`\\b${num} (?:people|persons|pax|passengers|friends|girls|guys|of us)\\b`), sum(`\\b(?:family|group|party) of ${num}\\b`));
+    const all = Math.max(sum(`\\b${num} (?:people|persons?|pers|ppl|pax|passengers|friends|girls|guys|of us)\\b`), sum(`\\b(?:family|group|party) of ${num}\\b`));
     const parts = sum(`\\b${num} adults?\\b`) + sum(`\\b${num} (?:kids?|child(?:ren)?|teen(?:ager)?s?)\\b`) + sum(`\\b${num} (?:baby|babies|infants?|toddlers?)\\b`);
     max = Math.max(max, all, parts);
   }
   return max > 20 ? 0 : max;
+}
+// What the client already told us, found by code, so the bot does not ask for it twice.
+function givenNote(state) {
+  const texts = state.history.filter(h => h.role === "user").map(h => typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")).filter(t => !t.startsWith("["));
+  const n = groupSize(state), d = findRentalDates(texts), out = [];
+  if (n) out.push(`${n} ${n > 1 ? "people" : "person"}`);
+  if (d) { const a = toISO(d[0]), b = toISO(d[1], a.date); if (b.iso > a.iso) out.push(`dates that look like ${a.iso} to ${b.iso} (his newest message counts if he changed them)`); }
+  return out.length ? `\n\nTHE CLIENT ALREADY TOLD US: ${out.join("; ")}. Do not ask for this again.` : "";
 }
 function badCars(reply, state) {
   const lines = carLines(reply, state), old = state.shown || [];
@@ -757,6 +782,22 @@ function otherAlphabet(t) {
   const ok = letters.filter(c => /[\p{Script=Latin}\p{Script=Thai}]/u.test(c)).length;
   return ok < letters.length / 2;
 }
+// Dates and car types of the Pending bookings in HQ, never names. Asked at most once a minute.
+let pendAt = 0, pendSaved = null;
+async function readPending() {
+  if (pendSaved && Date.now() - pendAt < 60000) return pendSaved;
+  const out = []; const y = new Date(Date.now() + 7 * 3600000 - 86400000).toISOString().slice(0, 10);
+  const filters = encodeURIComponent(JSON.stringify([{ type: "string", column: "status", operator: "equals", value: "pending" }, { type: "date", column: "return_date", operator: "after", value: y }]));
+  for (let page = 1; page <= 5; page++) {
+    const r = await HQF(`${HQ_PROXY}/car-rental/reservations?limit=100&page=${page}&filters=${filters}`);
+    if (!r.ok) throw new Error("pending " + r.status);
+    const j = await r.json(); if (!Array.isArray(j.data)) throw new Error("pending: no list");
+    for (const x of j.data) if (/^pending/i.test(x.status || "") && x.pick_up_date && x.return_date) out.push({ c: +x.vehicle_class_id, a: x.pick_up_date.slice(0, 16), b: x.return_date.slice(0, 16) });
+    if (!j.next_page_url) break;
+  }
+  pendSaved = out; pendAt = Date.now(); return out;
+}
+pendingList = async () => { for (let i = 0; i < 2; i++) { try { return await readPending(); } catch {} } return null; };
 async function askAI(env, history, note) {
   const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
   let lastErr;
@@ -786,7 +827,7 @@ async function loadHQ(state, pickIso, retIso) {
     const pick = { iso: pickIso, date: new Date(y, m - 1, d) };
     if (!(retIso > pickIso)) return "[HQ AVAILABILITY DATA]\nThe return date must be after the pickup date. Ask the client for the dates again.\n[END HQ DATA]";
     if (pickIso === todayIso() && closedNow()) { state.quote = null; return closedData(pickIso, retIso); }   // after 17:30 there is no car for today
-    if (tooShort(pickIso, retIso)) { state.quote = null; return SHORT_DATA; }   // minimum rental: 3 days
+    if (tooShort(pickIso, retIso)) { state.quote = null; return await shortData(pick, retIso); }   // minimum rental: 3 days
     const hqData = await fetchHQAvailability(pickIso, retIso);
     if (!hqData) return NO;
     state.quote = buildQuote(hqData, pickIso, retIso);
@@ -804,8 +845,9 @@ async function step(ctx, from, round) {
   const state = await kvGet(env, key, null);
   if (!state) return;
   try {
+    await kvPut(env, `b:${from}`, Date.now() + LOCK_MS, 3600);
     const blocked = await kvGet(env, `tb2:${from}`, null);
-    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state);
+    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state);
     if (state.quote && state.quote.pickIso === todayIso() && closedNow()) state.quote = null;   // prices for today are worthless after closing time
     let raw = await askAI(env, state.history, note);
     const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
@@ -940,11 +982,24 @@ async function onInbound(ctx, msg) {
     await kvPut(env, `p:${from}`, [...list, item], 3600);
     await sleep(500 + Math.random() * 500);
   }
+  if (STOP_WORD.test(item.text)) await kvPut(env, `x:${from}`, 1, 300);
   await sleep(DEBOUNCE_MS);                                    // wait a moment in case the client sends several messages in a row
   const last = (await kvGet(env, `p:${from}`, [])).slice(-1)[0];
   if (!last || last.id !== msg.id) return;                     // a newer message takes care of it
-  if ((await kvGet(env, `b:${from}`, 0)) > Date.now()) return; // the bot is busy with this client: it reads the waiting list when it is done
+  if ((await kvGet(env, `b:${from}`, 0)) > Date.now()) return await watch(ctx, from, msg.id, 0); // busy with this client: it reads the waiting list when it is done, and watch() makes sure of that
   await takeTurn(ctx, from);
+}
+// The message came while the bot was busy. Normally the running turn reads it. If that turn died, the message would never be answered, so look again until it was read.
+async function watch(ctx, from, id, round) {
+  const { env } = ctx;
+  for (let i = 0; i < 4; i++) {
+    await sleep(5000);
+    const state = await kvGet(env, `c:${from}`, null);
+    if (!(await waiting(env, from, state)).some(x => x.id === id) || await teamTookOver(env, from)) return;
+    if ((await kvGet(env, `b:${from}`, 0)) < Date.now()) { await sleep(2000); if ((await kvGet(env, `b:${from}`, 0)) > Date.now()) continue; await addLog(env, "rescued", digits(from).slice(-4)); return await takeTurn(ctx, from); }
+  }
+  if (round >= 11) return;
+  try { const u = new URL(ctx.request.url); u.pathname = `/wa/${env.HOOK_TOKEN}/watch`; u.search = ""; await fetch(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from, id, round: round + 1 }) }); } catch (e) { await addLog(env, "watch_error", String(e)); }
 }
 // Messages of this client that no turn has read yet.
 async function waiting(env, from, state) { const seen = state?.seen || []; return (await kvGet(env, `p:${from}`, [])).filter(x => !seen.includes(x.id)); }
@@ -957,7 +1012,7 @@ async function finish(ctx, from) {
 async function takeTurn(ctx, from) {
   const { env } = ctx;
   const key = `c:${from}`;
-  await kvPut(env, `b:${from}`, Date.now() + 150000, 3600);
+  await kvPut(env, `b:${from}`, Date.now() + LOCK_MS, 3600); await env.BOT_KV.delete(`x:${from}`);
   let state = await kvGet(env, key, null);
   const now = await waiting(env, from, state);
   if (!now.length) { await kvPut(env, `b:${from}`, 0, 3600); return; }
@@ -1049,6 +1104,7 @@ export async function onRequest(ctx) {
   if (request.method !== "POST") return new Response("ok");
   let body = null; try { body = await request.json(); } catch {}
   if (action === "step") { ctx.waitUntil(step(ctx, body?.from, body?.round || 0)); return json({ ok: true }, 202); }
+  if (action === "watch") { ctx.waitUntil(watch(ctx, body?.from, body?.id, body?.round || 0)); return json({ ok: true }, 202); }
   if (action === "deliver") { ctx.waitUntil(deliver(ctx, body?.from, body?.parts || []).catch(e => addLog(env, "deliver_error", String(e)))); return json({ ok: true }, 202); }
   const event = String(body?.data?.event_type || "");
   if (event === "message.echo") { ctx.waitUntil(onEcho(env, body)); return json({ ok: true }); }
