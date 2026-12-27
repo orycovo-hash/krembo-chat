@@ -1008,6 +1008,15 @@ fetchGapInfo = async (pick, returnIso, baseData) => {
   } catch (e) { await addLog(gapEnv, "gap_simple", String(e && e.message || e).slice(0, 120)); }   // no list: the simple check still counts
   return old;
 };
+// Only car types and yes/no for two dates, no client data. Used by /gap to check that the gap rule works.
+export async function gapReport(env, from, to) {
+  if (env.HQ) HQF = (u, i) => env.HQ.fetch(u, i);
+  gapEnv = env; const [y, m, d] = from.split("-").map(Number), pick = { iso: from, date: new Date(y, m - 1, d) };
+  let list = "ok"; try { list = "ok " + (await readBookings(env)).length; } catch (e) { list = String(e && e.message || e).slice(0, 80); }
+  const data = await fetchHQAvailability(from, to); if (!data) return { list, error: "no answer" };
+  const simple = await simpleGap(pick, to, data), full = await fetchGapInfo(pick, to, data), free = qtyByClass(data);
+  return { list, cars: Object.fromEntries(Object.keys(free).filter(n => free[n] > 0).map(n => [n, { before: simple && simple[n], now: full && full[n], free: free[n] }])) };
+}
 async function loadHQ(state, pickIso, retIso) {
   const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
   try {
