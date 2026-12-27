@@ -389,7 +389,7 @@ function formatHQData(data, gapInfo) {
       const labels = (v.vehicle_class?.features || []).map(f => f.label || "");
       const feats = labels.map(f => f.toLowerCase());
       const seats = labels.find(f => /seater/i.test(f)) || "?";
-      const hasIsofix = feats.some(f => f.includes("isofix")), attrage = /^sedan$/i.test(name.trim()); const isofix = hasIsofix ? "Isofix: yes | Child seat: OK" : attrage ? "Isofix: not confirmed | Child seat: OK" : "Isofix: NO | Child seat: not recommended (fitted with the seat belt)";
+      const isofix = /no isofix|celerio/i.test(name) ? "Isofix: NO | Child seat: not recommended (fitted with the seat belt)" : "Isofix: yes | Child seat: OK";   // Ory, 27 Dec 2026: every car has Isofix except the Ciaz and both Celerios
       const gear = feats.some(f => f.includes("manual")) ? "Manual" : feats.some(f => f.includes("automatic")) ? "Automatic" : "";
       const bags = labels.find(f => /suitcase/i.test(f)) || "";
       const extra = [isofix, /^hatchback/i.test(name) ? "With a baby or a child seat: show only after the Sedan and bigger 5-seaters" : "", gear, bags].filter(Boolean).join(" | ");
