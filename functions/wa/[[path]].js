@@ -700,7 +700,7 @@ function dayNote() {
   const d = n => new Date(Date.now() + 7 * 3600000 + n * 86400000);
   const f = x => `${x.toISOString().slice(0, 10)} (${x.toLocaleString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })})`;
   return `\nTODAY = ${f(d(0))}. TOMORROW = ${f(d(1))}. A rental that starts on ${f(d(2))} or later does NOT start tomorrow.` +
-    "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.\nWhen the client sent a photo or a PDF in his last message, also write on its own line after </msg> what it is, one line per document, for example: GOT: licence front, Anna Smith   or   GOT: passport, Anna Smith. Without any numbers or dates. The client never sees GOT lines.";
+    "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.\nWhen the client sent a photo or a PDF in his last message, also write on its own line after </msg> what it is, one line per document, starting with its file number, for example: GOT: file 1, licence front, Anna Smith   or   GOT: file 2, licence back, Anna Smith   or   GOT: file 3, passport, Anna Smith. Without any other numbers or dates. The client never sees GOT lines." + BOOK_RULE;
 }
 const LEAK = /\b(the instructions?|instruction says|the client (asked|has|wants|is|said|specifically)|step \d|let me ask|before i show|i (need|should|have) to (know|check|ask|show|note)|according to (my|the) (rules|data)|HQ (availability )?data)\b|(^|\n|[.!?]\s)\s*wait\s*[—–-]|\b(is|are|was|were|isn't|aren't) (not |n't )?in the data\b|\b(the|my) data\b|let me (check|think|see)\b|\bactually, (looking|the|i)\b|let me (work with|re-?check|correct|look at) (what|the|that|this)/i;
 function clientText(raw) {
@@ -819,6 +819,104 @@ async function askAI(env, history, note) {
   throw new Error("no reply");
 }
 
+// ---- Booking in HQ (Ory, 27 Dec 2026): always Pending, never an email to the client, never a payment ----
+const BOOK_RULE = `
+
+BOOK LINE: the system can hand the finished booking request to the team. Write it only when ALL of this is true: the client chose one car and both dates, he said that he wants to continue, and he sent the driving licence front and back (a licence without a back side or an International Driving Permit: the front is enough), the passport, his email address and the name of his hotel or villa, and the licence is valid. Then write in the SAME reply, after </msg>, on ONE line of its own, exactly this and nothing after it on that line:
+BOOK: {"pickup":"YYYY-MM-DD","return":"YYYY-MM-DD","car":"exact car name from the data","pickup_time":"13:00","return_time":"11:00","first":"Anna","last":"Smith","birth":"YYYY-MM-DD","expiry":"YYYY-MM-DD or none","email":"anna@example.com","hotel":"name of the hotel","infant":0,"child":0,"booster":0,"second":"full name of the second driver or empty","note":"boat, wishes"}
+Names, birth and expiry come from the licence. infant, child and booster are the numbers of child seats: infant about 0-1 year, child about 1 to 3.5 years (toddler seat), booster from about 3.5 years. Never write a licence or passport number in it. If something is missing, do not write the line: ask the client for it. Two cars with two main drivers: do not write the line, the team makes these bookings. In <msg> only thank him and say that the team is checking everything and will answer here. Never tell the client that a booking was made, saved or confirmed, and give no booking number.`;
+const docKind = t => /back/i.test(t) ? "back" : /passport/i.test(t) ? "passport" : /licen[cs]e|permit|\bidp\b/i.test(t) ? "front" : "other";
+// The photos are kept 5 days, only to put them into HQ, and are deleted as soon as they are there.
+async function keepFiles(env, from, state, images) {
+  const out = [];
+  for (const im of images) {
+    state.fileNo = (state.fileNo || 0) + 1; const n = state.fileNo;
+    try { await kvPut(env, `f:${from}:${n}`, { type: im.source.media_type, data: im.source.data }, 5 * 86400); state.files = [...(state.files || []), { n, kind: "", who: "" }].slice(-14); } catch (e) { await addLog(env, "keep_file", String(e).slice(0, 100)); }
+    out.push(n);
+  }
+  return out;
+}
+function readBooking(raw) { try { return JSON.parse((String(raw).match(/^\s*BOOK:\s*(\{.*\})/m) || [])[1]); } catch { return null; } }
+const isoOk = x => /^\d{4}-\d{2}-\d{2}$/.test(x || "") && !isNaN(Date.parse(x)) && new Date(Date.parse(x)).toISOString().slice(0, 10) === x;
+const ageOn = (birth, day) => { let a = +day.slice(0, 4) - +birth.slice(0, 4); if (day.slice(5) < birth.slice(5)) a--; return a; };
+const plain = x => String(x || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function filesOf(b, state) {      // the main driver's documents; with one driver every document is his
+  const mine = f => !b.second || !f.who || [b.first, b.last].some(x => plain(x).split(/\s+/).some(w => w.length > 2 && plain(f.who).includes(w)));
+  const last = k => (state.files || []).filter(f => f.kind === k && mine(f)).slice(-1)[0];
+  return { front: last("front"), back: last("back"), passport: last("passport") };
+}
+async function bookingProblems(b, state) {
+  if (!b) return ["The BOOK line could not be read."];
+  const out = [], today = todayIso();
+  if (!isoOk(b.pickup) || !isoOk(b.return) || b.return <= b.pickup || b.pickup < today) return ["The dates are not right: ask for both dates."];
+  if (tooShort(b.pickup, b.return)) return ["The rental is shorter than 3 days: the team has to decide."];
+  if (!String(b.first || "").trim() || !String(b.last || "").trim()) out.push("The driver's full name is missing.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.email || "").trim())) out.push("The email address is missing or not complete.");
+  if (String(b.hotel || "").trim().length < 2) out.push("The name of the hotel or villa is missing.");
+  if (!isoOk(b.birth)) out.push("The date of birth could not be read: ask for a clearer photo of the licence.");
+  else if (ageOn(b.birth, b.pickup) < 21) out.push("The driver is under 21: we cannot rent to him, say so politely.");
+  if (!/^none$/i.test(b.expiry || "")) { if (!isoOk(b.expiry)) out.push("The expiry date of the licence is not known: ask until when it is valid."); else if (b.expiry < b.return) out.push("The licence expires before the end of the rental: ask for a valid licence."); }
+  const f = filesOf(b, state);
+  if (!f.front) out.push("The photo of the licence (front) is missing.");
+  if (!f.passport) out.push("The photo of the passport is missing.");
+  if (out.length) return out;
+  const hq = await fetchHQAvailability(b.pickup, b.return), q = hq && buildQuote(hq, b.pickup, b.return), car = q && q.cars[String(b.car || "").toLowerCase().trim()];
+  if (hq && !car) out.push(`The ${b.car} is not free any more for these dates: say so and offer another car.`);
+  return out;
+}
+// Calls HQ through the internal connection. From the outside these addresses are refused.
+async function hqCall(env, method, path, fields) {
+  if (!env.HQ) throw new Error("no HQ connection");
+  const body = new URLSearchParams(); for (const [k, v] of fields || []) if (v !== undefined && v !== null && v !== "") body.append(k, String(v));
+  const res = await env.HQ.fetch("https://hq.internal" + path, method === "GET" ? { method } : { method, body });
+  let j = null; const t = await res.text(); try { j = JSON.parse(t); } catch {}
+  if (!res.ok || !j || j.success === false) throw new Error(`${path} ${res.status} ${JSON.stringify(j?.errors || j?.message || "").slice(0, 200)}`);
+  return j.data || {};
+}
+async function nextJob(ctx, action, data) {
+  const u = new URL(ctx.request.url); u.pathname = `/wa/${ctx.env.HOOK_TOKEN}/${action}`; u.search = "";
+  try { const r = await fetch(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) await addLog(ctx.env, "job_error", `${action} ${r.status}`); } catch (e) { await addLog(ctx.env, "job_error", `${action} ${e}`); }
+}
+const clock = (t, from, to, std) => { const m = String(t || "").match(/^(\d{1,2}):?(\d{2})?/); if (!m) return [std, ""]; const x = `${m[1].padStart(2, "0")}:${m[2] || "00"}`; return x >= from && x <= to ? [x, ""] : [std, x]; };
+async function book(ctx, from) {
+  const { env } = ctx; const key = `c:${from}`; const state = await kvGet(env, key, null), b = state?.booking?.data;
+  if (!b || await kvGet(env, `bk:${from}`, null)) return;              // one booking per chat, whatever happens
+  await kvPut(env, `bk:${from}`, 1, 30 * 86400);
+  let id = null;
+  try {
+    const hq = await fetchHQAvailability(b.pickup, b.return); const v = (hq?.data?.applicable_classes || []).find(x => plain(x.vehicle_class?.label).trim() === plain(b.car).trim());
+    if (!v) throw new Error("car not found in HQ: " + b.car);
+    const [pt, askedP] = clock(b.pickup_time, "13:00", "17:30", "13:00"), [rt, askedR] = clock(b.return_time, "07:15", "11:00", "11:00");
+    const base = [["pick_up_date", b.pickup], ["pick_up_time", pt], ["return_date", b.return], ["return_time", rt], ["pick_up_location", 2], ["return_location", 2], ["brand_id", 1], ["vehicle_class_id", v.vehicle_class_id]];
+    const c = await hqCall(env, "POST", "/car-rental/reservations/customer", [...base, ["contact_entity", "person"], ["field_2", String(b.first).trim()], ["field_3", String(b.last).trim()], ["field_9", String(b.email).trim()], ["field_8", from], ["field_193", String(b.hotel).trim()], ["field_15", b.birth], ["field_256", /^none$/i.test(b.expiry) ? "2099-" + b.birth.slice(5).replace("02-29", "02-28") : b.expiry]]);
+    const contact = c.customer?.id; if (!contact) throw new Error("no customer id");
+    const young = ageOn(b.birth, b.pickup) < 25, n = k => Math.min(4, Math.max(0, parseInt(b[k], 10) || 0)), seats = [["6", n("infant")], ["4", n("child")], ["5", n("booster")]].filter(x => x[1]);
+    const days = parseInt(v.price?.total_days, 10) || 0, daily = Math.round(parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount)) || 0;
+    const told = daily * days + 350 + seats.reduce((a, x) => a + x[1], 0) * Math.min(days * 100, 1000);
+    const files = filesOf(b, state), clean = x => String(x || "").replace(/\d{6,}/g, "").slice(0, 200);
+    const comment = ["Made by the WhatsApp bot. NOT CHECKED YET.", `WhatsApp ${from}.`, `Price told to the client: ${money(told)} THB.`, `Deposit ${young ? "15,000 (driver aged 21 to 24)" : "10,000"}.`, "Please add the licence number.", files.back ? "" : "No photo of the back of the licence.", b.second ? `Second driver: ${clean(b.second)}, documents are in the WhatsApp chat.` : "", askedP ? `Client asked to pick up at ${askedP}.` : "", askedR ? `Client asked to return at ${askedR}.` : "", clean(b.note)].filter(Boolean).join(" ");
+    const res = await hqCall(env, "POST", "/car-rental/reservations/confirm", [...base, ["customer_id", contact], ["action", "confirm_as_pending"], ["skip_confirmation_email", 1], ["additional_charges[]", 1], ...seats.map(x => ["additional_charges[]", `${x[0]}_${x[1]}`]), ["comments", comment]]);
+    id = res.reservation?.id || null; const total = Math.round(parseFloat(res.total?.total_price?.amount) || 0);
+    await addLog(env, "booked", { id, status: res.reservation?.status, total, told, to: digits(from).slice(-4) });
+    if (res.reservation?.status !== "pending" || Math.abs(total - told) > 2) await addLog(env, "booked_check", { id, status: res.reservation?.status, total, told });
+    const list = [["front", 252], ["back", 267], ["passport", 268]].filter(x => files[x[0]]).map(x => ({ n: files[x[0]].n, field: x[1], name: x[0] }));
+    const now = await kvGet(env, key, null); if (now) { now.booking = { ...(now.booking || {}), status: "saved", id }; await kvPut(env, key, now); }
+    await nextJob(ctx, "bookfile", { from, list, contact });
+  } catch (e) { await addLog(env, "book_error", { to: digits(from).slice(-4), id, why: String(e && e.message || e).slice(0, 300) }); }   // the client was told that the team checks everything, and the team has the chat
+}
+async function bookFile(ctx, from, list, contact, tries) {     // one document per call, they are large
+  const { env } = ctx; if (!list.length || !contact) return;
+  const x = list[0], k = `f:${from}:${x.n}`, f = await kvGet(env, k, null); let ok = false;
+  try {
+    if (!f) throw new Error("photo not kept");
+    const ext = /pdf/.test(f.type) ? "pdf" : /png/.test(f.type) ? "png" : /webp/.test(f.type) ? "webp" : "jpg";
+    await hqCall(env, "POST", "/files/upload", [["item_type", "contacts.3"], ["item_id", contact], ["field_id", x.field], ["filename", `${x.name}.${ext}`], ["file_content_base64", f.data]]);
+    ok = true; await env.BOT_KV.delete(k);
+  } catch (e) { await addLog(env, "book_file_error", { file: x.name, why: String(e && e.message || e).slice(0, 200) }); }
+  if (!ok && f && tries < 1) return await nextJob(ctx, "bookfile", { from, list, contact, tries: tries + 1 });
+  if (list.length > 1) await nextJob(ctx, "bookfile", { from, list: list.slice(1), contact });
+}
+
 async function loadHQ(state, pickIso, retIso) {
   const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
   try {
@@ -847,9 +945,9 @@ async function step(ctx, from, round) {
   try {
     await kvPut(env, `b:${from}`, Date.now() + LOCK_MS, 3600);
     const blocked = await kvGet(env, `tb2:${from}`, null);
-    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state);
+    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state) + (state.booking ? "\n\nBOOKING: this client's booking request is already with the team. Never write a BOOK line again. If he wants to change something, say that the team will update it and will answer here. Never say that the booking is confirmed." : "");
     if (state.quote && state.quote.pickIso === todayIso() && closedNow()) state.quote = null;   // prices for today are worthless after closing time
-    let raw = await askAI(env, state.history, note);
+    let bookNow = false, raw = await askAI(env, state.history, note);
     const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
     if (!isCommand(raw) && (!clientText(raw) || LEAK.test(clientText(raw)))) {
       await addLog(env, "format_retry", raw.slice(0, 200));
@@ -876,8 +974,19 @@ async function step(ctx, from, round) {
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
     if (!isCommand(raw)) reply = dropIsland(dropCars(reply, state), state.quote);
-    for (const g of String(raw).matchAll(/^\s*GOT:\s*(.+)$/gm)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
-    reply = reply.replace(/^\s*GOT:.*$/gm, "").trim();
+    for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
+    for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
+    reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").trim();
+    // The client sent everything: the booking request goes to HQ as Pending. Something missing or wrong: the AI asks the client for it instead.
+    if (!isCommand(raw) && /^\s*BOOK:/m.test(raw) && !state.booking) {
+      const b = readBooking(raw), wrong = await bookingProblems(b, state);
+      if (wrong.length) {
+        await addLog(env, "book_missing", wrong.join("; ").slice(0, 300));
+        const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] The booking was not saved and that message was not sent. ${wrong.join(" ")} Write the message for the client again: ask him, short and friendly, only for this. Do not write a BOOK line now.` }], note);
+        reply = (clientText(again) || "").replace(/^\s*(GOT|BOOK):.*$/gm, "").replace(/^\s*SEND_TERMS\s*$/gm, "").trim();
+        if (LEAK.test(reply)) reply = "";
+      } else { state.booking = { status: "sent", at: Date.now(), data: b }; bookNow = true; }
+    }
     if (!isCommand(raw) && LEAK.test(reply)) { await addLog(env, "leak_stopped", reply.slice(0, 200)); reply = ""; }
     const checks = isCommand(raw) ? readChecks(reply) : []; const m = checks.length ? checks : null;
     const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)(?:\s+issued=(\S+))?/);
@@ -911,6 +1020,7 @@ async function step(ctx, from, round) {
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
     if (await teamTookOver(env, from)) return await finish(ctx, from);
+    if (bookNow) await nextJob(ctx, "book", { from });
     const parts = buildParts(expandReply(reply, state.quote));
     if (sendTerms) parts.push(TERMS_AS_FILE ? { doc: TERMS_PDF } : { text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT });
     if (sendDetails) parts.push({ text: READ_TERMS_TEXT, afterTerms: true }, { text: DETAILS_TEXT });
@@ -973,7 +1083,7 @@ async function onInbound(ctx, msg) {
   }
   if (isTest && await teamTookOver(env, from) && !/^\s*(bot\b|\/?reset)/i.test(msg.text || "")) return;
   if (isTest && await command(env, from, msg.text || "", true)) return;
-  if (isTest && /^\/?reset$/i.test((msg.text || "").trim())) { for (const k of [`c:${from}`, `p:${from}`, `b:${from}`, `tb2:${from}`, `k:${digits(from)}`]) await env.BOT_KV.delete(k); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
+  if (isTest && /^\/?reset$/i.test((msg.text || "").trim())) { for (const k of [`c:${from}`, `p:${from}`, `b:${from}`, `bk:${from}`, `tb2:${from}`, `k:${digits(from)}`]) await env.BOT_KV.delete(k); await sendWA(env, from, { type: "text", text: { body: "Conversation reset ✅ Send a message to start again." } }); return; }
   // Put the message in this client's waiting list. Two messages in the same second can overwrite each other, so look again and repair.
   const item = { id: msg.id, text: msg.text || "", media: msg.media || [] };
   for (let i = 0; i < 3; i++) {
@@ -1025,7 +1135,8 @@ async function takeTurn(ctx, from) {
   const images = (await Promise.all(medias.slice(0, 4).map(m => mediaToImage(env, m)))).filter(Boolean);
   // Old photos are dropped from the stored conversation so it stays small.
   state.history = state.history.map(h => Array.isArray(h.content) ? { role: h.role, content: h.content.filter(c => c.type === "text").map(c => c.text).join("\n") || "(photo)" } : h);
-  if (images.length) state.history.push({ role: "user", content: [...images, { type: "text", text: (text || "(no text)") + `\n[The client attached ${images.length} photo${images.length > 1 ? "s" : ""} or PDF.${medias.length > images.length ? ` ${medias.length - images.length} more could not be opened: ask for it again as a photo.` : ""}]` }] });
+  const fileNo = images.length ? await keepFiles(env, from, state, images) : [];
+  if (images.length) state.history.push({ role: "user", content: [...images, { type: "text", text: (text || "(no text)") + `\n[The client attached ${images.length} photo${images.length > 1 ? "s" : ""} or PDF (file ${fileNo.join(", file ")}, in this order).${medias.length > images.length ? ` ${medias.length - images.length} more could not be opened: ask for it again as a photo.` : ""}]` }] });
   else state.history.push({ role: "user", content: (text || "(no text)") + (medias.length ? `\n[The client sent ${medias.length} attachment${medias.length > 1 ? "s" : ""} that could not be opened. Ask for a clear photo.]` : "") });
   state.at = Date.now();
   const foreign = !images.length && otherAlphabet(text);
@@ -1105,6 +1216,8 @@ export async function onRequest(ctx) {
   let body = null; try { body = await request.json(); } catch {}
   if (action === "step") { ctx.waitUntil(step(ctx, body?.from, body?.round || 0)); return json({ ok: true }, 202); }
   if (action === "watch") { ctx.waitUntil(watch(ctx, body?.from, body?.id, body?.round || 0)); return json({ ok: true }, 202); }
+  if (action === "book") { ctx.waitUntil(book(ctx, body?.from)); return json({ ok: true }, 202); }
+  if (action === "bookfile") { ctx.waitUntil(bookFile(ctx, body?.from, body?.list || [], body?.contact, body?.tries || 0)); return json({ ok: true }, 202); }
   if (action === "deliver") { ctx.waitUntil(deliver(ctx, body?.from, body?.parts || []).catch(e => addLog(env, "deliver_error", String(e)))); return json({ ok: true }, 202); }
   const event = String(body?.data?.event_type || "");
   if (event === "message.echo") { ctx.waitUntil(onEcho(env, body)); return json({ ok: true }); }
