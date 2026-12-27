@@ -889,6 +889,18 @@ async function nextJob(ctx, action, data) {
   try { const r = await fetch(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) await addLog(ctx.env, "job_error", `${action} ${r.status}`); } catch (e) { await addLog(ctx.env, "job_error", `${action} ${e}`); }
 }
 const clock = (t, from, to, std) => { const m = String(t || "").match(/^(\d{1,2}):?(\d{2})?/); if (!m) return [std, ""]; const x = `${m[1].padStart(2, "0")}:${m[2] || "00"}`; return x >= from && x <= to ? [x, ""] : [std, x]; };
+// The licence number (Ory, 28 Dec 2026): read from the kept photo, twice and separately. Only when both readings are the same it goes into HQ. Never in the chat, never in the log.
+const LICENCE_Q = "This is a client's driving licence, for the booking file of a car rental company. Reply with ONLY the driving licence number, copied character by character, nothing else. On European, British, Swiss and Israeli style cards it is the value printed after \"5.\"; on other cards it is the value labelled licence number, licence no., DL, DLN or permit number. It is NOT the personal ID number (4d), not the card or document number, not a date and not the long machine-readable line at the bottom. If you cannot read every character with certainty, reply only NONE.";
+async function readLicence(env, from, file) {
+  const f = file && await kvGet(env, `f:${from}:${file.n}`, null); if (!f) return "";
+  const doc = { type: /pdf/.test(f.type) ? "document" : "image", source: { type: "base64", media_type: f.type, data: f.data } };
+  const once = async q => {
+    const res = await HQF(`${HQ_PROXY}/anthropic/messages`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: MODEL, max_tokens: 60, system: q, messages: [{ role: "user", content: [doc, { type: "text", text: "The licence number?" }] }] }) });
+    const t = String((await res.json())?.content?.[0]?.text || "").trim().toUpperCase().replace(/^["'`]+|["'`.]+$/g, "");
+    return /^[A-Z0-9][A-Z0-9 \/.-]{3,24}$/.test(t) && /\d/.test(t) && t !== "NONE" ? t : "";
+  };
+  try { const [a, b] = await Promise.all([once(LICENCE_Q), once(LICENCE_Q + " Read it from the last character to the first to check yourself, then write it in the normal order.")]); return a && a.replace(/\W/g, "") === b.replace(/\W/g, "") ? a : ""; } catch { return ""; }
+}
 async function book(ctx, from) {
   const { env } = ctx; const key = `c:${from}`; const state = await kvGet(env, key, null), b = state?.booking?.data;
   if (!b || await kvGet(env, `bk:${from}`, null)) return;              // one booking per chat, whatever happens
@@ -898,14 +910,15 @@ async function book(ctx, from) {
     const hq = await fetchHQAvailability(b.pickup, b.return); const v = (hq?.data?.applicable_classes || []).find(x => plain(x.vehicle_class?.label).trim() === plain(b.car).trim());
     if (!v) throw new Error("car not found in HQ: " + b.car);
     const [pt, askedP] = clock(b.pickup_time, "13:00", "17:30", "13:00"), [rt, askedR] = clock(b.return_time, "07:15", "11:00", "11:00");
+    const files = filesOf(b, state), licence = await readLicence(env, from, files.front);
     const base = [["pick_up_date", b.pickup], ["pick_up_time", pt], ["return_date", b.return], ["return_time", rt], ["pick_up_location", 2], ["return_location", 2], ["brand_id", 1], ["vehicle_class_id", v.vehicle_class_id]];
-    const c = await hqCall(env, "POST", "/car-rental/reservations/customer", [...base, ["contact_entity", "person"], ["field_2", String(b.first).trim()], ["field_3", String(b.last).trim()], ["field_9", String(b.email).trim()], ["field_8", from], ["field_193", String(b.hotel).trim()], ["field_15", b.birth], ["field_256", /^none$/i.test(b.expiry) ? "2099-" + b.birth.slice(5).replace("02-29", "02-28") : b.expiry]]);
+    const c = await hqCall(env, "POST", "/car-rental/reservations/customer", [...base, ["contact_entity", "person"], ["field_2", String(b.first).trim()], ["field_3", String(b.last).trim()], ["field_9", String(b.email).trim()], ["field_8", from], ["field_193", String(b.hotel).trim()], ["field_15", b.birth], ["field_256", /^none$/i.test(b.expiry) ? "2099-" + b.birth.slice(5).replace("02-29", "02-28") : b.expiry], ["field_254", licence]]);
     const contact = c.customer?.id; if (!contact) throw new Error("no customer id");
     const young = ageOn(b.birth, b.pickup) < 25, n = k => Math.min(4, Math.max(0, parseInt(b[k], 10) || 0)), seats = [["6", n("infant")], ["4", n("child")], ["5", n("booster")]].filter(x => x[1]);
     const days = parseInt(v.price?.total_days, 10) || 0, daily = Math.round(parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount)) || 0;
     const told = daily * days + 350 + seats.reduce((a, x) => a + x[1], 0) * Math.min(days * 100, 1000);
-    const files = filesOf(b, state), clean = x => String(x || "").replace(/\d{6,}/g, "").slice(0, 200);
-    const comment = ["Made by the WhatsApp bot. NOT CHECKED YET.", `WhatsApp ${from}.`, `Price told to the client: ${money(told)} THB.`, `Deposit ${young ? "15,000 (driver aged 21 to 24)" : "10,000"}.`, "Please add the licence number.", files.back ? "" : "No photo of the back of the licence.", b.second ? `Second driver: ${clean(b.second)}, documents are in the WhatsApp chat.` : "", askedP ? `Client asked to pick up at ${askedP}.` : "", askedR ? `Client asked to return at ${askedR}.` : "", clean(b.note)].filter(Boolean).join(" ");
+    const clean = x => String(x || "").replace(/\d{6,}/g, "").slice(0, 200);
+    const comment = ["Made by the WhatsApp bot. NOT CHECKED YET.", `WhatsApp ${from}.`, `Price told to the client: ${money(told)} THB.`, `Deposit ${young ? "15,000 (driver aged 21 to 24)" : "10,000"}.`, licence ? "The licence number was read from the photo by the bot, please check it." : "The licence number could not be read for sure, please add it.", files.back ? "" : "No photo of the back of the licence.", b.second ? `Second driver: ${clean(b.second)}, documents are in the WhatsApp chat.` : "", askedP ? `Client asked to pick up at ${askedP}.` : "", askedR ? `Client asked to return at ${askedR}.` : "", clean(b.note)].filter(Boolean).join(" ");
     const res = await hqCall(env, "POST", "/car-rental/reservations/confirm", [...base, ["customer_id", contact], ["action", "confirm_as_pending"], ["skip_confirmation_email", 1], ["additional_charges[]", 1], ...seats.map(x => ["additional_charges[]", `${x[0]}_${x[1]}`]), ["comments", comment]]);
     id = res.reservation?.id || null; const total = Math.round(parseFloat(res.total?.total_price?.amount) || 0);
     await addLog(env, "booked", { id, status: res.reservation?.status, total, told, to: digits(from).slice(-4) });
