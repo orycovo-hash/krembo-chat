@@ -254,7 +254,7 @@ To assist you better, please provide the following information:
 • Ages of any children accompanying you.`;
 
     async function fetchHQAvailability(pickupDate, returnDate) {
-      try { const pend = pendingList();   // Ory: a Pending booking in HQ takes its car too
+      try { const pend = pendingList();   // only used when COUNT_PENDING is true
         const body = new URLSearchParams({
           pick_up_date: pickupDate, pick_up_time: "13:00:00",
           return_date: returnDate, return_time: "11:00:00",
@@ -262,7 +262,7 @@ To assist you better, please provide the following information:
         });
         const res = await fetch(`${HQ_PROXY}/car-rental/reservations/dates`, { method: "POST", body });
         if (!res.ok) return null;
-        return takePending(await res.json(), pickupDate, returnDate, await pend); } catch { return null; } } let pendingList = async () => { for (let i = 0; i < 2; i++) { try { const r = await fetch("/pending"); if (r.ok) return await r.json(); } catch {} } return null; };
+        return takePending(await res.json(), pickupDate, returnDate, await pend); } catch { return null; } } const COUNT_PENDING = false;   /* Ory, 27 Dec 2026: a Pending booking does not hold a car, whoever finishes first gets it */ let pendingList = async () => { if (!COUNT_PENDING) return []; for (let i = 0; i < 2; i++) { try { const r = await fetch("/pending"); if (r.ok) return await r.json(); } catch {} } return null; };
     // Takes the Pending bookings off the free cars: as many as stand at the same moment inside these dates. list = [{ c: class id, a: pick-up, b: return }]
     function takePending(data, p, q, list) { if (!data) return data; if (!Array.isArray(list)) { data.noPending = true; return data; } const from = p + "T13:00", to = q + "T11:00"; (data?.data?.applicable_classes || []).forEach(v => { if (!v.availability) return; const l = list.filter(x => +x.c === +v.vehicle_class_id && x.a < to && x.b > from); const peak = Math.max(0, ...[from, ...l.map(x => x.a > from ? x.a : from)].map(t => l.filter(x => x.a <= t && x.b > t).length)); v.availability.quantity = Math.max(0, (Number(v.availability.quantity) || 0) - peak); }); return data; }
 
