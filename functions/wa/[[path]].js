@@ -126,7 +126,7 @@ WHICH CARS TO SHOW:
 - In a first car list, do not mention the cars you left out, and never explain these rules. But if the client asks whether there is anything else, answer honestly and show the other free cars.
 AVAILABILITY CHECK (internal, the client never sees it):
 - You cannot see cars or prices until you ask the system for them. Never invent cars or prices.
-- Work out the pickup date and return date yourself from what the client says, using TODAY'S DATE: "today", "tomorrow", "for 3 days", "until the 24th", "next Friday", "17 Jan to 25 Feb" all count.
+- NEVER MAKE UP A DATE: if the client gave no return date and no number of days, ask for it and show nothing (never take 3 days as a guess). "28-02" or "5-10" without a month usually means from the 28th to the 2nd, not 28 February: ask "Do you need the car from 28 December to 2 January?" and wait for his yes before CHECK. - Work out the pickup date and return date yourself from what the client says, using TODAY'S DATE: "today", "tomorrow", "for 3 days", "until the 24th", "next Friday", "17 Jan to 25 Feb" all count.
 - As soon as you know both dates, and this conversation has no [HQ AVAILABILITY DATA] for exactly those dates yet, reply with ONLY this one line and nothing else:
 CHECK YYYY-MM-DD YYYY-MM-DD
 (pickup date, then return date). The system answers immediately with the data, and then you write the real reply to the client.
@@ -554,26 +554,6 @@ function chunkText(t, max = 3500) {
 }
 const waFormat = t => t.replace(/\*\*(.+?)\*\*/g, "*$1*");
 // Sends one bot reply: text parts as text, "PHOTO: ..." lines as pictures, in order.
-// Owner, 28 Dec 2026: cars always go out from the cheapest to the most expensive. Sorted here, per rental period, not by the AI.
-// Returns null when there is text between two cars that are in the wrong order: then the message has to be written again.
-function sortCars(reply, quote) {
-  const L = reply.split("\n"), groups = [[]]; let q = quote;
-  L.forEach((l, i) => { const t = l.trim(), rl = t.match(RENTAL_LINE); if (rl) { q = findQuote(quote, rl[1], rl[2]); groups.push([]); return; } if (/^CAR:/i.test(t)) { const c = q && q.cars && q.cars[t.slice(4).split("|")[0].trim().toLowerCase()]; if (c) groups[groups.length - 1].push({ i, l, p: c.daily }); } });
-  for (const g of groups) {
-    const s = [...g].sort((a, b) => a.p - b.p); if (s.every((x, k) => x === g[k])) continue;
-    if (L.slice(g[0].i, g[g.length - 1].i).some(l => l.trim() && !/^(CAR:|\[NEXT\]$)/i.test(l.trim()))) return null;
-    g.forEach((x, k) => { L[x.i] = s[k].l; });
-  }
-  return L.join("\n");
-}
-// Where sending may stop when the client writes again: before a new car, and between a price and the text after it.
-function markParts(parts) {
-  parts.forEach((p, i) => {
-    if (p.image && !(parts[i - 1] || {}).image) { p.start = true; const t = parts.slice(i).find(x => x.text); p.car = ((t && t.text.match(/^(.+?), \d\d\.\d\d - \d\d\.\d\d \(/)) || [])[1]; }
-    const m = p.text && p.text.match(/^.+?, \d\d\.\d\d - \d\d\.\d\d \([\s\S]*?We don't accept credit cards(?:\n\nAvailable for your dates: [^\n]*)?(?=\n+\S)/); if (m) p.head = m[0];
-  });
-  return parts;
-}
 function buildParts(reply) {
   const parts = []; let buf = [];
   const flush = () => { const t = buf.join("\n").replace(/\n{3,}/g, "\n\n").trim(); if (t) parts.push({ text: t }); buf = []; };
@@ -605,10 +585,6 @@ async function deliver(ctx, to, parts) {
     // Cloudflare ends a call about 30 seconds after it was answered. Whatever may not fit any more goes to a fresh call, otherwise the last messages are lost.
     if (i > 0 && Date.now() - t0 > (p.doc || p.terms ? 10000 : 19000)) return await handOver(ctx, to, parts.slice(i));
     if ((p.image || p.doc) && await kvGet(env, `x:${to}`, null)) return await stopped(ctx, to, parts.slice(i));
-    if ((p.start || p.doc || p.terms || p.head) && (await waiting(env, to, await kvGet(env, `c:${to}`, null))).length) {
-      if (p.head) await sendWA(env, to, { type: "text", text: { body: waFormat(p.head), preview_url: false } });
-      return await hold(ctx, to, parts.slice(p.head ? i + 1 : i), p.head ? p.text.slice(p.head.length).trim() : "");
-    }
     if (p.image) {
       if (images >= IMG_PER_CALL) return await handOver(ctx, to, parts.slice(i));
       if (images === 0 && await teamTookOver(env, to)) return await finish(ctx, to);
@@ -642,28 +618,10 @@ async function stopped(ctx, to, rest) {
   const { env } = ctx; const state = await kvGet(env, `c:${to}`, null);
   if (state) {
     if (rest.some(p => p.doc || p.terms)) { state.termsSent = false; state.detailsSent = undefined; }
-    delete state.owed;
     state.history.push({ role: "user", content: "[The system stopped sending: the client wrote stop. The rest of the last message, with the photos, prices and texts at its end, was not sent.]" }, { role: "assistant", content: "<msg>👍</msg>" });
     await kvPut(env, `c:${to}`, state);
   }
   await addLog(env, "stopped_by_client", digits(to).slice(-4));
-  await finish(ctx, to);
-}
-// Owner, 28 Dec 2026: the client wrote again while cars were going out. Do not send the terms in the middle: read him first, and send them after the last car.
-async function hold(ctx, to, rest, tail) {
-  const { env } = ctx, state = await kvGet(env, `c:${to}`, null);
-  if (state) {
-    const cars = rest.map(p => p.car).filter(Boolean), terms = rest.some(p => p.doc || p.terms), details = rest.some(p => p.afterTerms);
-    const names = cars.map(c => c.toLowerCase());
-    state.shown = (state.shown || []).filter(k => !((state.newCars || []).includes(k) && names.includes(k.split("|")[2])));
-    state.seats = (state.seats || []).filter(c => !rest.some(p => p.image && p.image.endsWith(`/${c}.jpg`)));
-    if (terms) { state.termsSent = false; state.detailsSent = undefined; }
-    if (terms || details) state.owed = { terms, details };
-    const last = [...state.history].reverse().find(h => h.role === "assistant" && typeof h.content === "string");
-    if (last) last.content = last.content.replace(/\n\n\[The system has now sent[\s\S]*$/, "") + `\n\n[The client wrote again while this was being sent, so the system stopped. NOT sent: ${[...cars.map(c => "the " + c), tail && `"${tail.slice(0, 300)}"`, "the rest of this message"].filter(Boolean).join(", ")}. Read his new message first. If it changes what he needs, choose the cars again for him. If not, show the cars that were not sent. Do not repeat a car he already got.${terms || details ? " The system sends the terms itself after your next answer." : ""}]`;
-    await kvPut(env, `c:${to}`, state);
-  }
-  await addLog(env, "held", digits(to).slice(-4));
   await finish(ctx, to);
 }
 async function handOver(ctx, to, parts) {
@@ -1171,6 +1129,24 @@ const saysOneDay = state => {
   const next = addDays(todayIso(), 1), day = +next.slice(8), name = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][new Date(next).getUTCDay()];
   return texts.some(t => new RegExp(`\\b${name}\\b|\\b0?${day}(?:st|nd|rd|th|[./-]|\\s|$)`, "i").test(t));
 };
+// "28-02" can be 28 February or from the 28th to the 2nd (Ory, 28 Dec 2026): ask before anything is shown.
+const saidTexts = state => state.history.filter(h => h.role === "user").map(h => typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")).filter(t => !t.startsWith("["));
+const MONTH_WORD = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i;
+function unclearRange(state) {
+  const t = saidTexts(state).slice(-1)[0] || ""; if (MONTH_WORD.test(t) || /\d{1,2}\s?[./]\s?\d{1,2}/.test(t)) return null;
+  const all = [...t.matchAll(/(?<![\d+./:-])(\d{1,2})\s?[-\u2013\u2014]\s?(\d{1,2})(?![\d./:-])(?!\s*(?:people|persons?|pers|ppl|pax|adults?|kids|child|days?|nights?|weeks?|months?|years?|yo\b|y\.?o|hours?|hrs?|am\b|pm\b|seat|thb|baht|k\b|cars?|suitcase|bags?))/gi)];
+  if (all.length !== 1) return null;
+  const a = +all[0][1], b = +all[0][2]; if (a < 1 || a > 31 || b < 1 || b > 12) return null;
+  const next = (day, from) => { for (let i = 0; i < 70; i++) { const d = addDays(from, i); if (+d.slice(8) === day) return d; } return null; };
+  const start = next(a, todayIso()), end = start && next(b, addDays(start, 1)); return end ? [start, end] : null;
+}
+// Did the client give a return date or a length at all? The AI may not make one up.
+const LENGTH = /\d+\s*-?\s*(?:d\b|days?|nights?|weeks?|months?|h\b|hours?|hrs?)|\b(?:a|one|two|three|four|five|six|seven|eight|nine|ten|few|couple of|couple|half a)\s+(?:days?|nights?|weeks?|months?|year)|\b(?:week|month|weekend|day|night|fortnight)\b|\btomorrow\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|new year|christmas|[\u0e00-\u0e7f]/i;
+function endKnown(state, b) {
+  const day = +b.slice(8), said = saidTexts(state).join("\n"); if (LENGTH.test(said)) return true;
+  if (new RegExp(`(?<!\\d)0?${day}(?!\\d)`).test(said) && (said.match(/(?<!\d)\d{1,2}(?!\d)/g) || []).length > 1) return true;
+  const rest = state.history.map(h => typeof h.content === "string" ? h.content : "").join("\n"); return rest.includes(b) || rest.includes(addDays(b, -1)) || rest.includes(`${day} ${dayMonth(b).split(" ")[1]}`);
+}
 async function step(ctx, from, round) {
   const { env } = ctx;
   const key = `c:${from}`;
@@ -1182,7 +1158,9 @@ async function step(ctx, from, round) {
     const placeFirst = !online && !(state.shown || []).length && !state.pierAsked && otherPlace(state);
     const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state) + bookedNote(state) + (state.booking ? "\n\nBOOKING: this client's booking request is already with the team. Never write a BOOK line again. If he wants to change something, say that the team will update it and will answer here. Never say that the booking is confirmed." : "") + (online ? "\n\nTHIS CLIENT SEEMS TO HAVE AN ONLINE BOOKING ALREADY. Follow EXISTING ONLINE BOOKING: no CHECK, no cars, no prices, no BOOK line, and never say that it is confirmed. (If his words clearly mean something else, for example a hotel booking, treat him as a new client.)" : "") + (placeFirst ? placeNote(state) : state.pierAsked && !(state.shown || []).length ? "\n\nYou already told the client that pick-up and return are only at Thong Sala Pier. Follow OTHER PLACE: write CHECK only when he agreed to the pier and his dates are clear, with the dates he agreed to." : "");
     if (state.quote && state.quote.pickIso === todayIso() && closedNow()) state.quote = null;   // prices for today are worthless after closing time
-    let bookNow = false, raw = await askAI(env, state.history, note);
+    const range = round === 0 && !online && !state.quote && !state.askedRange && !(state.shown || []).length ? unclearRange(state) : null;
+    if (range) { state.askedRange = true; await addLog(env, "range_asked", range.join(" ")); }
+    let bookNow = false, raw = range ? `<msg>Just to be sure: do you need the car from ${dayMonth(range[0])} to ${dayMonth(range[1])}? \ud83d\ude0a</msg>` : await askAI(env, state.history, note);
     const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
     if (!isCommand(raw) && (!clientText(raw) || LEAK.test(clientText(raw)))) {
       await addLog(env, "format_retry", raw.slice(0, 200));
@@ -1196,6 +1174,11 @@ async function step(ctx, from, round) {
       await addLog(env, "one_day_stopped", raw.slice(0, 100));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The client did not ask for 1 day. Read his dates again and look up weekdays in the CALENDAR. If you know both dates, reply with ONLY the right CHECK line. If the return date is not clear, ask him only for that, between <msg> and </msg>." }], note);
       if (isCommand(raw) && readChecks(raw).some(x => oneDayToday(x[0], x[1]))) raw = "<msg>Until which date do you need the car? \ud83d\ude0a</msg>";
+    }
+    if (isCommand(raw) && /CHECK/.test(raw) && readChecks(raw).some(x => !endKnown(state, x[1]))) {
+      await addLog(env, "end_guessed", raw.slice(0, 100));
+      raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The client gave no return date and no number of days, and you may never make one up, also not 3 days. Ask him only for the missing date, between <msg> and </msg>. No CHECK now." }], note);
+      if (isCommand(raw)) raw = "<msg>Until which date do you need the car? \ud83d\ude0a</msg>";
     }
     // The date of birth "cannot be read": photos are often sideways, so the AI looks once more before the client is asked again.
     if (/DOC\s+dob=(?!\d{4}-\d{2}-\d{2})/.test(raw)) {
@@ -1219,17 +1202,10 @@ async function step(ctx, from, round) {
         raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] That was not sent. ${bad.join(" ")} Write the whole message again without those CAR lines. If the client chose one of these cars, confirm it in words and go on with what is still missing. If he asked for something else, show a car he has not seen yet, or answer in words.` }], note);
       }
     }
-    // Cheapest car first, also when the AI wrote text between the cars.
-    if (!isCommand(raw) && state.quote && sortCars(clientText(raw) || "", state.quote) === null) {
-      await addLog(env, "order_retry", raw.slice(0, 200));
-      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The cars must go from the cheapest to the most expensive daily price. Write the whole message again with the same cars in that order, and keep each sentence with the car it belongs to." }], note);
-      if (!isCommand(again) && /^\s*CAR:/im.test(clientText(again) || "")) raw = again;
-    }
     // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
     if (!isCommand(raw)) reply = dropIsland(dropCars(reply, state), state.quote);
-    if (!isCommand(raw) && state.quote) reply = sortCars(reply, state.quote) ?? reply;
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
     reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").replace(/^\s*TEAM:.*$/gm, "").trim();
@@ -1270,25 +1246,23 @@ async function step(ctx, from, round) {
     reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || reply;
     const lastUser = [...state.history].reverse().find(h => h.role === "user" && typeof h.content === "string" && !h.content.startsWith("["));
     const askedAgain = !!lastUser && /terms|conditions|t&c|t & c/i.test(lastUser.content);
-    const owed = !blocked && reply !== SORRY && state.owed && (/^\s*CAR:/im.test(reply) || ((state.shown || []).length && !/fully booked/i.test(reply))) ? state.owed : {};   // held back earlier because the client wrote in the middle
-    const sendTerms = (wantsTerms && (!state.termsSent || askedAgain)) || !!owed.terms;
+    const sendTerms = wantsTerms && (!state.termsSent || askedAgain);
     if (wantsTerms && !sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "👍";
     // Owner's rule: "please read our terms" and the list of details go out only together with cars and prices. A client who only asks for the terms gets the terms and the insurance note.
     const withCars = /^\s*(CAR|PHOTO):/im.test(reply);
     if (state.quote && !state.pickupSaid && /^\s*CAR:/im.test(reply)) { reply = addPickup(reply); state.pickupSaid = true; }   // Owner, 25 Dec 2026: said once, just before the first cars
-    const sendDetails = withCars && !blocked && (sendTerms || (state.termsSent && state.detailsSent === false)) || !!owed.details;
-    if (sendTerms || sendDetails || blocked) delete state.owed;
+    const sendDetails = withCars && !blocked && (sendTerms || (state.termsSent && state.detailsSent === false));
     if (sendTerms || sendDetails) state.detailsSent = sendDetails || state.detailsSent === true;
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
     if (placeFirst && /thong ?sala|\bpier\b/i.test(reply)) state.pierAsked = true;
     reply = dropSeats(reply, state);
-    const before = state.shown || []; rememberCars(reply, state); state.newCars = (state.shown || []).filter(k => !before.includes(k));
+    rememberCars(reply, state);
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
     if (await teamTookOver(env, from)) return await finish(ctx, from);
     if (help || reply === SORRY) ctx.waitUntil(tellTeam(env, from, help || "Something went wrong, he was told that the team will reply."));
     if (bookNow) await nextJob(ctx, "book", { from });
-    const parts = markParts(buildParts(expandReply(reply, state.quote)));
+    const parts = buildParts(expandReply(reply, state.quote));
     if (sendTerms) parts.push(TERMS_AS_FILE ? { doc: TERMS_PDF } : { text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT });
     if (sendDetails) parts.push({ text: READ_TERMS_TEXT, afterTerms: true }, { text: DETAILS_TEXT });
     if (parts.some(p => p.image) || parts.length > 4) await handOver(ctx, from, parts); else await deliver(ctx, from, parts);
@@ -1367,7 +1341,7 @@ async function onInbound(ctx, msg) {
   await sleep((await kvGet(env, `p:${from}`, [])).some(x => x.media?.length) ? MEDIA_MS : DEBOUNCE_MS);   // wait a moment in case the client sends several messages in a row
   const last = (await kvGet(env, `p:${from}`, [])).slice(-1)[0];
   if (!last || last.id !== msg.id) return;                     // a newer message takes care of it
-  if ((await kvGet(env, `b:${from}`, 0)) > Date.now()) return await watch(ctx, from, msg.id, 0); // busy with this client: it reads the waiting list when it is done, and watch() makes sure of that
+  if ((await kvGet(env, `b:${from}`, 0)) > Date.now() || await claimed(env, from)) return await watch(ctx, from, msg.id, 0); // busy with this client: it reads the waiting list when it is done, and watch() makes sure of that
   await takeTurn(ctx, from);
 }
 // The message came while the bot was busy. Normally the running turn reads it. If that turn died, the message would never be answered, so look again until it was read.
@@ -1377,29 +1351,35 @@ async function watch(ctx, from, id, round) {
     await sleep(5000);
     const state = await kvGet(env, `c:${from}`, null);
     if (!(await waiting(env, from, state)).some(x => x.id === id) || await teamTookOver(env, from)) return;
-    if ((await kvGet(env, `b:${from}`, 0)) < Date.now()) { await sleep(2000); if ((await kvGet(env, `b:${from}`, 0)) > Date.now()) continue; await addLog(env, "rescued", digits(from).slice(-4)); return await takeTurn(ctx, from); }
+    if ((await kvGet(env, `b:${from}`, 0)) < Date.now()) { await sleep(2000); if ((await kvGet(env, `b:${from}`, 0)) > Date.now() || await claimed(env, from)) continue; await addLog(env, "rescued", digits(from).slice(-4)); return await takeTurn(ctx, from); }
   }
   if (round >= 11) return;
   try { const u = new URL(ctx.request.url); u.pathname = `/wa/${env.HOOK_TOKEN}/watch`; u.search = ""; await fetch(u.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from, id, round: round + 1 }) }); } catch (e) { await addLog(env, "watch_error", String(e)); }
 }
+// KV can show an old value for up to a minute, so two turns could start side by side and the client got everything twice (28 Dec 2026).
+// A key with the time in its name was never read before, so it is always fresh.
+const claimKey = (from, ago) => `t:${from}:${Math.floor(Date.now() / 30000) - ago}`;
+const claimed = async (env, from) => (await Promise.all([0, 1].map(n => kvGet(env, claimKey(from, n), 0)))).some(x => x > Date.now());
 // Messages of this client that no turn has read yet.
 async function waiting(env, from, state) { const seen = state?.seen || []; return (await kvGet(env, `p:${from}`, [])).filter(x => !seen.includes(x.id)); }
 // Only one turn per client runs at a time. finish() starts the next one if the client wrote meanwhile, otherwise it frees the client.
 async function finish(ctx, from) {
   const state = await kvGet(ctx.env, `c:${from}`, null);
   if (state && !(await teamTookOver(ctx.env, from)) && (await waiting(ctx.env, from, state)).length) return await takeTurn(ctx, from);
+  if (state?.claim) await kvPut(ctx.env, state.claim, 0, 120);
   await kvPut(ctx.env, `b:${from}`, 0, 3600);
 }
 async function takeTurn(ctx, from) {
   const { env } = ctx;
   const key = `c:${from}`;
+  const claim = claimKey(from, 0); await kvPut(env, claim, Date.now() + 45000, 120);
   await kvPut(env, `b:${from}`, Date.now() + LOCK_MS, 3600); await env.BOT_KV.delete(`x:${from}`);
   let state = await kvGet(env, key, null);
   const now = await waiting(env, from, state);
-  if (!now.length) { await kvPut(env, `b:${from}`, 0, 3600); return; }
+  if (!now.length) { await kvPut(env, claim, 0, 120); await kvPut(env, `b:${from}`, 0, 3600); return; }
   const text = now.map(x => x.text).filter(Boolean).join("\n").trim();
   if (!state || (Date.now() - (state.at || 0)) > 14 * 86400000) state = { history: [{ role: "assistant", content: GREETING }], quote: null, termsSent: false };
-  state.count = (state.count || 0) + 1;
+  state.count = (state.count || 0) + 1; state.claim = claim;
   state.seen = [...(state.seen || []), ...now.map(x => x.id)].slice(-60);
   if (state.count > 60) return;                                // nobody needs 60 turns: leave it to the team
   const medias = now.flatMap(x => x.media);
