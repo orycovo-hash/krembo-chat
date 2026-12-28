@@ -147,7 +147,7 @@ WHICH CARS TO SHOW:
 - In a first car list, do not mention the cars you left out, and never explain these rules. But if the client asks whether there is anything else, answer honestly and show the other free cars.
 AVAILABILITY CHECK (internal, the client never sees it):
 - You cannot see cars or prices until you ask the system for them. Never invent cars or prices.
-- NEVER MAKE UP A DATE: if the client gave no return date and no number of days, ask for it and show nothing (never take 3 days as a guess). "28-02" or "5-10" without a month usually means from the 28th to the 2nd, not 28 February: ask "Do you need the car from 28 December to 2 January?" and wait for his yes before CHECK. - Work out the pickup date and return date yourself from what the client says, using TODAY'S DATE: "today", "tomorrow", "for 3 days", "until the 24th", "next Friday", "17 Jan to 25 Feb" all count.
+- NEVER MAKE UP A DATE: if the client gave no return date and no number of days, ask for it and show nothing (never take 3 days as a guess). "Tomorrow", "today" or "Friday" alone is only the START: ask "Until which date do you need the car?" and offer nothing before you know it: no car, no other dates, and no "we are fully booked, but I can offer". "28-02" or "5-10" without a month usually means from the 28th to the 2nd, not 28 February: ask "Do you need the car from 28 December to 2 January?" and wait for his yes before CHECK. - Work out the pickup date and return date yourself from what the client says, using TODAY'S DATE: "today", "tomorrow", "for 3 days", "until the 24th", "next Friday", "17 Jan to 25 Feb" all count.
 - As soon as you know both dates, and this conversation has no [HQ AVAILABILITY DATA] for exactly those dates yet, reply with ONLY this one line and nothing else:
 CHECK YYYY-MM-DD YYYY-MM-DD
 (pickup date, then return date). The system answers immediately with the data, and then you write the real reply to the client.
@@ -493,7 +493,7 @@ function readPhoto(file) {
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("not an image")); };
     img.src = url;
   });
-}
+} function sortCars(reply, quote) { const L = reply.split("\n"), groups = [[]]; let q = quote; L.forEach((l, i) => { const t = l.trim(), rl = t.match(RENTAL_LINE); if (rl) { q = findQuote(quote, rl[1], rl[2]); groups.push([]); return; } if (/^CAR:/i.test(t)) { const c = q && q.cars && q.cars[t.slice(4).split("|")[0].trim().toLowerCase()]; if (c) groups[groups.length - 1].push({ i, l, p: c.daily }); } }); for (const g of groups) { const s = [...g].sort((a, b) => a.p - b.p); if (s.every((x, k) => x === g[k])) continue; if (L.slice(g[0].i, g[g.length - 1].i).some(l => l.trim() && !/^(CAR:|\[NEXT\]$)/i.test(l.trim()))) return null; g.forEach((x, k) => { L[x.i] = s[k].l; }); } return L.join("\n"); }
 
 async function fetchHQSeasons() {
       try {
@@ -662,7 +662,7 @@ function MessageBody({ text }) {
           if (quoteRef.current && !history.current.some(h => h.role === "assistant" && typeof h.content === "string" && h.content.includes(PICKUP_NOTE))) reply = addPickup(reply);
           // The AI's own words go into the history; the client sees the version with exact prices and dates filled in.
           history.current.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note" + (withCars ? ", the 'please read (especially No.4)' note, and the list of details needed to continue.]" : ".]") : reply });
-          reply = expandReply(reply, quoteRef.current);
+          reply = expandReply(sortCars(reply, quoteRef.current) ?? reply, quoteRef.current);
           setLoading(false);
           typeMessage(reply, new Date());
           const typingMs = reply.split(" ").length * 40 + 100;
