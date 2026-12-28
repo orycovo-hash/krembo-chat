@@ -848,7 +848,8 @@ const BOOK_RULE = `
 BOOK LINE: the system can hand the finished booking request to the team. Write it only when ALL of this is true: the client chose one car and both dates, he said that he wants to continue, and he sent the driving licence front and back (a licence without a back side or an International Driving Permit: the front is enough), the passport, his email address and the name of his hotel or villa, and the licence is valid. Then write in the SAME reply, after </msg>, on ONE line of its own, exactly this and nothing after it on that line:
 BOOK: {"pickup":"YYYY-MM-DD","return":"YYYY-MM-DD","car":"exact car name from the data","pickup_time":"13:00","return_time":"11:00","first":"Anna","last":"Smith","birth":"YYYY-MM-DD","expiry":"YYYY-MM-DD or none","email":"anna@example.com","hotel":"name of the hotel","infant":0,"child":0,"booster":0,"second":"full name of the second driver or empty","note":"boat, wishes"}
 Names, birth and expiry come from the licence. infant, child and booster are the numbers of child seats: infant about 0-1 year, child about 1 to 3.5 years (toddler seat), booster from about 3.5 years. Never write a licence or passport number in it. If something is missing, do not write the line: ask the client for it. SECOND DRIVER: one complete driver is enough. As soon as ONE of the drivers sent the licence and the passport (and the email and the hotel are known), write the BOOK line with that driver as first and last, the other one's name in "second", and in "note" what is still missing from the second driver. Do not wait for the second driver's documents; in <msg> ask in one sentence for what is missing from him, he can drive only after we have it. The pick-up and return times are not needed either: if the client did not say them, write 13:00 and 11:00 and tell him in one sentence that these are the standard times and that he can tell us if he needs others. Two cars with two main drivers: do not write the line, the team makes these bookings. In <msg> thank him and say that the team is checking everything and will answer here. This rule is stronger than the checklist in STEP 6. Never tell the client that a booking was made, saved or confirmed, and give no booking number.`;
-// Ory, 28 Dec 2026: not sure = the team answers, and the bot tells the team by a text to our own number.
+// Ory, 28 Dec 2026: not sure = the team answers, and the bot tells the team by a personal text.
+const HELPERS = ["4586", "9221"];       // Jaa and Anastasia: end of their numbers, the full ones are kept in the store
 const TEAM_RULE = `
 
 NOT SURE: never guess. If you are not sure of an answer, if the client asks something that is not in your instructions or data, if he is angry, if he asks for a person, or if you write that the team will check or answer something, write in <msg> only one short sentence such as "The team will reply to you here shortly 🙏" (and answer the part you do know), and write in the SAME reply, after </msg>, on ONE line of its own:
@@ -859,10 +860,12 @@ async function tellTeam(env, from, why) {
     if (await kvGet(env, `tt:${from}`, null)) return;                 // one text per client in 15 minutes
     await kvPut(env, `tt:${from}`, 1, 900);
     const body = `🤖 The bot needs help in the chat of +${digits(from)}\n${String(why || "").replace(/\d{6,}/g, "").trim().slice(0, 200)}`;
-    const id = await sendWA(env, BUSINESS_NUMBER, { type: "text", text: { body } });
-    const st = id ? await waitSent(env, id, 8000) : "failed";
-    await addLog(env, "team_text", { own: id ? st : "refused", to: digits(from).slice(-4) });
-    if (st === "failed") await sendWA(env, "+" + digits(String(env.ALLOW).split(",")[0]), { type: "text", text: { body } });   // WhatsApp refused our own number: Ory gets it
+    // Ory, 28 Dec 2026: to him, Jaa and Anastasia personally (WhatsApp has no groups for a number that is also used in the app). WhatsApp delivers it only to someone who wrote to our number in the last 24 hours. If it reaches nobody, our own number is tried.
+    const people = [...new Set([digits(String(env.ALLOW).split(",")[0]), ...(await kvGet(env, "admins", [])).filter(n => HELPERS.some(h => n.endsWith(h)))])].filter(Boolean);
+    const one = async n => { const id = await sendWA(env, "+" + n, { type: "text", text: { body } }); return id ? await waitSent(env, id, 8000) : "failed"; };
+    const st = await Promise.all(people.map(one));
+    if (st.every(x => x === "failed")) st.push("own " + await one(digits(BUSINESS_NUMBER)));
+    await addLog(env, "team_text", { to: people.map(n => n.slice(-4)), st, client: digits(from).slice(-4) });
   } catch (e) { await addLog(env, "team_text_error", String(e).slice(0, 200)); }
 }
 const docKind = t => /back/i.test(t) ? "back" : /passport/i.test(t) ? "passport" : /licen[cs]e|permit|\bidp\b/i.test(t) ? "front" : "other";
