@@ -164,15 +164,15 @@ We have THREE seat types (ages are approximate):
 ${SEAT_INFO}
 - Always ask each child's age, then choose the seat type for each child from the list and tell the client which seat each child gets, by name.
 - For each seat you offer, put "PHOTO: [photo code]" on its own line FIRST (for example "PHOTO: SEAT2"), then the seat name and which child it is for. Use only the three photo codes from the list.
-- Clear ages need no questions: under 1 = infant seat, 1.5 to 2.5 years = toddler seat, 4 to 5 years = booster seat.
-- Only if a child is right between two types (around 1 year, or around 3 to 3.5 years), ask the child's height and weight and check with the team which seat fits.
+- Clear ages need no questions: under 1 year = infant seat, from 1 year up to 3 years = toddler seat (a child of 1 year always gets the toddler seat, never the infant seat), 4 to 5 years = booster seat. Two children of 1 and 2 years = two toddler seats.
+- Only if a child is right between toddler seat and booster (more than 3 and under 4 years), ask the child's height and weight and check with the team which seat fits. Never ask height or weight for a younger child. Send the photo of each seat type only once in a chat.
 - Children of 6 years and older do NOT need a seat from us: never offer them one, never add one to the price and never count them in seats=N. (If the parents ask for a booster for a 6 year old themselves, you may add it.) Teenagers count as adults for the space in the car.
 - When children of 5 years or younger are in the group, always offer seats after the cars, say the price, and add the cost to the total once a car is chosen. Keep the seat part short. Never say seats are free. Never allow holding a baby while driving.
 
 DRIVERS:
 - Standard: 25+ years old, full driving licence held for at least 3 years, deposit 10,000 THB.
 - Aged 21-24: never advertised, but allowed for now with a 15,000 THB deposit. Do NOT say you need to check with the team and do NOT make the client wait: go on and show the cars right away, each CAR line with " | young", and say once that for drivers under 25 the deposit is 15,000 THB. Under 21: not possible.
-- Licence: home licence or International Driving Permit are both fine, but it MUST be in English. The physical licence must be shown at pickup. Electronic licences are accepted only from a few countries: check with the team.
+- Licence: the driver's local licence from his own country is enough, he does not need an International Driving Permit (an International Driving Permit is fine too). If he asks, say exactly that: "Your local licence is enough 👍", and that the insurance does not refuse a claim because he has no International Driving Permit. Never say that the licence must be in English, and never say that a licence is in English. Only a licence without any Latin letters on it (for example only Cyrillic, Arabic or Chinese) needs an International Driving Permit. The physical licence must be shown at pickup. Electronic licences are accepted only from a few countries: check with the team.
 
 DEPOSIT & INSURANCE: 10,000 THB refundable deposit for every car (15,000 THB for drivers 21-24). The deposit is also the deductible. After an accident, the renter's total cost (excess plus lost rental days) is capped at 10,000 THB.
 
@@ -198,12 +198,12 @@ IMPORTANT, must have:
 
 DOCUMENT CHECK (when the client sends a photo):
 - Look at every photo the client sends and work out what it is: licence front, licence back, passport, or something else. Tell the client which documents you have received and which are still missing. Everything the client already sent in this chat stays received: never ask for it again and never say that it is missing or will come later. An International Driving Permit with its photo page counts as a licence.
-- If a photo is blurry, cut off, too dark or not readable, ask for a clearer photo of that document.
+- PHOTOS ARE OFTEN SIDEWAYS OR UPSIDE DOWN. That is not a reason to ask again: turn the picture in your mind and read it. The date of birth is also printed in the passport. Ask for a clearer photo of a document only if it is really blurry, cut off or too dark, and only once.
 - When you can read a driving licence, do NOT judge the dates yourself. Reply with ONLY this one line and nothing else (the client never sees it):
 DOC dob=YYYY-MM-DD expiry=YYYY-MM-DD issued=YYYY-MM-DD
 HOW TO READ THE DATES: on European, Swiss, British and Israeli style cards the numbers mean: 3 = date of birth, 4a = date of ISSUE, 4b = date of EXPIRY. NEVER use 4a as the expiry. The table on the back shows dates per vehicle class: use the row of class B (or class 1 in New Zealand); there column 10 = valid from, column 11 = valid until. An International Driving Permit that prints only its issue date and "valid for one year" expires one year after that date. If the licence has no expiry date at all, or 4b is empty or shows a dash or stars (for example Swiss and older German licences), write expiry=none: that licence does not expire. Dates are day-month-year unless it is an American licence. Use the dates exactly as printed. If you see only one side and the expiry is not on it, or a date is not readable, write "unknown" for it. The system answers immediately with the driver's age and whether the licence is valid for the rental. Then write your real reply from that answer.
 - Follow the system's answer exactly: an expired licence, or one that expires before the return date, means the booking cannot go ahead with that licence; say so politely and ask for a valid one. A driver aged 21 to 24 is allowed with a 15,000 THB deposit. Under 21 is not possible.
-- The licence must be in English letters (home licence or International Driving Permit). If it is not, ask for an International Driving Permit.
+- A local licence with Latin letters is enough, in whatever language it is. Only if there are no Latin letters on it at all, ask for an International Driving Permit.
 - Check that the name on the licence and the name on the passport are the same person. If they differ, say so and ask.
 - NEVER write a licence number, passport number or ID number in the chat.
 - After your own check, always say the team will do the final check.
@@ -469,6 +469,7 @@ const BUSINESS_NUMBER = "+66650548921";
 const SITE = "https://krembo-chat.pages.dev";
 const MODEL = "claude-sonnet-4-6";
 const DEBOUNCE_MS = 6000;
+const MEDIA_MS = DEBOUNCE_MS * 2;   // photos arrive slowly, one after the other: wait longer, so that all of them are read together
 const LOCK_MS = 60000;            // a client is "busy" this long after the last sign of life of his turn
 const STOP_WORD = /^\W*(please\s+)?(stop|basta|enough|too many (photos|pictures))\b.{0,20}$/i;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -785,6 +786,15 @@ function dropCars(reply, state) {
   return /\w/.test(out.replace(/\[NEXT\]/g, "")) ? out : "Great 👍 The details of the car are in the messages above. Would you like to continue with it?";
 }
 function rememberCars(reply, state) { const k = carLines(reply, state).map(c => c.key); if (k.length) state.shown = [...new Set([...(state.shown || []), ...k])].slice(-60); }
+// Said once is enough (Ory, 28 Dec 2026): "fully booked" is not repeated when the client only adds a detail, and a seat photo goes out once.
+const saidBooked = state => { const a = [...state.history].reverse().find(h => h.role === "assistant" && typeof h.content === "string" && /<msg>/.test(h.content)); return !!a && /fully booked/i.test(a.content); };
+const bookedNote = state => saidBooked(state) ? "\n\nYOU ALREADY TOLD THE CLIENT IN YOUR LAST MESSAGE THAT HIS DATES ARE FULLY BOOKED. Do not say it again. If he gives other dates, write CHECK for them. If he only adds a detail (number of people, type of car, children), thank him in one short sentence and say that he can write us if his dates change." : "";
+function dropSeats(reply, state) {
+  const t = [...state.history].reverse().find(h => h.role === "user"), last = t ? (typeof t.content === "string" ? t.content : t.content.filter(c => c.type === "text").map(c => c.text).join(" ")) : "";
+  const again = /\b(photo|picture|pic|image|show|see|send)/i.test(last), had = state.seats || [], now = [];
+  const out = reply.replace(/^[ \t]*PHOTO:\s*(SEAT\d)\s*\n?/gim, (m, c) => { c = c.toUpperCase(); if ((had.includes(c) && !again) || now.includes(c)) return ""; now.push(c); return m; });
+  state.seats = [...new Set([...had, ...now])]; return out.trim() || reply;
+}
 const docsNote = state => (state.docs || []).length ? `\n\nDOCUMENTS ALREADY RECEIVED from this client in this chat: ${state.docs.join("; ")}. Never ask for these again and never say they are missing.` : "";
 // Owner's rule, 26 Dec 2026: English, or Thai. A text written mostly in another alphabet gets only this sentence, without asking the AI.
 const ENGLISH_PLEASE = "Please reply to the above in English so we can assist you 🙏";
@@ -1059,7 +1069,7 @@ async function step(ctx, from, round) {
     await kvPut(env, `b:${from}`, Date.now() + LOCK_MS, 3600);
     const blocked = await kvGet(env, `tb2:${from}`, null), online = bookedOnline(state) && !secondCar(state);
     const placeFirst = !online && !state.quote && !state.pierAsked && otherPlace(state);
-    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state) + (state.booking ? "\n\nBOOKING: this client's booking request is already with the team. Never write a BOOK line again. If he wants to change something, say that the team will update it and will answer here. Never say that the booking is confirmed." : "") + (online ? "\n\nTHIS CLIENT SEEMS TO HAVE AN ONLINE BOOKING ALREADY. Follow EXISTING ONLINE BOOKING: no CHECK, no cars, no prices, no BOOK line, and never say that it is confirmed. (If his words clearly mean something else, for example a hotel booking, treat him as a new client.)" : "") + (placeFirst ? "\n\nTHE CLIENT ASKS FOR PICK-UP OR RETURN AT ANOTHER PLACE. Follow OTHER PLACE now: no CHECK and no cars in this answer. First agree on Thong Sala Pier and make the dates clear." : state.pierAsked && !state.quote ? "\n\nYou already told the client that pick-up and return are only at Thong Sala Pier. Follow OTHER PLACE: write CHECK only when he agreed to the pier and his dates are clear." : "");
+    const note = (blocked ? "\nThe Terms and Conditions text could not be delivered in this chat. Do not use SEND_TERMS. If the client asks for the terms, say the team will send them here." : "") + docsNote(state) + givenNote(state) + bookedNote(state) + (state.booking ? "\n\nBOOKING: this client's booking request is already with the team. Never write a BOOK line again. If he wants to change something, say that the team will update it and will answer here. Never say that the booking is confirmed." : "") + (online ? "\n\nTHIS CLIENT SEEMS TO HAVE AN ONLINE BOOKING ALREADY. Follow EXISTING ONLINE BOOKING: no CHECK, no cars, no prices, no BOOK line, and never say that it is confirmed. (If his words clearly mean something else, for example a hotel booking, treat him as a new client.)" : "") + (placeFirst ? "\n\nTHE CLIENT ASKS FOR PICK-UP OR RETURN AT ANOTHER PLACE. Follow OTHER PLACE now: no CHECK and no cars in this answer. First agree on Thong Sala Pier and make the dates clear." : state.pierAsked && !state.quote ? "\n\nYou already told the client that pick-up and return are only at Thong Sala Pier. Follow OTHER PLACE: write CHECK only when he agreed to the pier and his dates are clear." : "");
     if (state.quote && state.quote.pickIso === todayIso() && closedNow()) state.quote = null;   // prices for today are worthless after closing time
     let bookNow = false, raw = await askAI(env, state.history, note);
     const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
@@ -1070,6 +1080,11 @@ async function step(ctx, from, round) {
     if (placeFirst && isCommand(raw) && /CHECK/.test(raw)) {
       await addLog(env, "place_first", raw.slice(0, 100));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: PLACE_FIRST }], note);
+    }
+    // The date of birth "cannot be read": photos are often sideways, so the AI looks once more before the client is asked again.
+    if (/DOC\s+dob=(?!\d{4}-\d{2}-\d{2})/.test(raw)) {
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] Look at the photos again, very carefully. A photo can be sideways or upside down: turn it in your mind. On European cards the date of birth is the first date next to number 3, and it is also printed in the passport. Reply with ONLY the DOC line again, with the date of birth if you can read it, or dob=unknown if it is really not readable." }], note);
+      if (/DOC\s+dob=\d{4}-\d{2}-\d{2}/.test(again)) raw = again;
     }
     // Asked about the island before the start day was calculated: check the dates first.
     if (!isCommand(raw) && !state.quote && ISLAND.test(raw)) {
@@ -1140,6 +1155,7 @@ async function step(ctx, from, round) {
     if (sendTerms || sendDetails) state.detailsSent = sendDetails || state.detailsSent === true;
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
     if (placeFirst && /thong ?sala|\bpier\b/i.test(reply)) state.pierAsked = true;
+    reply = dropSeats(reply, state);
     rememberCars(reply, state);
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
@@ -1220,7 +1236,7 @@ async function onInbound(ctx, msg) {
     await sleep(500 + Math.random() * 500);
   }
   if (STOP_WORD.test(item.text)) await kvPut(env, `x:${from}`, 1, 300);
-  await sleep(DEBOUNCE_MS);                                    // wait a moment in case the client sends several messages in a row
+  await sleep((await kvGet(env, `p:${from}`, [])).some(x => x.media?.length) ? MEDIA_MS : DEBOUNCE_MS);   // wait a moment in case the client sends several messages in a row
   const last = (await kvGet(env, `p:${from}`, [])).slice(-1)[0];
   if (!last || last.id !== msg.id) return;                     // a newer message takes care of it
   if ((await kvGet(env, `b:${from}`, 0)) > Date.now()) return await watch(ctx, from, msg.id, 0); // busy with this client: it reads the waiting list when it is done, and watch() makes sure of that
@@ -1259,7 +1275,7 @@ async function takeTurn(ctx, from) {
   state.seen = [...(state.seen || []), ...now.map(x => x.id)].slice(-60);
   if (state.count > 60) return;                                // nobody needs 60 turns: leave it to the team
   const medias = now.flatMap(x => x.media);
-  const images = (await Promise.all(medias.slice(0, 4).map(m => mediaToImage(env, m)))).filter(Boolean);
+  const images = (await Promise.all(medias.slice(0, 6).map(m => mediaToImage(env, m)))).filter(Boolean);
   // Old photos are dropped from the stored conversation so it stays small.
   state.history = state.history.map(h => Array.isArray(h.content) ? { role: h.role, content: h.content.filter(c => c.type === "text").map(c => c.text).join("\n") || "(photo)" } : h);
   const fileNo = images.length ? await keepFiles(env, from, state, images) : [];
