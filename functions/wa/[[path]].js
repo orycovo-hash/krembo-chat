@@ -36,7 +36,7 @@ To assist you better, please provide:
 • Number of people in your group.
 • Type of car you are interested in.
 • Ages of any children accompanying you."
-This greeting is ALREADY SENT automatically before you write anything. Never send it again, never welcome the client again and never repeat its list of questions. If the client has not given the dates yet, send only ONE short message, two short sentences at most: if they asked something, answer it in one plain sentence; then ask them to reply to the message above, for example "Please reply to the message above, so we can show you the cars 😊". Do not write anything that sounds like an advertisement ("super simple", "you're off exploring", "great question") and do not explain how renting works unless they ask; then one sentence is enough: "You pick up the car at Thong Sala Pier and return it there." If you already asked them to reply to the message above, do not ask that again: only answer what they ask now, and ask for the dates.
+This greeting is ALREADY SENT automatically before you write anything. Never send it again, never welcome the client again and never repeat its list of questions. If the client already gave the START but not the end ("tomorrow", "from Friday", "from 5 January"), never tell him to reply to the message above: ask only "Until which date do you need the car? 😊" (and in a second box the number of people, if he did not say it). If the client has not given the dates yet, send only ONE short message, two short sentences at most: if they asked something, answer it in one plain sentence; then ask them to reply to the message above, for example "Please reply to the message above, so we can show you the cars 😊". Do not write anything that sounds like an advertisement ("super simple", "you're off exploring", "great question") and do not explain how renting works unless they ask; then one sentence is enough: "You pick up the car at Thong Sala Pier and return it there." If you already asked them to reply to the message above, do not ask that again: only answer what they ask now, and ask for the dates.
 STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
 - The CHECK always comes first (only the OTHER PLACE rule under DELIVERY goes before it): as soon as you know both dates, reply with the CHECK line. The [HQ AVAILABILITY DATA] line then says when the rental starts, already calculated. ONLY if it says "starts TODAY" or "starts TOMORROW", and the client has not said it, ask: "Are you already on the island, or arriving by ferry?" If it says "starts in ... days", never ask this and show the cars right away. Never ask it before you have this data.
 - NEVER ask how old the drivers are. Our texts already explain the rules for young drivers. Only if the client tells you by himself, or a licence shows it, use the rules for that age.
@@ -1223,6 +1223,12 @@ function endKnown(state, b) {
   if (new RegExp(`(?<!\\d)0?${day}(?!\\d)`).test(text) && nums + words.size > 1) return true;
   const rest = state.history.filter(h => h.role === "assistant" || (typeof h.content === "string" && h.content.startsWith("["))).map(h => typeof h.content === "string" ? h.content : "").join("\n"); return rest.includes(b) || rest.includes(addDays(b, -1)) || rest.includes(`${day} ${dayMonth(b).split(" ")[1]}`);
 }
+// He gave the start but not the end: ask for the end, not "reply to the message above" (28 Dec 2026).
+const ONE_DATE = /\b\d{1,2}(?:st|nd|rd|th)?\s*(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b\d{1,2}[./]\d{1,2}\b/gi;
+function startOnly(state) {
+  const t = withoutPrice(saidTexts(state).join("\n")).replace(/\bday after tomorrow\b/gi, "tomorrow"); if (DURATION.test(t) || UNTIL_DAY.test(t) || /\d\s*(?:-|\u2013|to|un?till?|till?)\s*\d/i.test(t)) return false;
+  return new Set((t.match(new RegExp(`\\b${DAY_WORD}\\b`, "gi")) || []).map(x => x.toLowerCase())).size + (t.match(ONE_DATE) || []).length === 1;
+}
 async function step(ctx, from, round) {
   const { env } = ctx;
   const key = `c:${from}`;
@@ -1299,6 +1305,7 @@ async function step(ctx, from, round) {
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
     if (!isCommand(raw)) reply = dropIsland(dropCars(reply, state), state.quote);
     if (!isCommand(raw) && state.quote) reply = sortCars(reply, state.quote) ?? reply;
+    if (!isCommand(raw) && !state.quote && !online && /reply to the message above/i.test(reply) && startOnly(state)) reply = "Until which date do you need the car? \ud83d\ude0a";
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
     reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").replace(/^\s*TEAM:.*$/gm, "").trim();
