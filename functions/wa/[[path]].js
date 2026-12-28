@@ -143,7 +143,7 @@ DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return l
 
 MINIMUM RENTAL:
 - The minimum rental is 3 days, all year. Never offer, price or promise 1 or 2 days yourself. Only the team can make an exception. ONE EXCEPTION THAT IS ALREADY ALLOWED: 1 day starting TODAY, from pier to pier. Only when the CLIENT himself asks for 1 day (or 24 hours, or "today until tomorrow") from today: send CHECK today tomorrow and follow the data. Never offer or mention 1 day yourself, also not when we are fully booked for his dates, and never guess 1 day when he did not say how long. "From today until Sunday" is NOT 1 day unless tomorrow is Sunday: look in the CALENDAR.
-- If the client asks for less than 3 days (other than 1 day from today): do the CHECK for his dates first. If the data says FULLY BOOKED: say that we are fully booked for these dates and do not mention the team. Otherwise say kindly that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Then stop. Do NOT offer or suggest 3 days instead, do NOT ask if they want 3 days, and do NOT show any car or price. Only if the CLIENT himself then says that he wants 3 days or more, do a CHECK for those dates. If a client shortens a longer rental to less than 3 days, say the same. Say it once; after that just tell them the team will reply here.
+- "HOW MUCH FOR A DAY?" IS A PRICE QUESTION, not a wish for 1 day ("how much per day?", "how much is it to hire a car for a day?", "price for one day?"). Without his dates never say "our minimum rental is 3 days" and give no price. Say: we need your dates to know which car we can offer you and at what price, because every date has different cars and different rates; which dates do you need? Only when he has given his dates and they are less than 3 days, tell him about the minimum. - If the client asks for less than 3 days (other than 1 day from today): do the CHECK for his dates first. If the data says FULLY BOOKED: say that we are fully booked for these dates and do not mention the team. Otherwise say kindly that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Then stop. Do NOT offer or suggest 3 days instead, do NOT ask if they want 3 days, and do NOT show any car or price. Only if the CLIENT himself then says that he wants 3 days or more, do a CHECK for those dates. If a client shortens a longer rental to less than 3 days, say the same. Say it once; after that just tell them the team will reply here.
 
 GAP RULE (internal, never explain it to the client):
 - Back-to-back bookings (next rental starts right as the last one ends) are ideal.
@@ -1122,9 +1122,14 @@ async function loadHQ(state, pickIso, retIso) {
 const SORRY = "Sorry, something went wrong on our side 🙏 The team will reply to you here shortly.";
 
 // One thinking step: ask the AI once. If it asks for HQ data or a document check, do that and run the next step in a fresh call.
+// "How much for a day?" asks for the price, it is not a wish for 1 day (Ory, 28 Dec 2026).
+const PRICE_DAY = /\b(?:how much|prices?|costs?|rates?|charge)\b[^.!?\n]{0,45}?(?:\b(?:per|a|each|one|1|for)\s+|\/\s?)(?:a |one |1 |each )?day\b(?!s)|\b(?:daily|per day|a day)\b[^.!?\n]{0,20}\b(?:prices?|costs?|rates?|how much)\b/gi;
+const withoutPrice = t => t.replace(PRICE_DAY, " ");
+const priceOnly = state => { const t = saidTexts(state).join("\n"), rest = withoutPrice(t); return rest !== t && !/\d{1,2}\s?[./-]\s?\d{1,2}|\btoday\b|\btomorrow\b/i.test(rest) && !MONTH_WORD.test(rest) && !LENGTH.test(rest); };
+const DATES_FIRST = "[SYSTEM, not the client] That was not sent. The client asked for the price per day and has not given his dates. Say nothing about a minimum rental and no price. Say in one or two short sentences, between <msg> and </msg>: we need your dates to know which car we can offer you, because every date has different cars and different prices. Which dates do you need?";
 // 1 day from today only when the client's own words say so (Ory, 28 Dec 2026: "until Sunday" was read as tomorrow).
 const saysOneDay = state => {
-  const texts = state.history.filter(h => h.role === "user").map(h => typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")).filter(t => !t.startsWith("["));
+  const texts = saidTexts(state).map(t => /\btoday\b/i.test(t) ? t : withoutPrice(t));
   if (texts.some(t => /\b(?:1|one|a|single|couple of) ?-?(?:full )?day\b(?! (?:before|after|or two))|\b24 ?(?:h|hours?|hrs?)\b|\btomorrow\b|\b(?:only|just) today\b|\btoday only\b|\u0e1e\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49|1 ?\u0e27\u0e31\u0e19|\u0e27\u0e31\u0e19\u0e40\u0e14\u0e35\u0e22\u0e27/i.test(t))) return true;
   const next = addDays(todayIso(), 1), day = +next.slice(8), name = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][new Date(next).getUTCDay()];
   return texts.some(t => new RegExp(`\\b${name}\\b|\\b0?${day}(?:st|nd|rd|th|[./-]|\\s|$)`, "i").test(t));
@@ -1144,7 +1149,7 @@ function unclearRange(state) {
 // Did the client give a return date or a length at all? The AI may not make one up.
 const LENGTH = /\d+\s*-?\s*(?:d\b|days?|nights?|weeks?|months?|h\b|hours?|hrs?)|\b(?:a|one|two|three|four|five|six|seven|eight|nine|ten|few|couple of|couple|half a)\s+(?:days?|nights?|weeks?|months?|year)|\b(?:week|month|weekend|day|night|fortnight)\b|\btomorrow\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|new year|christmas|[\u0e00-\u0e7f]/i;
 function endKnown(state, b) {
-  const day = +b.slice(8), said = saidTexts(state).join("\n"); if (LENGTH.test(said)) return true;
+  const day = +b.slice(8), all = saidTexts(state).join("\n"), said = /\btoday\b/i.test(all) ? all : withoutPrice(all); if (LENGTH.test(said)) return true;
   if (new RegExp(`(?<!\\d)0?${day}(?!\\d)`).test(said) && (said.match(/(?<!\d)\d{1,2}(?!\d)/g) || []).length > 1) return true;
   const rest = state.history.map(h => typeof h.content === "string" ? h.content : "").join("\n"); return rest.includes(b) || rest.includes(addDays(b, -1)) || rest.includes(`${day} ${dayMonth(b).split(" ")[1]}`);
 }
@@ -1170,6 +1175,11 @@ async function step(ctx, from, round) {
     if (placeFirst && lastData(state) && (isCommand(raw) ? /CHECK/.test(raw) : /^\s*CAR:/im.test(clientText(raw) || raw))) {
       await addLog(env, "place_first", raw.slice(0, 100));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: carsFree(lastData(state)) ? PLACE_FIRST : "[SYSTEM, not the client] That was not sent." + placeNote(state).trim() }], note);
+    }
+    if (!state.quote && (isCommand(raw) ? /CHECK/.test(raw) : /minimum|3 days|three days|\d\s?(?:thb|baht)/i.test(raw)) && priceOnly(state)) {
+      await addLog(env, "price_question", raw.slice(0, 100));
+      raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: DATES_FIRST }], note);
+      if (isCommand(raw) || /minimum/i.test(raw)) raw = "<msg>We need your dates to know which car we can offer you, because every date has different cars and different prices \ud83d\ude0a Which dates do you need?</msg>";
     }
     if (isCommand(raw) && /CHECK/.test(raw) && readChecks(raw).some(x => oneDayToday(x[0], x[1])) && !saysOneDay(state)) {
       await addLog(env, "one_day_stopped", raw.slice(0, 100));
