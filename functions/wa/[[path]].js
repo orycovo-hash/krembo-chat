@@ -554,6 +554,26 @@ function chunkText(t, max = 3500) {
 }
 const waFormat = t => t.replace(/\*\*(.+?)\*\*/g, "*$1*");
 // Sends one bot reply: text parts as text, "PHOTO: ..." lines as pictures, in order.
+// Owner, 28 Dec 2026: cars always go out from the cheapest to the most expensive. Sorted here, per rental period, not by the AI.
+// Returns null when there is text between two cars that are in the wrong order: then the message has to be written again.
+function sortCars(reply, quote) {
+  const L = reply.split("\n"), groups = [[]]; let q = quote;
+  L.forEach((l, i) => { const t = l.trim(), rl = t.match(RENTAL_LINE); if (rl) { q = findQuote(quote, rl[1], rl[2]); groups.push([]); return; } if (/^CAR:/i.test(t)) { const c = q && q.cars && q.cars[t.slice(4).split("|")[0].trim().toLowerCase()]; if (c) groups[groups.length - 1].push({ i, l, p: c.daily }); } });
+  for (const g of groups) {
+    const s = [...g].sort((a, b) => a.p - b.p); if (s.every((x, k) => x === g[k])) continue;
+    if (L.slice(g[0].i, g[g.length - 1].i).some(l => l.trim() && !/^(CAR:|\[NEXT\]$)/i.test(l.trim()))) return null;
+    g.forEach((x, k) => { L[x.i] = s[k].l; });
+  }
+  return L.join("\n");
+}
+// Where sending may stop when the client writes again: before a new car, and between a price and the text after it.
+function markParts(parts) {
+  parts.forEach((p, i) => {
+    if (p.image && !(parts[i - 1] || {}).image) { p.start = true; const t = parts.slice(i).find(x => x.text); p.car = ((t && t.text.match(/^(.+?), \d\d\.\d\d - \d\d\.\d\d \(/)) || [])[1]; }
+    const m = p.text && p.text.match(/^.+?, \d\d\.\d\d - \d\d\.\d\d \([\s\S]*?We don't accept credit cards(?:\n\nAvailable for your dates: [^\n]*)?(?=\n+\S)/); if (m) p.head = m[0];
+  });
+  return parts;
+}
 function buildParts(reply) {
   const parts = []; let buf = [];
   const flush = () => { const t = buf.join("\n").replace(/\n{3,}/g, "\n\n").trim(); if (t) parts.push({ text: t }); buf = []; };
@@ -585,6 +605,10 @@ async function deliver(ctx, to, parts) {
     // Cloudflare ends a call about 30 seconds after it was answered. Whatever may not fit any more goes to a fresh call, otherwise the last messages are lost.
     if (i > 0 && Date.now() - t0 > (p.doc || p.terms ? 10000 : 19000)) return await handOver(ctx, to, parts.slice(i));
     if ((p.image || p.doc) && await kvGet(env, `x:${to}`, null)) return await stopped(ctx, to, parts.slice(i));
+    if ((p.start || p.doc || p.terms || p.head) && (await waiting(env, to, await kvGet(env, `c:${to}`, null))).length) {
+      if (p.head) await sendWA(env, to, { type: "text", text: { body: waFormat(p.head), preview_url: false } });
+      return await hold(ctx, to, parts.slice(p.head ? i + 1 : i), p.head ? p.text.slice(p.head.length).trim() : "");
+    }
     if (p.image) {
       if (images >= IMG_PER_CALL) return await handOver(ctx, to, parts.slice(i));
       if (images === 0 && await teamTookOver(env, to)) return await finish(ctx, to);
@@ -618,10 +642,28 @@ async function stopped(ctx, to, rest) {
   const { env } = ctx; const state = await kvGet(env, `c:${to}`, null);
   if (state) {
     if (rest.some(p => p.doc || p.terms)) { state.termsSent = false; state.detailsSent = undefined; }
+    delete state.owed;
     state.history.push({ role: "user", content: "[The system stopped sending: the client wrote stop. The rest of the last message, with the photos, prices and texts at its end, was not sent.]" }, { role: "assistant", content: "<msg>👍</msg>" });
     await kvPut(env, `c:${to}`, state);
   }
   await addLog(env, "stopped_by_client", digits(to).slice(-4));
+  await finish(ctx, to);
+}
+// Owner, 28 Dec 2026: the client wrote again while cars were going out. Do not send the terms in the middle: read him first, and send them after the last car.
+async function hold(ctx, to, rest, tail) {
+  const { env } = ctx, state = await kvGet(env, `c:${to}`, null);
+  if (state) {
+    const cars = rest.map(p => p.car).filter(Boolean), terms = rest.some(p => p.doc || p.terms), details = rest.some(p => p.afterTerms);
+    const names = cars.map(c => c.toLowerCase());
+    state.shown = (state.shown || []).filter(k => !((state.newCars || []).includes(k) && names.includes(k.split("|")[2])));
+    state.seats = (state.seats || []).filter(c => !rest.some(p => p.image && p.image.endsWith(`/${c}.jpg`)));
+    if (terms) { state.termsSent = false; state.detailsSent = undefined; }
+    if (terms || details) state.owed = { terms, details };
+    const last = [...state.history].reverse().find(h => h.role === "assistant" && typeof h.content === "string");
+    if (last) last.content = last.content.replace(/\n\n\[The system has now sent[\s\S]*$/, "") + `\n\n[The client wrote again while this was being sent, so the system stopped. NOT sent: ${[...cars.map(c => "the " + c), tail && `"${tail.slice(0, 300)}"`, "the rest of this message"].filter(Boolean).join(", ")}. Read his new message first. If it changes what he needs, choose the cars again for him. If not, show the cars that were not sent. Do not repeat a car he already got.${terms || details ? " The system sends the terms itself after your next answer." : ""}]`;
+    await kvPut(env, `c:${to}`, state);
+  }
+  await addLog(env, "held", digits(to).slice(-4));
   await finish(ctx, to);
 }
 async function handOver(ctx, to, parts) {
@@ -1177,10 +1219,17 @@ async function step(ctx, from, round) {
         raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] That was not sent. ${bad.join(" ")} Write the whole message again without those CAR lines. If the client chose one of these cars, confirm it in words and go on with what is still missing. If he asked for something else, show a car he has not seen yet, or answer in words.` }], note);
       }
     }
+    // Cheapest car first, also when the AI wrote text between the cars.
+    if (!isCommand(raw) && state.quote && sortCars(clientText(raw) || "", state.quote) === null) {
+      await addLog(env, "order_retry", raw.slice(0, 200));
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The cars must go from the cheapest to the most expensive daily price. Write the whole message again with the same cars in that order, and keep each sentence with the car it belongs to." }], note);
+      if (!isCommand(again) && /^\s*CAR:/im.test(clientText(again) || "")) raw = again;
+    }
     // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
     if (!isCommand(raw)) reply = dropIsland(dropCars(reply, state), state.quote);
+    if (!isCommand(raw) && state.quote) reply = sortCars(reply, state.quote) ?? reply;
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
     reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").replace(/^\s*TEAM:.*$/gm, "").trim();
@@ -1221,23 +1270,25 @@ async function step(ctx, from, round) {
     reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || reply;
     const lastUser = [...state.history].reverse().find(h => h.role === "user" && typeof h.content === "string" && !h.content.startsWith("["));
     const askedAgain = !!lastUser && /terms|conditions|t&c|t & c/i.test(lastUser.content);
-    const sendTerms = wantsTerms && (!state.termsSent || askedAgain);
+    const owed = !blocked && reply !== SORRY && state.owed && (/^\s*CAR:/im.test(reply) || ((state.shown || []).length && !/fully booked/i.test(reply))) ? state.owed : {};   // held back earlier because the client wrote in the middle
+    const sendTerms = (wantsTerms && (!state.termsSent || askedAgain)) || !!owed.terms;
     if (wantsTerms && !sendTerms) reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "👍";
     // Owner's rule: "please read our terms" and the list of details go out only together with cars and prices. A client who only asks for the terms gets the terms and the insurance note.
     const withCars = /^\s*(CAR|PHOTO):/im.test(reply);
     if (state.quote && !state.pickupSaid && /^\s*CAR:/im.test(reply)) { reply = addPickup(reply); state.pickupSaid = true; }   // Owner, 25 Dec 2026: said once, just before the first cars
-    const sendDetails = withCars && !blocked && (sendTerms || (state.termsSent && state.detailsSent === false));
+    const sendDetails = withCars && !blocked && (sendTerms || (state.termsSent && state.detailsSent === false)) || !!owed.details;
+    if (sendTerms || sendDetails || blocked) delete state.owed;
     if (sendTerms || sendDetails) state.detailsSent = sendDetails || state.detailsSent === true;
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
     if (placeFirst && /thong ?sala|\bpier\b/i.test(reply)) state.pierAsked = true;
     reply = dropSeats(reply, state);
-    rememberCars(reply, state);
+    const before = state.shown || []; rememberCars(reply, state); state.newCars = (state.shown || []).filter(k => !before.includes(k));
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
     if (await teamTookOver(env, from)) return await finish(ctx, from);
     if (help || reply === SORRY) ctx.waitUntil(tellTeam(env, from, help || "Something went wrong, he was told that the team will reply."));
     if (bookNow) await nextJob(ctx, "book", { from });
-    const parts = buildParts(expandReply(reply, state.quote));
+    const parts = markParts(buildParts(expandReply(reply, state.quote)));
     if (sendTerms) parts.push(TERMS_AS_FILE ? { doc: TERMS_PDF } : { text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT });
     if (sendDetails) parts.push({ text: READ_TERMS_TEXT, afterTerms: true }, { text: DETAILS_TEXT });
     if (parts.some(p => p.image) || parts.length > 4) await handOver(ctx, from, parts); else await deliver(ctx, from, parts);
