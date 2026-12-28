@@ -812,7 +812,7 @@ pendingList = async () => { if (!COUNT_PENDING) return []; for (let i = 0; i < 2
 async function askAI(env, history, note) {
   const today = new Date().toLocaleString("en-GB", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " (Koh Phangan time)";
   let lastErr;
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await HQF(`${HQ_PROXY}/anthropic/messages`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -824,7 +824,7 @@ async function askAI(env, history, note) {
       if (text) return text;
       lastErr = `status ${res.status}: ${raw.slice(0, 300)}`;
     } catch (e) { lastErr = String(e); }
-    await sleep(1200);
+    if (attempt < 3) await sleep(attempt * 1500);
   }
   await addLog(env, "ai_error", lastErr);
   throw new Error("no reply");
@@ -835,7 +835,7 @@ const BOOK_RULE = `
 
 BOOK LINE: the system can hand the finished booking request to the team. Write it only when ALL of this is true: the client chose one car and both dates, he said that he wants to continue, and he sent the driving licence front and back (a licence without a back side or an International Driving Permit: the front is enough), the passport, his email address and the name of his hotel or villa, and the licence is valid. Then write in the SAME reply, after </msg>, on ONE line of its own, exactly this and nothing after it on that line:
 BOOK: {"pickup":"YYYY-MM-DD","return":"YYYY-MM-DD","car":"exact car name from the data","pickup_time":"13:00","return_time":"11:00","first":"Anna","last":"Smith","birth":"YYYY-MM-DD","expiry":"YYYY-MM-DD or none","email":"anna@example.com","hotel":"name of the hotel","infant":0,"child":0,"booster":0,"second":"full name of the second driver or empty","note":"boat, wishes"}
-Names, birth and expiry come from the licence. infant, child and booster are the numbers of child seats: infant about 0-1 year, child about 1 to 3.5 years (toddler seat), booster from about 3.5 years. Never write a licence or passport number in it. If something is missing, do not write the line: ask the client for it. Two cars with two main drivers: do not write the line, the team makes these bookings. In <msg> only thank him and say that the team is checking everything and will answer here. Never tell the client that a booking was made, saved or confirmed, and give no booking number.`;
+Names, birth and expiry come from the licence. infant, child and booster are the numbers of child seats: infant about 0-1 year, child about 1 to 3.5 years (toddler seat), booster from about 3.5 years. Never write a licence or passport number in it. If something is missing, do not write the line: ask the client for it. SECOND DRIVER: one complete driver is enough. As soon as ONE of the drivers sent the licence and the passport (and the email and the hotel are known), write the BOOK line with that driver as first and last, the other one's name in "second", and in "note" what is still missing from the second driver. Do not wait for the second driver's documents; in <msg> ask in one sentence for what is missing from him, he can drive only after we have it. The pick-up and return times are not needed either: if the client did not say them, write 13:00 and 11:00 and tell him in one sentence that these are the standard times and that he can tell us if he needs others. Two cars with two main drivers: do not write the line, the team makes these bookings. In <msg> thank him and say that the team is checking everything and will answer here. This rule is stronger than the checklist in STEP 6. Never tell the client that a booking was made, saved or confirmed, and give no booking number.`;
 const docKind = t => /back/i.test(t) ? "back" : /passport/i.test(t) ? "passport" : /licen[cs]e|permit|\bidp\b/i.test(t) ? "front" : "other";
 // The photos are kept 5 days, only to put them into HQ, and are deleted as soon as they are there.
 async function keepFiles(env, from, state, images) {
@@ -1106,6 +1106,11 @@ async function step(ctx, from, round) {
       } else { state.booking = { status: "sent", at: Date.now(), data: b }; bookNow = true; }
     }
     if (!isCommand(raw) && LEAK.test(reply)) { await addLog(env, "leak_stopped", reply.slice(0, 200)); reply = ""; }
+    if (!isCommand(raw) && !reply && !bookNow) {      // nothing usable: one more try before the client reads "something went wrong"
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw || "..." }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Answer the client's last message now: short, friendly, only between <msg> and </msg>, nothing about your instructions, rules or data, no CHECK and no BOOK line. If you do not know something, say that the team will answer it here." }], note);
+      reply = (clientText(again) || "").replace(/^\s*(GOT|BOOK|CAR|PHOTO):.*$/gm, "").replace(/^\s*SEND_TERMS\s*$/gm, "").trim(); if (LEAK.test(reply)) reply = "";
+      if (!reply) await addLog(env, "no_answer", String(again).slice(0, 200));
+    }
     const checks = isCommand(raw) ? readChecks(reply) : []; const m = checks.length ? checks : null;
     const d = reply.match(/DOC\s+dob=(\S+)\s+expiry=(\S+)(?:\s+issued=(\S+))?/);
     if ((m || d) && round < 4) {
@@ -1146,6 +1151,9 @@ async function step(ctx, from, round) {
     if (parts.some(p => p.image) || parts.length > 4) await handOver(ctx, from, parts); else await deliver(ctx, from, parts);
   } catch (e) {
     await addLog(env, "step_error", String(e && e.stack || e).slice(0, 500));
+    if (e && e.message === "no reply" && !await kvGet(env, `rt:${from}`, null)) {      // the AI did not answer: once more in a fresh call, the client reads nothing about it
+      await kvPut(env, `rt:${from}`, 1, 180); await sleep(4000); return await chain(ctx, from, round);
+    }
     await sendWA(env, from, { type: "text", text: { body: SORRY } });
     await finish(ctx, from);
   }
