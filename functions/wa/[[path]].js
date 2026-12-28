@@ -1135,7 +1135,8 @@ const MONTH_WORD = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\
 function unclearRange(state) {
   const t = saidTexts(state).slice(-1)[0] || ""; if (MONTH_WORD.test(t) || /\d{1,2}\s?[./]\s?\d{1,2}/.test(t)) return null;
   const all = [...t.matchAll(/(?<![\d+./:-])(\d{1,2})\s?[-\u2013\u2014]\s?(\d{1,2})(?![\d./:-])(?!\s*(?:people|persons?|pers|ppl|pax|adults?|kids|child|days?|nights?|weeks?|months?|years?|yo\b|y\.?o|hours?|hrs?|am\b|pm\b|seat|thb|baht|k\b|cars?|suitcase|bags?))/gi)];
-  if (all.length !== 1) return null;
+  if (!all.length) all.push(...t.matchAll(/\b(?:from|between)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:to|till?|until|and)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?(?![\d./:-])(?!\s*(?:people|days?|nights?|weeks?|months?|am\b|pm\b))/gi));
+  if (!all.length || new Set(all.map(x => `${+x[1]}-${+x[2]}`)).size > 1) return null;      // the same range written twice is one range
   const a = +all[0][1], b = +all[0][2]; if (a < 1 || a > 31 || b < 1 || b > 12) return null;
   const next = (day, from) => { for (let i = 0; i < 70; i++) { const d = addDays(from, i); if (+d.slice(8) === day) return d; } return null; };
   const start = next(a, todayIso()), end = start && next(b, addDays(start, 1)); return end ? [start, end] : null;
