@@ -420,6 +420,18 @@ function buildQuote(data, pickIso, retIso) {
 }
 const money = n => n.toLocaleString("en-US");
 const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+// Owner, 28 Dec 2026: cars always go out from the cheapest to the most expensive. Sorted here, per rental period, not by the AI.
+// Returns null when there is text between two cars that are in the wrong order: then the message has to be written again.
+function sortCars(reply, quote) {
+  const L = reply.split("\n"), groups = [[]]; let q = quote;
+  L.forEach((l, i) => { const t = l.trim(), rl = t.match(RENTAL_LINE); if (rl) { q = findQuote(quote, rl[1], rl[2]); groups.push([]); return; } if (/^CAR:/i.test(t)) { const c = q && q.cars && q.cars[t.slice(4).split("|")[0].trim().toLowerCase()]; if (c) groups[groups.length - 1].push({ i, l, p: c.daily }); } });
+  for (const g of groups) {
+    const s = [...g].sort((a, b) => a.p - b.p); if (s.every((x, k) => x === g[k])) continue;
+    if (L.slice(g[0].i, g[g.length - 1].i).some(l => l.trim() && !/^(CAR:|\[NEXT\]$)/i.test(l.trim()))) return null;
+    g.forEach((x, k) => { L[x.i] = s[k].l; });
+  }
+  return L.join("\n");
+}
 const RENTAL_LINE = /^RENTAL:\s*(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})\s*$/i; const dayMonth = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long" }); }; const rentalDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000); const findQuote = (q, a, b) => (q ? [q, ...(q.all || [])] : []).find(x => x.pickIso === a && x.retIso === b) || null; const fillDates = (t, q) => t.split("[PICKUP_DATE]").join(q ? longDate(q.pickIso) : "your pick-up date").split("[RETURN_DATE]").join(q ? longDate(q.retIso) : "your return date").split("[DAYS]").join(q && q.days ? String(q.days) : ""); const readChecks = t => { const seen = new Set(); return [...String(t).matchAll(/CHECK\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/g)].map(m => fixDates(m[1], m[2])).filter(x => !seen.has(x.join()) && seen.add(x.join())).slice(0, 4); }; const joinQuotes = (list, old) => { const good = list.filter(Boolean); if (!good.length) return null; const all = [...good, ...(old ? [old, ...(old.all || [])] : [])].map(({ all, multi, ...x }) => x).filter((x, i, arr) => arr.findIndex(y => y.pickIso === x.pickIso && y.retIso === x.retIso) === i).slice(0, 6); return { ...all[0], all, multi: list.length > 1 }; }; const missingRental = (reply, q) => { if (!q || !q.multi) return false; const lines = reply.split("\n").map(l => l.trim()); const car = lines.findIndex(l => /^CAR:/i.test(l)); const first = lines.findIndex(l => RENTAL_LINE.test(l)); return car >= 0 && (first < 0 || first > car || lines.some(l => { const r = l.match(RENTAL_LINE); return r && !findQuote(q, r[1], r[2]); })); }; const MANY_NOTE = "\n[There is more than one rental period. Show each period separately, with its own RENTAL line before its CAR lines. Never join the periods into one rental.]"; const RENTAL_RETRY = "[SYSTEM, not the client] That was not sent. There is more than one rental period, so every period needs its own line  RENTAL: YYYY-MM-DD YYYY-MM-DD  directly before its CAR lines, with exactly the dates you checked. Write the whole message again."; function expandReply(reply, q) {
   // Safety net: the bot must never send payment links or bank details. Any such line is removed.
   reply = reply.split("\n").filter(l => !/wise\.com|stripe\.com|tbank|\+7\s*\(?993|^\s*GOT:/i.test(l)).join("\n");
@@ -662,7 +674,7 @@ function MessageBody({ text }) {
           if (quoteRef.current && !history.current.some(h => h.role === "assistant" && typeof h.content === "string" && h.content.includes(PICKUP_NOTE))) reply = addPickup(reply);
           // The AI's own words go into the history; the client sees the version with exact prices and dates filled in.
           history.current.push({ role: "assistant", content: sendTerms ? reply + "\n\n[The system has now sent the client: the full Terms and Conditions, the insurance note" + (withCars ? ", the 'please read (especially No.4)' note, and the list of details needed to continue.]" : ".]") : reply });
-          reply = expandReply(reply, quoteRef.current);
+          reply = expandReply(sortCars(reply, quoteRef.current) ?? reply, quoteRef.current);
           setLoading(false);
           typeMessage(reply, new Date());
           const typingMs = reply.split(" ").length * 40 + 100;
