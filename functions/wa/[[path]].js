@@ -142,8 +142,8 @@ CHECK YYYY-MM-DD YYYY-MM-DD
 DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return later than 11:00 on the last day = new day = extra charge. Catch this proactively always.
 
 MINIMUM RENTAL:
-- The minimum rental is 3 days, all year. Never offer, price or promise 1 or 2 days yourself. Only the team can make an exception.
-- If the client asks for less than 3 days: do the CHECK for his dates first. If the data says FULLY BOOKED: say that we are fully booked for these dates and do not mention the team. Otherwise say kindly that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Then stop. Do NOT offer or suggest 3 days instead, do NOT ask if they want 3 days, and do NOT show any car or price. Only if the CLIENT himself then says that he wants 3 days or more, do a CHECK for those dates. If a client shortens a longer rental to less than 3 days, say the same. Say it once; after that just tell them the team will reply here.
+- The minimum rental is 3 days, all year. Never offer, price or promise 1 or 2 days yourself. Only the team can make an exception. ONE EXCEPTION THAT IS ALREADY ALLOWED: 1 day starting TODAY, from pier to pier. Only when the CLIENT himself asks for 1 day (or 24 hours, or "today until tomorrow") from today: send CHECK today tomorrow and follow the data. Never offer or mention 1 day yourself, also not when we are fully booked for his dates, and never guess 1 day when he did not say how long.
+- If the client asks for less than 3 days (other than 1 day from today): do the CHECK for his dates first. If the data says FULLY BOOKED: say that we are fully booked for these dates and do not mention the team. Otherwise say kindly that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Then stop. Do NOT offer or suggest 3 days instead, do NOT ask if they want 3 days, and do NOT show any car or price. Only if the CLIENT himself then says that he wants 3 days or more, do a CHECK for those dates. If a client shortens a longer rental to less than 3 days, say the same. Say it once; after that just tell them the team will reply here.
 
 GAP RULE (internal, never explain it to the client):
 - Back-to-back bookings (next rental starts right as the last one ends) are ideal.
@@ -221,7 +221,7 @@ STEP 7 PAYMENT AND CONFIRMATION (done by the team, NEVER by you):
 - If the client says they already paid or asks you to confirm the booking, say the team will confirm it here.
 
 ESCALATE TO THE TEAM (say "Let me check with the team 🙏"): gap check before booking fee, high-season exceptions, early pickup before 13:00, low-season delivery requests, short rentals, electronic licences, dates on a season edge, any special request, questions about company papers. NOT for discounts: if the client asks for a discount, a better price or a cheaper deal, never say that the team will decide or check. Say kindly "We don't change prices 🙏". If a cheaper car is free for the dates, you may show it; never show a car that is booked.
-Never connect the client to the owner or manager directly. If asked: "I'm here to help! 😊"
+OTHER COMPANIES: if the client asks you to recommend another rental company, or where else he can rent, say only, friendly and short: we don't know how other companies work, so we can't recommend one, and it is best to search on Google 🙏. Never name another company. This is not a question for the team.  Never connect the client to the owner or manager directly. If asked: "I'm here to help! 😊"
 HQ API: When [HQ AVAILABILITY DATA] appears, use real vehicles and prices. Never invent prices.`;
 
     const GREETING = `Thank you for contacting Krembo Rent!
@@ -261,7 +261,7 @@ To assist you better, please provide the following information:
     // Gap check. HQ is asked the same question for a longer period: starting 1 day earlier, and starting 7 (or 3) days earlier.
     // A car fits if it is also free for the whole gap before pickup, or if its previous rental ends right at pickup (back to back).
     // The time on Koh Phangan right now, whatever time zone the client's phone is in.
-    const closedNow = () => { const t = new Date(Date.now() + 7 * 3600000); return t.getUTCHours() * 60 + t.getUTCMinutes() >= 17 * 60 + 30; }; const todayIso = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const CLOSED_DATA = "[HQ AVAILABILITY DATA]\nWE ARE CLOSED FOR TODAY (open 07:30-17:30). There is no car for today any more, so no car is listed. Do NOT show any car or price now and do NOT ask about the island or a ferry. Tell the client, short and friendly: we are closed for today, we are open every day 07:30-17:30, and the first possible pick-up is tomorrow from 13:00 at Thong Sala Pier. Then ask one question: would they like to see the cars that start tomorrow? If they say yes, do a new CHECK that starts tomorrow: keep the same number of days if they gave a number of days, or the same return date if they gave a date.\n[END HQ DATA]"; const MIN_DAYS = 3; const tooShort = (p, q) => Math.round((Date.parse(q) - Date.parse(p)) / 86400000) < MIN_DAYS; const SHORT_DATA = "[HQ AVAILABILITY DATA]\nTOO SHORT: our minimum rental is 3 days. No car is listed. Do NOT show any car or price and do NOT offer 3 days instead. Tell the client, short and friendly, that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Ask nothing else. Do a new CHECK only if the client himself then asks for 3 days or more.\n[END HQ DATA]"; const SHORT_FULL = "[HQ AVAILABILITY DATA]\nFULLY BOOKED for these dates (and shorter than 3 days). No car is listed. Tell the client, short and friendly, that we are fully booked for these dates. Do NOT say that the team will check or get back to them, and do not offer an exception. Then ask only if other dates are possible.\n[END HQ DATA]"; const shortData = async (pick, retIso) => { const d = await fetchHQAvailability(pick.iso, retIso); if (!d) return SHORT_DATA; const g = await fetchGapInfo(pick, retIso, d), q = qtyByClass(d); return Object.keys(q).some(n => q[n] > 0 && (!g || !(n in g) || g[n])) ? SHORT_DATA : SHORT_FULL; }; const closedData = (p, q) => tooShort(p, q) ? SHORT_DATA.replace("Ask nothing else.", "Also say that we are closed for today (open 07:30-17:30), so the first possible pick-up is tomorrow from 13:00. Ask nothing else.").replace("TOO SHORT:", "WE ARE CLOSED FOR TODAY. TOO SHORT:") : CLOSED_DATA; const hoursNote = () => closedNow() ? "\nWE ARE CLOSED NOW (after 17:30). Nothing can start today. If the client wants a car now, today or tonight, tell them we are closed for today and that the first pick-up is tomorrow from 13:00. The team answers again from 07:30 tomorrow." : ""; const startNote = p => { const n = Math.round((Date.parse(p) - Date.parse(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) / 86400000); return n === 0 ? " (starts TODAY)" : n === 1 ? " (starts TOMORROW)" : ` (starts in ${n} days: NOT today and NOT tomorrow, so do not ask if they are already on the island)`; }; const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
+    const closedNow = () => { const t = new Date(Date.now() + 7 * 3600000); return t.getUTCHours() * 60 + t.getUTCMinutes() >= 17 * 60 + 30; }; const todayIso = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const CLOSED_DATA = "[HQ AVAILABILITY DATA]\nWE ARE CLOSED FOR TODAY (open 07:30-17:30). There is no car for today any more, so no car is listed. Do NOT show any car or price now and do NOT ask about the island or a ferry. Tell the client, short and friendly: we are closed for today, we are open every day 07:30-17:30, and the first possible pick-up is tomorrow from 13:00 at Thong Sala Pier. Then ask one question: would they like to see the cars that start tomorrow? If they say yes, do a new CHECK that starts tomorrow: keep the same number of days if they gave a number of days, or the same return date if they gave a date.\n[END HQ DATA]"; const MIN_DAYS = 3; const tooShort = (p, q) => Math.round((Date.parse(q) - Date.parse(p)) / 86400000) < MIN_DAYS && !oneDayToday(p, q); const oneDayToday = (p, q) => p === todayIso() && Math.round((Date.parse(q) - Date.parse(p)) / 86400000) === 1; const oneDayNote = (p, q) => oneDayToday(p, q) ? "\nONE-DAY RENTAL FROM TODAY: allowed, because the client himself asked for it. Do not speak about a minimum of 3 days. Show the free cars with the price for 1 day as usual. Pick-up today and return tomorrow until 11:00, both ONLY at Thong Sala Pier: if he wants delivery or another place, 1 day is not possible." : ""; const SHORT_DATA = "[HQ AVAILABILITY DATA]\nTOO SHORT: our minimum rental is 3 days. No car is listed. Do NOT show any car or price and do NOT offer 3 days instead. Tell the client, short and friendly, that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Ask nothing else. Do a new CHECK only if the client himself then asks for 3 days or more.\n[END HQ DATA]"; const SHORT_FULL = "[HQ AVAILABILITY DATA]\nFULLY BOOKED for these dates (and shorter than 3 days). No car is listed. Tell the client, short and friendly, that we are fully booked for these dates. Do NOT say that the team will check or get back to them, and do not offer an exception. Then ask only if other dates are possible.\n[END HQ DATA]"; const shortData = async (pick, retIso) => { const d = await fetchHQAvailability(pick.iso, retIso); if (!d) return SHORT_DATA; const g = await fetchGapInfo(pick, retIso, d), q = qtyByClass(d); return Object.keys(q).some(n => q[n] > 0 && (!g || !(n in g) || g[n])) ? SHORT_DATA : SHORT_FULL; }; const closedData = (p, q) => tooShort(p, q) ? SHORT_DATA.replace("Ask nothing else.", "Also say that we are closed for today (open 07:30-17:30), so the first possible pick-up is tomorrow from 13:00. Ask nothing else.").replace("TOO SHORT:", "WE ARE CLOSED FOR TODAY. TOO SHORT:") : CLOSED_DATA; const hoursNote = () => closedNow() ? "\nWE ARE CLOSED NOW (after 17:30). Nothing can start today. If the client wants a car now, today or tonight, tell them we are closed for today and that the first pick-up is tomorrow from 13:00. The team answers again from 07:30 tomorrow." : ""; const startNote = p => { const n = Math.round((Date.parse(p) - Date.parse(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) / 86400000); return n === 0 ? " (starts TODAY)" : n === 1 ? " (starts TOMORROW)" : ` (starts in ${n} days: NOT today and NOT tomorrow, so do not ask if they are already on the island)`; }; const fixDates = (p, r) => { const now = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); const up = s => (+s.slice(0, 4) + 1) + s.slice(4); let n = 0; if (p < now && (Date.parse(now) - Date.parse(p)) < 32 * 86400000) return [p, r]; while (p < now && n++ < 9) { p = up(p); r = up(r); } while (r < p && n++ < 9) r = up(r); return [p, r]; }; const islandNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bangkok" }));
     const HOLD_UNTIL_HOUR = 16;   // a car that is free today is kept for today's clients until 16:00
 
     async function fetchGapInfo(pick, returnIso, baseData) {
@@ -653,7 +653,9 @@ async function isRegistered(env, num) {
   let list = null; try { list = await env.BOT_KV.get("registered"); } catch { return true; }
   return !!list && (" " + list + " ").includes(" " + await fingerprint(env, num) + " ");
 }
-const isOn = async env => ((await kvGet(env, "mode", {})).until || 0) > Date.now();
+// Switched on by Ory's word on 28 Dec 2026 for the day, until 08:00 the next morning. "bot off" still stops it.
+const DAY_ON = [Date.parse("2026-12-28T01:00:00Z"), Date.parse("2026-12-29T01:00:00Z")];
+const isOn = async env => { const m = await kvGet(env, "mode", {}), t = Date.now(); return (m.until || 0) > t || (t >= DAY_ON[0] && t < DAY_ON[1] && !((m.offAt || 0) >= DAY_ON[0])); };
 // Next 08:00 on the island (UTC+7 = 01:00 UTC).
 function nextMorning(now = Date.now()) { const d = new Date(now); d.setUTCHours(1, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); }
 // Numbers as people type them: "+66 6-2409-9221" and "062 409 9221" are the same phone.
@@ -678,7 +680,7 @@ async function command(env, from, text, owner) {
   }
   if (hasNum) return false;
   if (verb === "on" || verb === "start") { await kvPut(env, "mode", { until: nextMorning() }); await say("Bot is ON until 08:00 ✅ It answers new clients only. Send \"bot off\" to stop it."); return true; }
-  if (verb === "off" || verb === "stop") { await kvPut(env, "mode", { until: 0 }); await say("Bot is OFF ✅"); return true; }
+  if (verb === "off" || verb === "stop") { await kvPut(env, "mode", { until: 0, offAt: Date.now() }); await say("Bot is OFF ✅"); return true; }
   if (verb === "status") { await say((await isOn(env)) ? "Bot is ON until 08:00." : "Bot is OFF."); return true; }
   return false;
 }
@@ -701,7 +703,7 @@ function dayNote() {
   const d = n => new Date(Date.now() + 7 * 3600000 + n * 86400000);
   const f = x => `${x.toISOString().slice(0, 10)} (${x.toLocaleString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })})`;
   return `\nTODAY = ${f(d(0))}. TOMORROW = ${f(d(1))}. A rental that starts on ${f(d(2))} or later does NOT start tomorrow.` +
-    "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.\nWhen the client sent a photo or a PDF in his last message, also write on its own line after </msg> what it is, one line per document, starting with its file number, for example: GOT: file 1, licence front, Anna Smith   or   GOT: file 2, licence back, Anna Smith   or   GOT: file 3, passport, Anna Smith. Without any other numbers or dates. The client never sees GOT lines." + BOOK_RULE;
+    "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.\nWhen the client sent a photo or a PDF in his last message, also write on its own line after </msg> what it is, one line per document, starting with its file number, for example: GOT: file 1, licence front, Anna Smith   or   GOT: file 2, licence back, Anna Smith   or   GOT: file 3, passport, Anna Smith. Without any other numbers or dates. The client never sees GOT lines." + BOOK_RULE + TEAM_RULE;
 }
 const LEAK = /\b(the instructions?|instruction says|the client (asked|has|wants|is|said|specifically)|step \d|let me ask|before i show|i (need|should|have) to (know|check|ask|show|note)|according to (my|the) (rules|data)|HQ (availability )?data)\b|(^|\n|[.!?]\s)\s*wait\s*[—–-]|\b(is|are|was|were|isn't|aren't) (not |n't )?in the data\b|\b(the|my) data\b|let me (check|think|see)\b|\bactually, (looking|the|i)\b|let me (work with|re-?check|correct|look at) (what|the|that|this)/i;
 function clientText(raw) {
@@ -846,6 +848,23 @@ const BOOK_RULE = `
 BOOK LINE: the system can hand the finished booking request to the team. Write it only when ALL of this is true: the client chose one car and both dates, he said that he wants to continue, and he sent the driving licence front and back (a licence without a back side or an International Driving Permit: the front is enough), the passport, his email address and the name of his hotel or villa, and the licence is valid. Then write in the SAME reply, after </msg>, on ONE line of its own, exactly this and nothing after it on that line:
 BOOK: {"pickup":"YYYY-MM-DD","return":"YYYY-MM-DD","car":"exact car name from the data","pickup_time":"13:00","return_time":"11:00","first":"Anna","last":"Smith","birth":"YYYY-MM-DD","expiry":"YYYY-MM-DD or none","email":"anna@example.com","hotel":"name of the hotel","infant":0,"child":0,"booster":0,"second":"full name of the second driver or empty","note":"boat, wishes"}
 Names, birth and expiry come from the licence. infant, child and booster are the numbers of child seats: infant about 0-1 year, child about 1 to 3.5 years (toddler seat), booster from about 3.5 years. Never write a licence or passport number in it. If something is missing, do not write the line: ask the client for it. SECOND DRIVER: one complete driver is enough. As soon as ONE of the drivers sent the licence and the passport (and the email and the hotel are known), write the BOOK line with that driver as first and last, the other one's name in "second", and in "note" what is still missing from the second driver. Do not wait for the second driver's documents; in <msg> ask in one sentence for what is missing from him, he can drive only after we have it. The pick-up and return times are not needed either: if the client did not say them, write 13:00 and 11:00 and tell him in one sentence that these are the standard times and that he can tell us if he needs others. Two cars with two main drivers: do not write the line, the team makes these bookings. In <msg> thank him and say that the team is checking everything and will answer here. This rule is stronger than the checklist in STEP 6. Never tell the client that a booking was made, saved or confirmed, and give no booking number.`;
+// Ory, 28 Dec 2026: not sure = the team answers, and the bot tells the team by a text to our own number.
+const TEAM_RULE = `
+
+NOT SURE: never guess. If you are not sure of an answer, if the client asks something that is not in your instructions or data, if he is angry, if he asks for a person, or if you write that the team will check or answer something, write in <msg> only one short sentence such as "The team will reply to you here shortly 🙏" (and answer the part you do know), and write in the SAME reply, after </msg>, on ONE line of its own:
+TEAM: what the client needs, in a few words
+The client never sees this line, the team gets it as a text. Do not write it for payment details after a finished booking request or for things that you answered yourself.`;
+async function tellTeam(env, from, why) {
+  try {
+    if (await kvGet(env, `tt:${from}`, null)) return;                 // one text per client in 15 minutes
+    await kvPut(env, `tt:${from}`, 1, 900);
+    const body = `🤖 The bot needs help in the chat of +${digits(from)}\n${String(why || "").replace(/\d{6,}/g, "").trim().slice(0, 200)}`;
+    const id = await sendWA(env, BUSINESS_NUMBER, { type: "text", text: { body } });
+    const st = id ? await waitSent(env, id, 8000) : "failed";
+    await addLog(env, "team_text", { own: id ? st : "refused", to: digits(from).slice(-4) });
+    if (st === "failed") await sendWA(env, "+" + digits(String(env.ALLOW).split(",")[0]), { type: "text", text: { body } });   // WhatsApp refused our own number: Ory gets it
+  } catch (e) { await addLog(env, "team_text_error", String(e).slice(0, 200)); }
+}
 const docKind = t => /back/i.test(t) ? "back" : /passport/i.test(t) ? "passport" : /licen[cs]e|permit|\bidp\b/i.test(t) ? "front" : "other";
 // The photos are kept 5 days, only to put them into HQ, and are deleted as soon as they are there.
 async function keepFiles(env, from, state, images) {
@@ -1053,7 +1072,7 @@ async function loadHQ(state, pickIso, retIso) {
     if (!hqData) return NO;
     const gapInfo = await fetchGapInfo(pick, retIso, hqData);
     state.quote = buildQuote(hqData, pickIso, retIso);
-    return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}`);
+    return (formatHQData(hqData, gapInfo) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}${oneDayNote(pickIso, retIso)}`);
   } catch (e) { return NO; }
 }
 
@@ -1109,7 +1128,8 @@ async function step(ctx, from, round) {
     if (!isCommand(raw)) reply = dropIsland(dropCars(reply, state), state.quote);
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
-    reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").trim();
+    reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").replace(/^\s*TEAM:.*$/gm, "").trim();
+    const help = !isCommand(raw) && (raw.match(/^\s*TEAM:\s*(.+)$/m) || [])[1];
     // The client sent everything: the booking request goes to HQ as Pending. Something missing or wrong: the AI asks the client for it instead.
     if (!isCommand(raw) && /^\s*BOOK:/m.test(raw) && !state.booking && !online) {
       const b = readBooking(raw), wrong = await bookingProblems(b, state);
@@ -1160,6 +1180,7 @@ async function step(ctx, from, round) {
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
     if (await teamTookOver(env, from)) return await finish(ctx, from);
+    if (help || reply === SORRY) ctx.waitUntil(tellTeam(env, from, help || "Something went wrong, he was told that the team will reply."));
     if (bookNow) await nextJob(ctx, "book", { from });
     const parts = buildParts(expandReply(reply, state.quote));
     if (sendTerms) parts.push(TERMS_AS_FILE ? { doc: TERMS_PDF } : { text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT });
@@ -1171,6 +1192,7 @@ async function step(ctx, from, round) {
       await kvPut(env, `rt:${from}`, 1, 180); await sleep(4000); return await chain(ctx, from, round);
     }
     await sendWA(env, from, { type: "text", text: { body: SORRY } });
+    ctx.waitUntil(tellTeam(env, from, "Something went wrong, he was told that the team will reply."));
     await finish(ctx, from);
   }
 }
