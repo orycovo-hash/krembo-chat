@@ -1230,7 +1230,16 @@ const DURATION = /\d+\s*-?\s*(?:d\b|days?|nights?|weeks?|months?|h\b|hours?|hrs?
 const DAY_WORD = "(?:today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|new years?(?: eve| day)?|christmas)";
 const UNTIL_DAY = new RegExp(`\\b(?:un?till?|till?|to|through|thru|return(?:ing)?(?: it| the car)?|back|leav(?:e|ing))\\s+(?:it\\s+|on\\s+|by\\s+|the\\s+|next\\s+|this\\s+)*${DAY_WORD}`, "i");
 const ASKS_DATE = /which dates?|what dates?|until (?:when|which)|return date|(?:need|bring|return) the car(?: back)?\b[^?]*\?/i;
+// Two dates or a range in his words: the end is known, whatever return day was worked out from it ("29.12-31.12 included" = back on 1 January; 29 Dec 2026).
+const COUNTS = /\d+(?:\s?[-+]\s?\d+)?\s*-?\s*(?:people|pepole|persons?|pers|ppl|pax|passengers|adults?|kids?|child(?:ren)?|bab(?:y|ies)|friends|of us|seats?|seater|suitcases?|bags?|years?|yo\b|y\/o|cars?)|\b\d{1,2}[:.]\d{2}\s*(?:am|pm)|\b\d{1,2}:\d{2}\b|\b\d{1,2}\s?(?:am|pm)\b/gi;
+const RANGE = /(?<![\d:])\d{1,2}(?:\s?[./]\s?\d{1,2}(?:\s?[./]\s?\d{2,4})?)?(?:st|nd|rd|th)?(?:\s*(?:of\s+)?[a-z]{3,9})?\s*(?:-|\u2013|\u2014|\bto\b|\bun?till?\b|\btill?\b|\bthrough\b)\s*(?:the\s+)?\d{1,2}(?!\d|:)/i;
+function twoDates(state) {
+  const t = withoutPrice(saidTexts(state).join("\n")).replace(COUNTS, " ");
+  return RANGE.test(t) || new Set((t.match(ONE_DATE) || []).map(x => x.toLowerCase().replace(/\s+/g, ""))).size > 1;
+}
+const askedEnd = state => { const i = state.history.findIndex(h => h.role === "assistant" && typeof h.content === "string" && /until which date/i.test(h.content)); return i >= 0 && state.history.slice(i + 1).some(h => h.role === "user" && !(typeof h.content === "string" && h.content.startsWith("["))); };
 function endKnown(state, b) {
+  if (twoDates(state) || askedEnd(state)) return true;      // never ask the same question twice
   const day = +b.slice(8), all = saidTexts(state).join("\n"), said = (/\btoday\b/i.test(all) ? all : withoutPrice(all)).replace(/\bday after tomorrow\b/gi, "tomorrow");
   if (DURATION.test(said) || UNTIL_DAY.test(said)) return true;
   const words = new Set((said.match(new RegExp(`\\b${DAY_WORD}\\b`, "gi")) || []).map(x => x.toLowerCase())); if (words.size > 1) return true;
@@ -1313,6 +1322,12 @@ async function step(ctx, from, round) {
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: DATES_FIRST }], note);
       if (isCommand(raw) || /minimum/i.test(raw)) raw = "<msg>We need your dates to know which car we can offer you, because every date has different cars and different prices \ud83d\ude0a Which dates do you need?</msg>";
     }
+    // He already answered "until which date": read his dates instead of asking again.
+    if (!isCommand(raw) && /until which date/i.test(clientText(raw) || raw) && (askedEnd(state) || twoDates(state)) && !state.quote) {
+      await addLog(env, "end_asked_again", raw.slice(0, 100));
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The client already gave his dates. Read all his messages again and reply with ONLY the CHECK line for them. Do not ask for the end date again." }], note);
+      if (isCommand(again) || (clientText(again) && !/until which date/i.test(clientText(again)))) raw = again;
+    }
     if (lastIsFull(state) && (isCommand(raw) ? /CHECK/.test(raw) : OFFERS_OTHER.test(clientText(raw) || raw))) {
       await addLog(env, "other_dates_stopped", raw.slice(0, 100));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. His dates are full and he did not ask for other dates: no CHECK, no car and no offer for other dates. Tell him only that we are fully booked for these dates and that he can write us here if his dates change. If he asked for a 4x4, also say that we have none. Between <msg> and </msg>." }], note);
@@ -1332,7 +1347,7 @@ async function step(ctx, from, round) {
     if (isCommand(raw) && /CHECK/.test(raw) && readChecks(raw).some(x => oneDayToday(x[0], x[1])) && !saysOneDay(state)) {
       await addLog(env, "one_day_stopped", raw.slice(0, 100));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The client did not ask for 1 day. Read his dates again and look up weekdays in the CALENDAR. If you know both dates, reply with ONLY the right CHECK line. If the return date is not clear, ask him only for that, between <msg> and </msg>." }], note);
-      if (isCommand(raw) && readChecks(raw).some(x => oneDayToday(x[0], x[1]))) raw = "<msg>Until which date do you need the car? \ud83d\ude0a</msg>";
+      if (isCommand(raw) && !askedEnd(state) && readChecks(raw).some(x => oneDayToday(x[0], x[1]))) raw = "<msg>Until which date do you need the car? \ud83d\ude0a</msg>";
     }
     if (isCommand(raw) && /CHECK/.test(raw) && readChecks(raw).some(x => !endKnown(state, x[1]))) {
       await addLog(env, "end_guessed", raw.slice(0, 100));
@@ -1382,7 +1397,7 @@ async function step(ctx, from, round) {
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
     if (!isCommand(raw)) reply = dropPeople(dropIsland(dropCars(fixKids(reply, state), state), state.quote), state);
     if (!isCommand(raw) && state.quote) reply = sortCars(reply, state.quote) ?? reply;
-    if (!isCommand(raw) && !state.quote && !online && /reply to the message above/i.test(reply) && startOnly(state)) reply = "Until which date do you need the car? \ud83d\ude0a";
+    if (!isCommand(raw) && !state.quote && !online && /reply to the message above/i.test(reply) && startOnly(state) && !askedEnd(state)) reply = "Until which date do you need the car? \ud83d\ude0a";
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
     reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").replace(/^\s*TEAM:.*$/gm, "").trim();
