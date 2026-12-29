@@ -1115,6 +1115,21 @@ fetchGapInfo = async (pick, returnIso, baseData) => {
   } catch (e) { await addLog(gapEnv, "gap_simple", String(e && e.message || e).slice(0, 120)); }   // no list: the simple check still counts
   return old;
 };
+// Ory, 29 Dec 2026: these free gaps are offered only as a whole, never shorter, because somebody will surely book the whole gap.
+const ONLY_UNTIL = [
+  { car: "Sport Hatchback", from: "2026-12-30", to: "2027-01-03" },
+  { car: "Celerio Plus", from: "2026-12-30", to: "2027-01-02" },
+  { car: "Mitsubishi Mirage", from: "2027-01-01", to: "2027-01-04" },
+];
+const cutsGap = (o, a, b) => (a === o.from && b !== o.to) || (a > o.from && b <= o.to);
+const gapWithList = fetchGapInfo;
+fetchGapInfo = async (pick, returnIso, baseData) => {
+  let g = await gapWithList(pick, returnIso, baseData);
+  for (const o of ONLY_UNTIL) if (cutsGap(o, pick.iso, returnIso)) g = { ...(g || {}), [o.car]: false };
+    else if (o.from === pick.iso && o.to === returnIso && (baseData?.data?.applicable_classes || []).some(v => v.vehicle_class?.label === o.car && v.availability?.quantity > 0)) g = { ...(g || {}), [o.car]: true };   // offered at once, no waiting until 16:00
+  return g;
+};
+const fixedWindows = (a, b) => ONLY_UNTIL.filter(o => a < o.to && o.from < b && !(a === o.from && b === o.to)).map(o => [o.from, o.to]);
 // Only car types and yes/no for two dates, no client data. Used by /gap to check that the gap rule works.
 export async function gapReport(env, from, to, near) {
   if (env.HQ) HQF = (u, i) => env.HQ.fetch(u, i);
@@ -1143,6 +1158,7 @@ async function nearWindows(pickIso, retIso) {
   };
   const inside = [];
   for (let n = 1; n <= 7 && len - n >= MIN_DAYS; n++) inside.push([addDays(pickIso, n), retIso], [pickIso, addDays(retIso, -n)]);
+  const fixed = fixedWindows(pickIso, retIso); inside.unshift(...fixed);
   if (inside.length) await look(inside);
   const within = Object.keys(got).length > 0;
   if (!within) { const same = Math.max(len, MIN_DAYS), later = []; for (let n = Math.max(1, len - MIN_DAYS + 1); later.length < 7; n++) later.push([addDays(pickIso, n), addDays(pickIso, n + same)]); await look(later); }
@@ -1153,7 +1169,7 @@ const NO_OTHER = "Do NOT ask if other dates work and do NOT suggest any date you
 const nearNote = w => !w || !Object.keys(w.cars).length
   ? `\nNOTHING FREE NEARBY EITHER. Tell the client in one short message that we are fully booked for these dates and that he can write us here if his dates change. ${NO_OTHER}`
   : w.within
-  ? `\nTHESE DATES ARE FULL, BUT WE CAN GIVE A CAR FOR A PART OF THEM:\n${nearList(w)}\nChoose the type that fits this client (people, child seats, what he asked for; with an equal fit the one with the most days). Reply now with ONLY the line CHECK <from> <to> with exactly the dates of that car. Then you get the prices. Start that message with one sentence: we are fully booked until <from> (or: from <to>, when the car has to come back earlier), but I can give you this car from <from> to <to>. Then show that car as usual with its CAR line. Only this one offer. If none of these types fits the group, say that we are fully booked for these dates for a car of that size. ${NO_OTHER}`
+  ? `\nTHESE DATES ARE FULL, BUT WE CAN GIVE A CAR FOR A PART OF THEM:\n${nearList(w)}\nChoose the type that fits this client (people, child seats, what he asked for; with an equal fit the one with the most days). Reply now with ONLY the line CHECK <from> <to> with exactly the dates of that car. Then you get the prices. Start that message with one sentence: we are fully booked until <from> (or: from <to>, when the car has to come back earlier), but I can give you this car from <from> to <to>. If <to> is later than the date he asked for, say only: I can give you this car from <from> to <to>. Then show that car as usual with its CAR line. Only this one offer. If none of these types fits the group, say that we are fully booked for these dates for a car of that size. ${NO_OTHER}`
   : `\nTHESE DATES ARE FULL. THE FIRST FREE CARS AFTER THEM:\n${nearList(w)}\nChoose the type that fits this client. Tell him in one short message, with no price: we are fully booked until <from>, and I can give you a <car> from <from> to <to>, if that still helps you. If he says yes, write CHECK with those dates. ${NO_OTHER}`;
 async function loadHQ(state, pickIso, retIso) {
   const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
