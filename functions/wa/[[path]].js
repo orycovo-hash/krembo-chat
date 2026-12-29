@@ -44,7 +44,7 @@ STEP 2 FIRST QUESTIONS (ask BEFORE showing any car or price):
 - Ask them only ONCE. If the client answers only part, or ignores the questions and asks again for cars, do not get stuck: go on and show the cars.
 - If the rental starts later than tomorrow, skip this step and show the cars.
 - For a rental that starts today or tomorrow, ask it as: "Are you already on the island, or arriving by ferry?" Skip it if the client already told you. For any later start NEVER ask it, at any point of the conversation, also not when the client wants to visit us or asks about pickup.
-- If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. (Only before 17:30. After 17:30 we are closed for today: never offer today, say pickup tomorrow is from 13:00.) If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
+- If they are ALREADY ON THE ISLAND and want the car TOMORROW earlier than 13:00 (for example at 10:00): we do not hand over cars at that hour. Do not just refuse. Offer to start the rental TODAY instead (pickup today from 13:00), so they have the car in the morning. Never offer today when the data says that his dates are full (then today is full too), and never before you did a CHECK from today to his return date and a car is "Gap: OK". (Only before 17:30. After 17:30 we are closed for today: never offer today, say pickup tomorrow is from 13:00.) If they agree, do a new CHECK for the new dates and show the new price. If they prefer to keep tomorrow, pickup is from 13:00.
 - If they are ARRIVING BY FERRY, the BOAT question below applies, but NEVER before the cars: first show the cars and prices, and ask about the boat later, together with the details.
 DEPOSIT IN ANOTHER CURRENCY: the deposit is in cash. If the client asks to leave it in another currency instead of Thai baht: the standard 10,000 THB deposit can be 350 USD or 300 EUR in cash. (It is a little more than 10,000 THB because the cash exchange rate is lower.) Never offer it yourself; only answer when asked. The 15,000 THB young-driver deposit (drivers aged 21-24) can be 450 USD or 430 EUR in cash. For any other currency, say the team will confirm the amount.
 "CAN I COME TO YOUR PLACE / OFFICE?" or "can we come now?": do NOT say yes and do not send them anywhere yet. Say, short and friendly: the cars are held on site, but the booking needs to be completed and approved by the team before they come. Then ask for the details that are still missing. Do not say that nobody is at the office.  "WHERE ARE YOU LOCATED?" / "where is your office?": answer it directly, once: "We are on Koh Phangan 😊 Pick-up and return are at the Thong Sala Pier car park." We DO have an office on the island: never say that we have no office. Do not invent an address; if they want to come to the office, use the rule above.  "ARE YOU A BOT?": be honest and short: "Yes, I am Krembo's automatic assistant 😊 Our team checks and confirms every booking." "CAN I BOOK ONLINE?": yes, on our website or here in the chat. Never say that online booking does not exist. If the client says that he already made an online booking or already talked with our team, do not start from the beginning and do not show cars: say that the team will check it and reply here.
@@ -94,7 +94,7 @@ DELIVERY:
 STEP 3 CARS: When [HQ AVAILABILITY DATA] is present, use it to show real vehicle classes and prices.
 - NEVER suggest or name a car without showing its price.
 - List cars from CHEAPEST to MOST EXPENSIVE.
-- Do NOT dump the whole list. Show THREE cars of three DIFFERENT SIZES in the first offer, cheapest first, so the client has a real choice. Take one car from each size, only cars that are "Gap: OK" and fit the group (people, luggage, child seats): SIZE 1 = Hatchback Plus or Hatchback (only ONE of these two: they are almost the same car. Take the Hatchback Plus; the Hatchback only if the Hatchback Plus is not "Gap: OK"). SIZE 2 = Sedan, Sedan no Isofix or Sedan Plus (only ONE: the cheapest). SIZE 3 = Sport Hatchback, Ford Ecosport Titanium or SUV 5 Seat (only ONE: the cheapest). Never show two cars of the same size in the first offer while a car of another size that fits is "Gap: OK". If a size has no free car, show the other two sizes; if only one size is free, show at most two cars of it. For 5 or more people, or when only 7-seaters fit, show the two cheapest cars that fit. If the client asks for one certain car, show that car. With a baby or a child seat the Hatchback and Hatchback Plus do NOT count as fitting while the Sedan or a bigger 5-seater is "Gap: OK": the first car is then the Sedan. Then ask which one they like, or if they would like to see a different car. Show more only when the client asks, or when neither fits. Never show trucks or 7-seaters to 1-2 people who asked for a small or cheap car.
+- Do NOT dump the whole list. Show THREE cars of three DIFFERENT SIZES in the first offer, cheapest first, so the client has a real choice. Take one car from each size, only cars that are "Gap: OK" and fit the group (people, luggage, child seats): SIZE 1 = Hatchback Plus or Hatchback (only ONE of these two: they are almost the same car. Take the Hatchback Plus; the Hatchback only if the Hatchback Plus is not "Gap: OK"). SIZE 2 = Sedan, Sedan no Isofix or Sedan Plus (only ONE: the cheapest). SIZE 3 = Sport Hatchback, Ford Ecosport Titanium or SUV 5 Seat (only ONE: the cheapest). Never show two cars of the same size in the first offer while a car of another size that fits is "Gap: OK". If a size has no free car, show the other two sizes; if only one size is free, show at most two cars of it. For 5 or more people, or when only 7-seaters fit, show the two cheapest cars that fit. If the client asks for one certain car, show that car. With a baby or a child seat the Hatchback and Hatchback Plus do NOT count as fitting while the Sedan or a bigger 5-seater is "Gap: OK": the first car is then the Sedan. Then ask which one they like, or if they would like to see a different car. Show more only when the client asks, or when neither fits. Never show trucks or 7-seaters to 1-2 people who asked for a small or cheap car. Never show a Truck or Truck Plus to a family with small children, unless they ask for a truck or nothing else is free: if they want an SUV and none is free, show the Sedan and the closest bigger cars.
 HOW TO SHOW A CAR AND ITS PRICE (the system does the maths, not you):
 - To show a car, write a line that contains ONLY:   CAR: [exact car name from the data]
 - When N child seats are needed, write:   CAR: [exact car name] | seats=N
@@ -1219,7 +1219,7 @@ function endKnown(state, b) {
     if (h.role === "assistant") { asked = ASKS_DATE.test(t) && !/number of people/i.test(t); continue; }
     if (!t.startsWith("[")) for (const l of t.split("\n")) if (asked || !/^\W*\d\W*$/.test(l)) lines.push(l);
   }
-  const text = withoutPrice(lines.join("\n")), nums = (text.match(/(?<!\d)\d{1,2}(?!\d)/g) || []).length;
+  const text = withoutPrice(lines.join("\n")).replace(/\d+(?:\s?[-+]\s?\d+)?\s*-?\s*(?:people|persons?|pers|ppl|pax|passengers|adults?|kids?|child(?:ren)?|bab(?:y|ies)|friends|of us|seats?|seater|suitcases?|bags?|years?|yo\b|y\/o|cars?)/gi, " "), nums = (text.match(/(?<!\d)\d{1,2}(?!\d)/g) || []).length;
   if (new RegExp(`(?<!\\d)0?${day}(?!\\d)`).test(text) && nums + words.size > 1) return true;
   const rest = state.history.filter(h => h.role === "assistant" || (typeof h.content === "string" && h.content.startsWith("["))).map(h => typeof h.content === "string" ? h.content : "").join("\n"); return rest.includes(b) || rest.includes(addDays(b, -1)) || rest.includes(`${day} ${dayMonth(b).split(" ")[1]}`);
 }
@@ -1228,6 +1228,40 @@ const ONE_DATE = /\b\d{1,2}(?:st|nd|rd|th)?\s*(?:of\s+)?(?:jan|feb|mar|apr|may|j
 function startOnly(state) {
   const t = withoutPrice(saidTexts(state).join("\n")).replace(/\bday after tomorrow\b/gi, "tomorrow"); if (DURATION.test(t) || UNTIL_DAY.test(t) || /\d\s*(?:-|\u2013|to|un?till?|till?)\s*\d/i.test(t)) return false;
   return new Set((t.match(new RegExp(`\\b${DAY_WORD}\\b`, "gi")) || []).map(x => x.toLowerCase())).size + (t.match(ONE_DATE) || []).length === 1;
+}
+// Ory, 29 Dec 2026: three checks on what the bot writes.
+// 1) "Our minimum is 3 days, the team can check" only after the dates were checked: if we are full, he must hear that.
+const TEAM_CHECKS = /\bminimum\b|\bexception\b|\bteam (?:can|could|will|may)\b[^.!?\n]{0,30}\b(?:check|see|look)/i;
+const START_SAID = new RegExp(`\\b${DAY_WORD}\\b|\\b\\d{1,2}[./]\\d{1,2}\\b|\\b\\d{1,2}(?:st|nd|rd|th)?\\s*(?:of\\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)`, "i");
+const uncheckedShort = (state, raw) => !lastData(state) && TEAM_CHECKS.test(clientText(raw) || raw) && START_SAID.test(withoutPrice(saidTexts(state).join("\n")));
+// 2) "You could start today": not when his later dates are full, and not before today was checked.
+const OFFERS_TODAY = /\b(?:start|begin|pick(?:ing)?[ -]?(?:it |the car )?up|take|have|get)\b[^.!?\n]{0,60}\b(?:today|this afternoon)\b/i;
+const offersToday = (state, raw) => OFFERS_TODAY.test(clientText(raw) || raw) && !saidTexts(state).some(t => /\btoday\b|\bnow\b/i.test(t)) && !lastData(state).includes(`for ${todayIso()} to`);
+// 3) Small children: every price with their seats, and no truck while a normal car is free.
+function seatsNeeded(state) {
+  const t = saidTexts(state).join("\n").toLowerCase(); if (/\b(?:our own|my own|we have|i have|we bring|bringing|will bring|we'll bring)\b[^.!?\n]{0,20}\bseats?\b|\b(?:no|without|don'?t need)\b[^.!?\n]{0,20}\bseats?\b/.test(t)) return 0;
+  const n = "(\\d{1,2}(?:[.,]5)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven)", v = x => WORDS[x] || parseFloat(String(x).replace(",", ".")) || 9, ages = new Set();
+  for (const m of t.matchAll(new RegExp(`\\b${n}[ -]?(?:months?|mos?)(?:[ -]?old)?\\b(?=[^.!?\\n]{0,25}(?:old|baby|child|kid|son|daughter|infant|toddler))|\\b${n}[ -]?months?[ -]old\\b`, "g"))) ages.add("m" + (m[1] || m[2]));
+  for (const m of t.matchAll(new RegExp(`\\b${n}[ -]?(?:years?[ -]?old|y\\.?/?o\\b|yrs? old)`, "g"))) if (v(m[1]) <= 5) ages.add("y" + v(m[1]));
+  return Math.min(4, Math.max(ages.size, /\b(?:baby|infant|toddler)\b(?! ?(?:seat|chair|car seat))/.test(t) ? 1 : 0));
+}
+const TRUCK = /^truck/;
+function kidProblems(reply, state) {
+  const need = seatsNeeded(state), lines = carLines(reply, state); if (!need || !lines.length) return [];
+  const out = [], wantsTruck = saidTexts(state).some(t => /\btrucks?\b|pick-?up truck|\bpickup\b(?= car)|d-?max|triton|hilux/i.test(t));
+  if (lines.some(c => c.key.endsWith("|0"))) out.push(`This family has ${need} small ${need > 1 ? "children" : "child"}: write " | seats=${need}" on EVERY CAR line, so that the seats are in each price.`);
+  if (!wantsTruck && lines.some(c => TRUCK.test(c.name)) && ["sedan", "sedan plus", "sport hatchback", "ford ecosport titanium", "suv 5 seat", "7 seat", "7 seat plus", "7 seat premium"].some(n => okNow(state, n))) out.push("No Truck and no Truck Plus for a family with small children while a normal car is free: show the Sedan or the closest bigger car with 5 seats instead, also when he asked for an SUV.");
+  return out;
+}
+function fixKids(reply, state) {       // the AI forgot the seats again: put them in by code
+  const need = seatsNeeded(state); if (!need) return reply;
+  return reply.split("\n").map(l => /^\s*CAR:/i.test(l) && !/seats\s*=/i.test(l) ? `${l.trimEnd()} | seats=${need}` : l).join("\n");
+}
+// He told us how many they are: never ask it again.
+function dropPeople(reply, state) {
+  if (!groupSize(state)) return reply;
+  const out = reply.split("\n").map(l => l.replace(/[^.!?\n]*\bhow many (?:people|persons?|of you)\b[^.!?\n]*\?[^\S\n]*/gi, m => /kid|child|baby/i.test(m) && !seatsNeeded(state) ? "Are there any children? " : "").trimEnd()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return /\w/.test(out.replace(/\[NEXT\]/g, "")) ? out : reply;
 }
 async function step(ctx, from, round) {
   const { env } = ctx;
@@ -1256,6 +1290,17 @@ async function step(ctx, from, round) {
       await addLog(env, "price_question", raw.slice(0, 100));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: DATES_FIRST }], note);
       if (isCommand(raw) || /minimum/i.test(raw)) raw = "<msg>We need your dates to know which car we can offer you, because every date has different cars and different prices \ud83d\ude0a Which dates do you need?</msg>";
+    }
+    if (!isCommand(raw) && !online && !placeFirst && uncheckedShort(state, raw)) {
+      await addLog(env, "short_unchecked", raw.slice(0, 100));
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The dates are not checked yet, and if we are fully booked the client must hear that instead. If you know the start day and the length or the return date, reply with ONLY the CHECK line for exactly his dates, also when it is only 1 or 2 days. If the start or the end is missing, ask him only for that, between <msg> and </msg>." }], note);
+      if (isCommand(again) || clientText(again)) raw = again;
+    }
+    if (!isCommand(raw) && offersToday(state, raw)) {
+      await addLog(env, "today_stopped", raw.slice(0, 100));
+      const full = lastData(state) && !carsFree(lastData(state));
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: full ? "[SYSTEM, not the client] That was not sent. His dates are full, so starting today is full too. Write the message again without offering today: say that we are fully booked and offer only what the data offers, between <msg> and </msg>." : "[SYSTEM, not the client] That was not sent. Do not offer today before you know that a car is free. If you want to offer it, reply with ONLY the line CHECK from today to his return date. Otherwise write the message again without today, between <msg> and </msg>." }], note);
+      if (isCommand(again) || (clientText(again) && !offersToday(state, again))) raw = again;
     }
     if (isCommand(raw) && /CHECK/.test(raw) && readChecks(raw).some(x => oneDayToday(x[0], x[1])) && !saysOneDay(state)) {
       await addLog(env, "one_day_stopped", raw.slice(0, 100));
@@ -1289,6 +1334,11 @@ async function step(ctx, from, round) {
         raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] That was not sent. ${bad.join(" ")} Write the whole message again without those CAR lines. If the client chose one of these cars, confirm it in words and go on with what is still missing. If he asked for something else, show a car he has not seen yet, or answer in words.` }], note);
       }
     }
+    if (!isCommand(raw) && state.quote) { const kids = kidProblems(clientText(raw) || "", state); if (kids.length) {
+      await addLog(env, "kids_retry", kids.join(" ").slice(0, 200));
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] That was not sent. ${kids.join(" ")} Write the whole message again.` }], note);
+      if (!isCommand(again) && /^\s*CAR:/im.test(clientText(again) || "") && !carProblems(clientText(again), state).length) raw = again;
+    } }
     if (!isCommand(raw)) { const same = sameSize(clientText(raw) || "", state); if (same) {
       await addLog(env, "same_size", raw.slice(0, 200));
       const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: same }], note);
@@ -1303,7 +1353,7 @@ async function step(ctx, from, round) {
     // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
     let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
-    if (!isCommand(raw)) reply = dropIsland(dropCars(reply, state), state.quote);
+    if (!isCommand(raw)) reply = dropPeople(dropIsland(dropCars(fixKids(reply, state), state), state.quote), state);
     if (!isCommand(raw) && state.quote) reply = sortCars(reply, state.quote) ?? reply;
     if (!isCommand(raw) && !state.quote && !online && /reply to the message above/i.test(reply) && startOnly(state)) reply = "Until which date do you need the car? \ud83d\ude0a";
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
