@@ -142,7 +142,7 @@ CHECK YYYY-MM-DD YYYY-MM-DD
 DAY COUNT: 24-hour blocks, 13:00 to 11:00 next day counts as one day. A return later than 11:00 on the last day = new day = extra charge. Catch this proactively always.
 
 MINIMUM RENTAL:
-- The minimum rental is 3 days, all year. Never offer, price or promise 1 or 2 days yourself. Only the team can make an exception. ONE EXCEPTION THAT IS ALREADY ALLOWED: 1 day starting TODAY, from pier to pier. Only when the CLIENT himself asks for 1 day (or 24 hours, or "today until tomorrow") from today: send CHECK today tomorrow and follow the data. Never offer or mention 1 day yourself, also not when we are fully booked for his dates, and never guess 1 day when he did not say how long. "From today until Sunday" is NOT 1 day unless tomorrow is Sunday: look in the CALENDAR.
+- The minimum rental is 3 days, all year. Never offer, price or promise 1 or 2 days yourself. Only the team can make an exception. ONE EXCEPTION THAT IS ALREADY ALLOWED: 1 day starting TODAY, from pier to pier. Only when the CLIENT himself asks for 1 day (or 24 hours, or "today until tomorrow") from today: send CHECK today tomorrow and follow the data. A SECOND EXCEPTION: when the client himself asks for 2 days and the data for his dates says TWO DAYS ARE ALLOWED, show the cars as usual and do not mention the minimum. Never offer or mention 1 day yourself, also not when we are fully booked for his dates, and never guess 1 day when he did not say how long. "From today until Sunday" is NOT 1 day unless tomorrow is Sunday: look in the CALENDAR.
 - "HOW MUCH FOR A DAY?" IS A PRICE QUESTION, not a wish for 1 day ("how much per day?", "how much is it to hire a car for a day?", "price for one day?"). Without his dates never say "our minimum rental is 3 days" and give no price. Say: we need your dates to know which car we can offer you and at what price, because every date has different cars and different rates; which dates do you need? Only when he has given his dates and they are less than 3 days, tell him about the minimum. - If the client asks for less than 3 days (other than 1 day from today): do the CHECK for his dates first. If the data says FULLY BOOKED: say that we are fully booked for these dates and do not mention the team. Otherwise say kindly that our minimum rental is 3 days, and that the team can check if an exception is possible and will get back to them here later. Then stop. Do NOT offer or suggest 3 days instead, do NOT ask if they want 3 days, and do NOT show any car or price. Only if the CLIENT himself then says that he wants 3 days or more, do a CHECK for those dates. If a client shortens a longer rental to less than 3 days, say the same. Say it once; after that just tell them the team will reply here.
 
 GAP RULE (internal, never explain it to the client):
@@ -972,7 +972,7 @@ async function bookingProblems(b, state) {
   if (!b) return ["The BOOK line could not be read."];
   const out = [], today = todayIso();
   if (!isoOk(b.pickup) || !isoOk(b.return) || b.return <= b.pickup || b.pickup < today) return ["The dates are not right: ask for both dates."];
-  if (tooShort(b.pickup, b.return)) return ["The rental is shorter than 3 days: the team has to decide."];
+  if (tooShort(b.pickup, b.return) && !await twoDayGap(b.pickup, b.return)) return ["The rental is shorter than 3 days: the team has to decide."];
   if (!String(b.first || "").trim() || !String(b.last || "").trim()) out.push("The driver's full name is missing.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.email || "").trim())) out.push("The email address is missing or not complete.");
   if (String(b.hotel || "").trim().length < 2) out.push("The name of the hotel or villa is missing.");
@@ -1096,25 +1096,31 @@ function minCost(a) {                       // Hungarian method: rows = bookings
 }
 const NO_CAR = 1000;
 // cars = number of cars of the type, list = its bookings, add = the new booking, now = island time "YYYY-MM-DDTHH:MM". Returns how many new bookings fit (up to max).
-function howManyFit(cars, list, add, now, max = 3) {
+// hold (Ory, 29 Dec 2026): a gap of up to this many days between two bookings is given only as a whole. exact = true only if the new booking fills such a gap completely.
+const HOLD_DAYS = 6, NEVER_CUT = 4;      // 2 to 4 days: never shorter. 5 or 6 days: the team is asked. 7 days and more: free.
+function howManyFit(cars, list, add, now, max = 3, hold = HOLD_DAYS, exact = false) {
   const today = now.slice(0, 10), last = DAY(add.a) + 14;
   const onRoad = list.filter(b => b.out), next = list.filter(b => !b.out && DAY(b.a) <= last && b.b > now);
   const free = [...onRoad.map(b => ({ t: b.b > now ? b.b : now })), ...Array(Math.max(0, cars - onRoad.length)).fill(0).map(() => ({ t: today + "T00:00", idle: true }))];
+  const limit = add.a.slice(0, 10) === today ? 0 : Math.min(hold, gapNeeded(add.a) - 1);      // a car for today is better rented short than not at all
+  let alone = false;      // true: the new booking stands in no short gap at all, then it does not matter how the other gaps move
   const cost = (end, start) => {
     if (end.t > start.a) return NO_CAR;
     const g = DAY(start.a) - DAY(end.t);
-    if (g === 0 || (end.idle && g === 1)) return 0;            // back to back; a car free today for tomorrow has its own 16:00 rule
-    return g < gapNeeded(start.a) ? 1 : 0;
+    if ((g > 0 || alone) && end.isNew && !start.isNew && DAY(start.a) - DAY(add.a) <= limit) return 1.5;      // days left over behind the new booking
+    if (g > 0 && start.isNew && !end.isNew && !end.idle && DAY(add.b) - DAY(end.t) <= limit) return 1.5;      // days left over before it
+    if (g === 0 || (end.idle && g === 1 && !exact)) return 0;            // back to back; a car free today for tomorrow has its own 16:00 rule
+    return g < gapNeeded(start.a) ? 1 - (g <= limit && !alone ? g / 1000 : 0) : 0;      // the small part: a short gap may be filled, but not only made shorter, also not by moving other bookings
   };
   const total = (k, strict) => {
     const news = Array(k).fill(0).map(() => ({ ...add, isNew: true })), starts = [...next, ...news]; if (!starts.length) return 0;
     const ends = [...free, ...next.map(b => ({ t: b.b })), ...news.map(b => ({ t: b.b, isNew: true }))];
     while (ends.length < starts.length) ends.push({ t: "9999" });
-    return minCost(starts.map(s => ends.map(e => { const c = cost(e, s); if (c === NO_CAR || strict) return c; return s.isNew ? (c ? NO_CAR : 0) : e.isNew ? 0 : c; })));
+    return minCost(starts.map(s => ends.map(e => { const c = cost(e, s); if (c === NO_CAR || strict) return c; return s.isNew ? (c ? NO_CAR : 0) : e.isNew ? (c === 1.5 ? c : 0) : c; })));
   };
-  const before = total(0, true); let fit = 0;
-  for (let k = 1; k <= max; k++) { if (total(k, false) <= before || total(k, true) <= before) fit = k; else break; }
-  return fit;
+  if (exact) return total(1, true) <= total(0, true) - 0.9 ? 1 : 0;
+  const most = () => { const before = total(0, true) + 1e-6; let fit = 0; for (let k = 1; k <= max; k++) { if (total(k, false) <= before || total(k, true) <= before) fit = k; else break; } return fit; };
+  const one = most(); alone = true; return Math.max(one, most());
 }
 const simpleGap = fetchGapInfo; let gapEnv = null;
 fetchGapInfo = async (pick, returnIso, baseData) => {
@@ -1126,19 +1132,21 @@ fetchGapInfo = async (pick, returnIso, baseData) => {
     const add = { a: late ? now : pick.iso + "T13:00", b: returnIso + "T11:00" };
     for (const v of baseData?.data?.applicable_classes || []) {
       const name = v.vehicle_class?.label, id = +v.vehicle_class_id, q = v.availability?.quantity || 0;
-      if (!old[name] || !q || !fleet[id]) continue;
-      const fit = howManyFit(fleet[id], list.filter(b => b.c === id), add, now, Math.min(q, 4));
+      if (!q || !fleet[id]) continue;
+      const mine = list.filter(b => b.c === id), today = pick.iso === now.slice(0, 10);
+      if (!today && DAY(add.b) - DAY(add.a) <= HOLD_DAYS && howManyFit(fleet[id], mine, add, now, 1, HOLD_DAYS, true)) { old[name] = true; (baseData.exact = baseData.exact || []).push(name); v.availability.quantity = Math.min(q, Math.max(1, howManyFit(fleet[id], mine, add, now, Math.min(q, 4)))); continue; }   // fills a short gap completely
+      if (!old[name]) continue;
+      const fit = howManyFit(fleet[id], mine, add, now, Math.min(q, 4));
+      if (!fit && howManyFit(fleet[id], mine, add, now, 1, NEVER_CUT)) (baseData.ask = baseData.ask || []).push(name);   // only because a gap of 5 or 6 days would be cut
       if (!fit) old[name] = false; else if (fit < q && fit < 4) v.availability.quantity = fit;
     }
   } catch (e) { await addLog(gapEnv, "gap_simple", String(e && e.message || e).slice(0, 120)); }   // no list: the simple check still counts
   return old;
 };
-// Ory, 29 Dec 2026: these free gaps are offered only as a whole, never shorter, because somebody will surely book the whole gap.
+// Ory, 29 Dec 2026: these free gaps are offered only as a whole, never shorter, because somebody will surely book the whole gap. (All other short gaps: see HOLD_DAYS.)
 const ONLY_UNTIL = [
   { car: "Sport Hatchback", from: "2026-12-30", to: "2027-01-03" },
   { car: "Celerio Plus", from: "2026-12-30", to: "2027-01-02" },
-  { car: "Celerio Plus", from: "2027-01-03", to: "2027-01-08" },   // Ory, 29 Dec 2026 15:45
-  { car: "Mitsubishi Mirage", from: "2027-01-01", to: "2027-01-04" },
 ];
 const cutsGap = (o, a, b) => (a === o.from && b !== o.to) || (a > o.from && b <= o.to);
 const gapWithList = fetchGapInfo;
@@ -1157,7 +1165,7 @@ export async function gapReport(env, from, to, near) {
   const data = await fetchHQAvailability(from, to); if (!data) return { list, error: "no answer" };
   if (near) return { list, near: await nearWindows(from, to) };
   const simple = await simpleGap(pick, to, data), full = await fetchGapInfo(pick, to, data), free = qtyByClass(data);
-  return { list, cars: Object.fromEntries(Object.keys(free).filter(n => free[n] > 0).map(n => [n, { before: simple && simple[n], now: full && full[n], free: free[n] }])) };
+  return { list, exact: data.exact || [], ask: data.ask || [], cars: Object.fromEntries(Object.keys(free).filter(n => free[n] > 0).map(n => [n, { before: simple && simple[n], now: full && full[n], free: free[n] }])) };
 }
 // ---- Dates are full: which car can we give, from when until when? (Ory, 28 Dec 2026) ----
 // Looks first inside the client's own dates (later start or earlier return, at least 3 days), then for the same number of days a little later.
@@ -1195,6 +1203,21 @@ const FULL_REPLY = "<msg>We're fully booked for these dates, sorry \ud83d\ude4f 
 // The data says full and the AI still wants to show or offer something for other dates.
 const lastIsFull = state => { const h = state.history[state.history.length - 1]; return !!h && typeof h.content === "string" && h.content.startsWith("[HQ AVAILABILITY DATA]") && /THESE DATES ARE FULL/.test(h.content) && !/IF A CELERIO/.test(h.content); };
 const OFFERS_OTHER = /^\s*CAR:|\b(?:can|could)\b[^.!?\n]{0,25}\b(?:give|offer|do)\b|\bfree from\b|\b(?:available|car) from\b|\bearliest\b/im;
+// A gap of 2 days between two bookings may be given as a 2-day rental, when the client himself asks for exactly these days (Ory, 29 Dec 2026).
+const days2 = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) === 2;
+async function twoDayGap(pickIso, retIso) {
+  if (!days2(pickIso, retIso) || pickIso <= todayIso()) return null;
+  const d = await fetchHQAvailability(pickIso, retIso); if (!d) return null;
+  const [y, m, x] = pickIso.split("-").map(Number); await fetchGapInfo({ iso: pickIso, date: new Date(y, m - 1, x) }, retIso, d);
+  if (!d.exact?.length) return null;
+  d.data.applicable_classes = d.data.applicable_classes.filter(v => d.exact.includes(v.vehicle_class?.label)); d.data.applicable_classes.forEach(v => { v.availability.quantity = Math.min(v.availability.quantity, 1); });
+  return d;
+}
+const TWO_NOTE = "\nTWO DAYS ARE ALLOWED FOR THESE DATES: the client asked for exactly the days that are free. Do not speak about a minimum of 3 days or an exception. Show the cars below as usual, with their price for 2 days. They are the only cars for these dates.";
+const TEAM_GAP = "TEAM CHECKS THESE DATES";
+const GAP_REPLY = "<msg>Our team will check these dates and will reply to you here \ud83d\ude0a</msg>";
+const gapNote = names => `\n${TEAM_GAP}. Tell the client in one short message only that our team will check these dates and will reply to him here. Do not say that we are fully booked, show no car, name no car, give no price and promise nothing. No new CHECK now. (Never tell the client: ${names.join(", ")}.)`;
+const lastIsGap = state => { const h = state.history[state.history.length - 1]; return !!h && typeof h.content === "string" && h.content.startsWith("[HQ AVAILABILITY DATA]") && h.content.includes(TEAM_GAP) ? h.content : ""; };
 async function loadHQ(state, pickIso, retIso) {
   const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
   try {
@@ -1203,12 +1226,16 @@ async function loadHQ(state, pickIso, retIso) {
     const pick = { iso: pickIso, date: new Date(y, m - 1, d) };
     if (!(retIso > pickIso)) return "[HQ AVAILABILITY DATA]\nThe return date must be after the pickup date. Ask the client for the dates again.\n[END HQ DATA]";
     if (pickIso === todayIso() && closedNow()) { state.quote = null; return closedData(pickIso, retIso); }   // after 17:30 there is no car for today
+    const two = await twoDayGap(pickIso, retIso);
+    if (two) { state.quote = buildQuote(two, pickIso, retIso); return (formatHQData(two, Object.fromEntries(two.exact.map(n => [n, true]))) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}${TWO_NOTE}`); }
     if (tooShort(pickIso, retIso)) { state.quote = null; const short = await shortData(pick, retIso); if (short !== SHORT_FULL) return short; let first = null; try { const w = await nearWindows(pickIso, retIso); first = Object.values(w.cars).map(x => x[0]).sort()[0]; } catch {} return first ? short.replace("[END HQ DATA]", `The first day with a free car is ${first}: tell him that we are fully booked until then. Offer nothing else.\n[END HQ DATA]`) : short; }   // minimum rental: 3 days
     const hqData = await fetchHQAvailability(pickIso, retIso);
     if (!hqData) return NO;
     const gapInfo = await fetchGapInfo(pick, retIso, hqData);
     state.quote = buildQuote(hqData, pickIso, retIso);
     const free = qtyByClass(hqData), useful = Object.keys(free).some(n => free[n] > 0 && !/celerio/i.test(n) && (!gapInfo || !(n in gapInfo) || gapInfo[n]));
+    // Nothing fits, only because a free gap of 5 or 6 days would be cut: the team decides (Ory, 29 Dec 2026).
+    if (hqData.ask?.length && !Object.keys(free).some(n => free[n] > 0 && (!gapInfo || !(n in gapInfo) || gapInfo[n]))) { state.quote = null; return `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${gapNote(hqData.ask)}\n[END HQ DATA]`; }
     // Ory, 29 Dec 2026: a car is shown only for the dates the client himself asked for. Full means full: no car for other dates.
     let near = ""; if (!useful && !oneDayToday(pickIso, retIso)) near = (Object.keys(free).some(n => free[n] > 0 && /celerio/i.test(n) && (!gapInfo || !(n in gapInfo) || gapInfo[n])) ? "\nIF A CELERIO WITH \"Gap: OK\" BELOW FITS THIS CLIENT (at most 3 people), show it for his own dates and forget the next lines. If not:" : "") + FULL_NOTE;
     return (formatHQData(hqData, gapInfo) || NO).replace("[END HQ DATA]", near.trim() ? near.trim() + "\n[END HQ DATA]" : "[END HQ DATA]").replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}${oneDayNote(pickIso, retIso)}`);
@@ -1352,7 +1379,14 @@ async function step(ctx, from, round) {
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. His dates are full and he did not ask for other dates: no CHECK, no car and no offer for other dates. Tell him only that we are fully booked for these dates and that he can write us here if his dates change. If he asked for a 4x4, also say that we have none. Between <msg> and </msg>." }], note);
       if (isCommand(raw) || OFFERS_OTHER.test(clientText(raw) || raw)) raw = FULL_REPLY;
     }
-    if (!isCommand(raw) && !online && !placeFirst && uncheckedShort(state, raw)) {
+    const gapAsk = lastIsGap(state);
+    if (gapAsk) {
+      if (isCommand(raw) || OFFERS_OTHER.test(clientText(raw) || raw) || /fully booked|\d\s?(?:thb|baht)|celerio|mirage|hatchback|sedan|truck|seat|ecosport|suv/i.test(clientText(raw) || raw)) raw = GAP_REPLY;
+      const g = gapAsk.match(/for (\S+) to (\S+)[\s\S]*Never tell the client: ([^)]*)\./) || [];
+      await addLog(env, "gap_asked", `${g[1]} ${g[2]} ${g[3]}`);
+      ctx.waitUntil(tellTeam(env, from, `He wants a car from ${dayMonth(g[1])} to ${dayMonth(g[2])}. Free: ${g[3]}, but it would cut a free gap of 5 or 6 days. Can we give it?`));
+    }
+    if (!isCommand(raw) && !gapAsk && !online && !placeFirst && uncheckedShort(state, raw)) {
       await addLog(env, "short_unchecked", raw.slice(0, 100));
       const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The dates are not checked yet, and if we are fully booked the client must hear that instead. If you know the start day and the length or the return date, reply with ONLY the CHECK line for exactly his dates, also when it is only 1 or 2 days. If the start or the end is missing, ask him only for that, between <msg> and </msg>." }], note);
       if (isCommand(again) || clientText(again)) raw = again;
