@@ -1137,6 +1137,7 @@ fetchGapInfo = async (pick, returnIso, baseData) => {
 const ONLY_UNTIL = [
   { car: "Sport Hatchback", from: "2026-12-30", to: "2027-01-03" },
   { car: "Celerio Plus", from: "2026-12-30", to: "2027-01-02" },
+  { car: "Celerio Plus", from: "2027-01-03", to: "2027-01-08" },   // Ory, 29 Dec 2026 15:45
   { car: "Mitsubishi Mirage", from: "2027-01-01", to: "2027-01-04" },
 ];
 const cutsGap = (o, a, b) => (a === o.from && b !== o.to) || (a > o.from && b <= o.to);
