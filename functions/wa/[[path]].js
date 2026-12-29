@@ -415,7 +415,7 @@ const RENTAL_LINE = /^RENTAL:\s*(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})\s*$/i;
     const total = sub + 350 + seats * seatEach;
     const dm = iso => iso.slice(8, 10) + "." + iso.slice(5, 7);
     return [
-      ...(carPhotos(car.name).length ? carPhotos(car.name) : [car.photo ? `PHOTO: ${car.photo}` : null]),
+      ...(/\bnophoto\b/.test(flags) ? [] : carPhotos(car.name).length ? carPhotos(car.name) : [car.photo ? `PHOTO: ${car.photo}` : null]),
       [
         `${car.name}, ${dm(q.pickIso)} - ${dm(q.retIso)} (${car.days >= 7 ? "weekly price, " : ""}${car.days} days)`,
         `${money(car.daily)} THB/day x ${car.days} days = ${money(sub)} THB`,
@@ -763,8 +763,26 @@ function dropIsland(text, quote) {
   return /\w/.test(out) ? out : text;
 }
 // Which cars this client has already seen, by rental dates and number of child seats. Kept in state.shown.
-const lastWords = state => { const h = [...state.history].reverse().find(h => h.role === "user" && !(typeof h.content === "string" && h.content.startsWith("["))); return h ? (typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")) : ""; };
+// The system's own note about attached files ("The client attached 12 photos ...") is not something the client said (Ory, 29 Dec 2026).
+const lastWords = state => { const own = t => String(t).replace(/\n?\[The client (?:attached|sent) [\s\S]*$/, ""); const words = lastSaid(state); return own(words); };
+const lastSaid = state => { const h = [...state.history].reverse().find(h => h.role === "user" && !(typeof h.content === "string" && h.content.startsWith("["))); return h ? (typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")) : ""; };
 const wantsAgain = state => /\bagain\b|re-?send|send (it|them|me the (photo|picture|price)s?)|(photo|picture|pic|image)s?\b|once more|did ?n[o'\u2019]?t (get|receive|see|arrive)|how much|\bprices?\b|total/i.test(lastWords(state));
+// He brings his own child seat, or needs none: no seat in the price.
+const OWN_SEAT = /\bno\s+(?:need\s+(?:for|of)\s+)?(?:a |any )?(?:child|baby|booster)\s?-?seats?\b|\b(?:don.?t|do not|won.?t|no)\s+need\s+(?:a |an |any |the )?(?:child|baby|car|kids?|booster|infant|toddler)?\s?-?seats?\b|\b(?:our|my) own\b[^.!?\n]{0,12}\b(?:seats?|one)\b|\bown (?:child|baby|car|booster)\s?-?seats?\b|\bwithout (?:the |a |any )?(?:child|baby|car|booster)\s?-?seats?\b/i;
+const WANTS_SEAT = /\b(?:need|want|add|with|like)\b[^.!?\n]{0,20}\b(?:child|baby|booster|infant|toddler|car)\s?-?seats?\b/i;
+function ownSeat(state) {
+  let own = false;
+  for (const h of state.history) { if (h.role !== "user") continue; const t = (typeof h.content === "string" ? h.content : h.content.filter(c => c.type === "text").map(c => c.text).join(" ")).replace(/[\u2018\u2019\u201b]/g, "'"); if (t.startsWith("[")) continue; if (OWN_SEAT.test(t)) own = true; else if (WANTS_SEAT.test(t)) own = false; }
+  return own;
+}
+const dropSeatPrice = (reply, state) => ownSeat(state) ? reply.split("\n").map(l => /^\s*CAR:/i.test(l) ? l.replace(/\s*\|\s*seats\s*=\s*\d+/i, "") : l).join("\n") : reply;
+// The car was already shown for these dates with another number of seats: only the new price, not all the photos again.
+function onlyPrice(reply, state) {
+  if (wantsAgain(state)) return reply;
+  const L = reply.split("\n"), old = (state.shown || []).map(k => k.split("|").slice(0, 3).join("|"));
+  for (const c of carLines(reply, state)) if (!(state.shown || []).includes(c.key) && old.includes(c.key.split("|").slice(0, 3).join("|"))) L[c.i] += " | nophoto";
+  return L.join("\n");
+}
 function carLines(reply, state) {
   let q = state.quote; const out = [];
   reply.split("\n").forEach((line, i) => {
@@ -1368,6 +1386,7 @@ async function step(ctx, from, round) {
       await addLog(env, "rental_retry", raw.slice(0, 200));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: RENTAL_RETRY }], note);
     }
+    if (!isCommand(raw)) raw = dropSeatPrice(raw, state);
     // The same car for the same dates, or a Celerio for four people: write it again without it.
     if (!isCommand(raw) && state.quote) {
       const bad = carProblems(clientText(raw) || "", state);
@@ -1449,14 +1468,14 @@ async function step(ctx, from, round) {
     if (sendTerms || sendDetails) state.detailsSent = sendDetails || state.detailsSent === true;
     if (sendTerms) { state.termsSent = true; reply = reply.replace(/^\s*SEND_TERMS\s*$/gm, "").trim() || "Here are our terms 🙏"; }
     if (placeFirst && /thong ?sala|\bpier\b/i.test(reply)) state.pierAsked = true;
-    reply = dropSeats(reply, state);
-    const before = state.shown || []; rememberCars(reply, state); state.newCars = (state.shown || []).filter(k => !before.includes(k));
+    reply = dropSeatPrice(dropSeats(reply, state), state);
+    const priced = onlyPrice(reply, state), before = state.shown || []; rememberCars(reply, state); state.newCars = (state.shown || []).filter(k => !before.includes(k));
     state.history.push({ role: "assistant", content: `<msg>${reply}</msg>` + (sendTerms || sendDetails ? `\n\n[The system has now sent the client: ${[sendTerms && "the full Terms and Conditions" + (TERMS_AS_FILE ? " as a PDF file" : "") + ", the insurance note", sendDetails && "the 'please read (especially No.4)' note, and the list of details needed to continue"].filter(Boolean).join(", ")}.]` : "") });
     await kvPut(env, key, state);
     if (await teamTookOver(env, from)) return await finish(ctx, from);
     if (help || reply === SORRY) ctx.waitUntil(tellTeam(env, from, help || "Something went wrong, he was told that the team will reply."));
     if (bookNow) await nextJob(ctx, "book", { from });
-    const parts = markParts(buildParts(expandReply(reply, state.quote)));
+    const parts = markParts(buildParts(expandReply(priced, state.quote)));
     if (sendTerms) parts.push(TERMS_AS_FILE ? { doc: TERMS_PDF } : { text: WA_TERMS, terms: true }, { text: INSURANCE_TEXT });
     if (sendDetails) parts.push({ text: READ_TERMS_TEXT, afterTerms: true }, { text: DETAILS_TEXT });
     if (parts.some(p => p.image) || parts.length > 4) await handOver(ctx, from, parts); else await deliver(ctx, from, parts);
