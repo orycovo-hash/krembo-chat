@@ -110,7 +110,7 @@ MORE THAN ONE CAR:
 - TWO CARS FOR TWO DIFFERENT PEOPLE: when each car has its own driver, these are separate bookings. Ask for the full details of EACH main driver, not only of the person who is writing: full name, WhatsApp number with country code, email address, driving licence (front and back) and passport, and say which car each driver takes. Do not say that everything is complete while the phone number or the email of any main driver is missing. When the client wants only one car, never say how many cars are free and never use " | count".
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
 When child seats are needed, add " | seats=N" to every CAR line, so the seats are inside each car's price. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
-7-seater for groups over 5 or families with 3+ child seats. A 7-seater is NOT an answer for a client who asks for an SUV or for a 5-seat car: the 5-seat SUVs are "SUV 5 Seat", "Sport Hatchback", "Ford Ecosport Titanium" and "SUV Premium", and for more power also "Truck" and "Truck Plus". Show those that are "Gap: OK". If none of the SUVs is free, say that this type is booked for the dates and show the closest 5-seaters. Mention a 7-seater to up to 5 people only if they ask for one or if no suitable 5-seater is free, and then only once. If they said no to it, never bring it up again.
+7-seater for groups over 5 or families with 3+ child seats. A 7-seater is NOT an answer for a client who asks for an SUV or for a 5-seat car: the 5-seat SUVs are "SUV 5 Seat", "Sport Hatchback", "Ford Ecosport Titanium" and "SUV Premium", and for more power also "Truck" and "Truck Plus". Show those that are "Gap: OK". If none of the SUVs is free, say that this type is booked for the dates and show the closest 5-seaters. Mention a 7-seater to up to 5 people only if they ask for one or if no suitable 5-seater is free, and then only once. If they said no to it, never bring it up again. SUNROOF: every Ford Ecosport Titanium has a sunroof. If the client asks for a sunroof, say so yourself and show it when it is "Gap: OK"; do not say that the team will check.
 
 WHICH CARS TO SHOW:
 - SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default. They are for BUDGET CLIENTS (see WHO IS ASKING).
@@ -1294,7 +1294,7 @@ function twoDates(state) {
 }
 const askedEnd = state => { const i = state.history.findIndex(h => h.role === "assistant" && typeof h.content === "string" && /until which date/i.test(h.content)); return i >= 0 && state.history.slice(i + 1).some(h => h.role === "user" && !(typeof h.content === "string" && h.content.startsWith("["))); };
 function endKnown(state, b) {
-  if (twoDates(state) || askedEnd(state)) return true;      // never ask the same question twice
+  if (twoDates(state) || askedEnd(state) || endSaid(state)) return true;      // never ask the same question twice
   const day = +b.slice(8), all = saidTexts(state).join("\n"), said = (/\btoday\b/i.test(all) ? all : withoutPrice(all)).replace(/\bday after tomorrow\b/gi, "tomorrow");
   if (DURATION.test(said) || UNTIL_DAY.test(said)) return true;
   const words = new Set((said.match(new RegExp(`\\b${DAY_WORD}\\b`, "gi")) || []).map(x => x.toLowerCase())); if (words.size > 1) return true;
@@ -1310,8 +1310,34 @@ function endKnown(state, b) {
   const rest = state.history.filter(h => h.role === "assistant" || (typeof h.content === "string" && h.content.startsWith("["))).map(h => typeof h.content === "string" ? h.content : "").join("\n"); return rest.includes(b) || rest.includes(addDays(b, -1)) || rest.includes(`${day} ${dayMonth(b).split(" ")[1]}`);
 }
 // He gave the start but not the end: ask for the end, not "reply to the message above" (28 Dec 2026).
-const ONE_DATE = /\b\d{1,2}(?:st|nd|rd|th)?\s*(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b\d{1,2}[./]\d{1,2}\b/gi;
+const ONE_DATE = /\b\d{1,2}(?:st|nd|rd|th)?\s*(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?\b|\b\d{1,2}[./]\d{1,2}\b/gi;
+// "until January 2nd", "return on 4 January": he said the end himself (30 Dec 2026).
+const END_DATE = new RegExp(`\\b(?:un?till?|till?|to|through|return(?:ing)?|back|leav(?:e|ing))\\s+(?:it\\s+|the car\\s+|on\\s+|by\\s+|the\\s+)*(?:${ONE_DATE.source})`, "i");
+const endSaid = state => END_DATE.test(withoutPrice(saidTexts(state).join("\n")));
+const datesSaid = state => { if (twoDates(state)) return true; const t = saidTexts(state).join("\n"); return endSaid(state) && new RegExp(`\\b${DAY_WORD}\\b`, "i").test(t); };
+// "from the 30th or 31st to the 6th": two possible starts, one rental. The second one is tried when the first is full (Sara and Chris, 29 Dec 2026).
+function otherStart(state, a, b) {
+  const t = saidTexts(state).slice(-3).join("\n");
+  for (const m of t.matchAll(/(?<![\d.:/-])(\d{1,2})(?:st|nd|rd|th)?(?:\s*(?:of\s+)?[a-z]{3,9})?\s*\bor\b\s*(?:from\s+|on\s+)?(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?(?![\d:])(?!\s*(?:people|persons?|pers|pax|adults?|kids?|child(?:ren)?|days?|nights?|weeks?|months?|years?|cars?|am\b|pm\b|seats?|suitcases?|bags?))/gi)) {
+    const x = +m[1], y = +m[2], other = +a.slice(8) === x ? y : +a.slice(8) === y ? x : 0; if (!other || +b.slice(8) === other) continue;
+    for (const n of [1, 2, 3, -1, -2, -3]) { const d = addDays(a, n); if (+d.slice(8) === other && d < b && d >= todayIso()) return d; }
+  }
+  return null;
+}
+// "We have SUVs that might work for you" before any date was checked: he may hope for nothing (Noam, 29 Dec 2026).
+const PROMISES = /\bwe(?: do| also| certainly| definitely)* have\b(?!\s+(?:no|only|to|your|received)\b)[^.!?\n]{0,50}\b(?:suvs?|cars?|options?|seaters?|trucks?|vehicles?|hatchbacks?|sedans?)\b|\b(?:might|could|would) work for you\b/i;
+const promisesEarly = (state, raw) => !lastData(state) && !state.quote && !(state.shown || []).length && PROMISES.test(clientText(raw) || raw);
+// "Please reply to the message above" once is enough: the second time the bot asks for the dates itself.
+const ABOVE = /reply to the (?:message )?above/i;
+function onceAbove(state, reply) {
+  const lines = reply.split("\n"); let seen = state.history.some(h => h.role === "assistant" && typeof h.content === "string" && ABOVE.test(h.content));
+  const other = lines.some(l => l.trim() && !ABOVE.test(l) && l.trim() !== "[NEXT]");
+  if (!seen && lines.filter(l => ABOVE.test(l)).length < 2) return reply;
+  const out = lines.map(l => { if (!ABOVE.test(l) || /english/i.test(l)) return l; if (!seen) { seen = true; return l; } return other && l.trim().length < 140 ? "Which dates do you need the car? \ud83d\ude0a" : l; });
+  return out.filter((l, i) => !(l.startsWith("Which dates do you need the car?") && out.indexOf(l) !== i)).join("\n");
+}
 function startOnly(state) {
+  if (endSaid(state)) return false;
   const t = withoutPrice(saidTexts(state).join("\n")).replace(/\bday after tomorrow\b/gi, "tomorrow"); if (DURATION.test(t) || UNTIL_DAY.test(t) || /\d\s*(?:-|\u2013|to|un?till?|till?)\s*\d/i.test(t)) return false;
   return new Set((t.match(new RegExp(`\\b${DAY_WORD}\\b`, "gi")) || []).map(x => x.toLowerCase())).size + (t.match(ONE_DATE) || []).length === 1;
 }
@@ -1378,10 +1404,16 @@ async function step(ctx, from, round) {
       if (isCommand(raw) || /minimum/i.test(raw)) raw = "<msg>We need your dates to know which car we can offer you, because every date has different cars and different prices \ud83d\ude0a Which dates do you need?</msg>";
     }
     // He already answered "until which date": read his dates instead of asking again.
-    if (!isCommand(raw) && /until which date/i.test(clientText(raw) || raw) && (askedEnd(state) || twoDates(state)) && !state.quote) {
+    const nags = x => /until which date/i.test(clientText(x) || x) || (ABOVE.test(clientText(x) || x) && !/english/i.test(clientText(x) || x) && datesSaid(state));
+    if (!isCommand(raw) && nags(raw) && (askedEnd(state) || datesSaid(state)) && !state.quote && !online) {
       await addLog(env, "end_asked_again", raw.slice(0, 100));
       const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. The client already gave his dates. Read all his messages again and reply with ONLY the CHECK line for them. Do not ask for the end date again." }], note);
-      if (isCommand(again) || (clientText(again) && !/until which date/i.test(clientText(again)))) raw = again;
+      if (isCommand(again) || (clientText(again) && !nags(again))) raw = again;
+    }
+    if (!isCommand(raw) && !online && promisesEarly(state, raw)) {
+      await addLog(env, "promise_stopped", raw.slice(0, 100));
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. No dates were checked yet and we may be fully booked, so never say or suggest that we have cars or SUVs for him. If you know the start and the end, reply with ONLY the CHECK line. If he said 'in the coming days', 'as soon as possible' or that he is here until a date, reply with ONLY the CHECK line from tomorrow to that date. Otherwise answer his other questions and ask him only for the missing date, between <msg> and </msg>." }], note);
+      if (isCommand(again) || clientText(again)) raw = again;
     }
     if (lastIsFull(state) && (isCommand(raw) ? /CHECK/.test(raw) : OFFERS_OTHER.test(clientText(raw) || raw))) {
       await addLog(env, "other_dates_stopped", raw.slice(0, 100));
@@ -1461,6 +1493,7 @@ async function step(ctx, from, round) {
     if (!isCommand(raw)) reply = dropPeople(dropIsland(dropCars(fixKids(reply, state), state), state.quote), state);
     if (!isCommand(raw) && state.quote) reply = sortCars(reply, state.quote) ?? reply;
     if (!isCommand(raw) && !state.quote && !online && /reply to the message above/i.test(reply) && startOnly(state) && !askedEnd(state)) reply = "Until which date do you need the car? \ud83d\ude0a";
+    if (!isCommand(raw) && !state.quote && !online) reply = onceAbove(state, reply);
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
     reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").replace(/^\s*TEAM:.*$/gm, "").trim();
@@ -1486,7 +1519,12 @@ async function step(ctx, from, round) {
     if ((m || d) && round < 4) {
       if (m) {
         state.history.push({ role: "assistant", content: m.map(x => `CHECK ${x[0]} ${x[1]}`).join("\n") });
-        const found = await Promise.all(m.map(async x => { const own = { quote: null }; return { text: await loadHQ(own, x[0], x[1]), quote: own.quote }; }));   // each rental period has its own prices
+        let found = await Promise.all(m.map(async x => { const own = { quote: null }; return { text: await loadHQ(own, x[0], x[1]), quote: own.quote }; }));   // each rental period has its own prices
+        const alt = m.length === 1 && !carsFree(found[0].text) ? otherStart(state, m[0][0], m[0][1]) : null;
+        if (alt) {
+          const own = { quote: null }, text = await loadHQ(own, alt, m[0][1]);
+          if (carsFree(text)) { await addLog(env, "other_start", `${m[0][0]} > ${alt}`); state.history[state.history.length - 1].content = `CHECK ${alt} ${m[0][1]}`; found = [{ text: text + `\n[The client can start on ${dayMonth(m[0][0])} or on ${dayMonth(alt)}. ${dayMonth(m[0][0])} is full. Tell him in one sentence that we have a car if he starts on ${dayMonth(alt)}, and show it.]`, quote: own.quote }]; }
+        }
         state.quote = joinQuotes(found.map(x => x.quote), state.quote);
         state.history.push({ role: "user", content: found.map(x => x.text).join("\n\n") + (m.length > 1 ? MANY_NOTE : "") });
       } else {
