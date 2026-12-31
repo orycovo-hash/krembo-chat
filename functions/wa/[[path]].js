@@ -943,7 +943,11 @@ const TEAM_RULE = `
 
 NOT SURE: never guess. If you are not sure of an answer, if the client asks something that is not in your instructions or data, if he is angry, if he asks for a person, or if you write that the team will check or answer something, write in <msg> only one short sentence such as "The team will reply to you here shortly 🙏" (and answer the part you do know), and write in the SAME reply, after </msg>, on ONE line of its own:
 TEAM: what the client needs, in a few words
-The client never sees this line, the team gets it as a text. Do not write it for payment details after a finished booking request or for things that you answered yourself.`;
+The client never sees this line, the team gets it as a text. Do not write it for payment details after a finished booking request or for things that you answered yourself.
+
+EARLIER CHAT: the client says that he already talked with us ("Hi again", "the car we discussed", "the price you gave me"), but you see no such conversation here. This is no reason for a TEAM line. Say it honestly and friendly in one or two short sentences: I have no record of an earlier chat here, but I am happy to look again, which dates do you need the car? If he already gave both dates, say that you have no record and reply to the dates as usual (CHECK). Do not confirm or repeat a price, a car or a promise from that earlier talk as if it still counts: the price depends on the dates. Answer his other questions that you can answer. If he insists on something that was promised to him, then write the TEAM line.
+
+EXTENDING: only when the client asks about it, or says that he may want to stay longer or keep the car longer. If his dates are checked, look at the line EXTENSION in the newest data and tell him for each car that you show or that he chose, in one short sentence, if it can be extended or not: "can be extended" with the date in the data, or "cannot be extended, because it is booked after your dates". For a car that can be extended always add: this is only possible as long as nobody else books the car after your dates, so if you are quite sure, better book the longer dates now. Never promise or reserve an extension. If a car is not in the line EXTENSION, say that the team will check it and write the TEAM line. If his dates are not known yet, ask for them first and say that the extension depends on whether somebody booked the car after him. Never write the word EXTENSION line or data to him. When he did not ask, say nothing about it.`;
 async function tellTeam(env, from, why) {
   try {
     if (await kvGet(env, `tt:${from}`, null)) return;                 // one text per client in 15 minutes
@@ -1268,6 +1272,26 @@ const TEAM_GAP = "TEAM CHECKS THESE DATES";
 const GAP_REPLY = "<msg>Our team will check these dates and will reply to you here \ud83d\ude0a</msg>";
 const gapNote = names => `\n${TEAM_GAP}. Tell the client in one short message only that our team will check these dates and will reply to him here. Do not say that we are fully booked, show no car, name no car, give no price and promise nothing. No new CHECK now. (Never tell the client: ${names.join(", ")}.)`;
 const lastIsGap = state => { const h = state.history[state.history.length - 1]; return !!h && typeof h.content === "string" && h.content.startsWith("[HQ AVAILABILITY DATA]") && h.content.includes(TEAM_GAP) ? h.content : ""; };
+// Ory, 31 Dec 2026: "would like the option to extend: say if the car can be extended or not". It depends only on whether somebody has booked the car after him.
+const EXT_MAX = 30;
+const longerDays = (cars, list, pickIso, retIso) => {              // days that one more car stays free after the return; null = not sure
+  const fits = n => { const a = pickIso + "T13:00", b = addDays(retIso, n) + "T11:00", l = list.filter(x => x.a < b && x.b > a);
+    return Math.max(0, ...[a, ...l.map(x => x.a > a ? x.a : a)].map(t => l.filter(x => x.a <= t && x.b > t).length)) < cars; };
+  if (!fits(0)) return null;
+  let n = 0; while (n < EXT_MAX && fits(n + 1)) n++; return n;
+};
+async function extNote(pickIso, retIso, data) {
+  try {
+    if (!gapEnv?.HQ) return "";
+    const [list, fleet] = await Promise.all([readBookings(gapEnv), readFleet()]), out = [];
+    for (const v of data?.data?.applicable_classes || []) {
+      const id = +v.vehicle_class_id, name = v.vehicle_class?.label; if (!name || !fleet[id] || !(v.availability?.quantity > 0)) continue;
+      const n = longerDays(fleet[id], list.filter(b => b.c === id), pickIso, retIso); if (n === null) continue;
+      out.push(n ? `${name}: can be extended until ${addDays(retIso, n)}${n === EXT_MAX ? " or longer" : ""}` : `${name}: cannot be extended`);
+    }
+    return out.length ? `EXTENSION (only if the client asks about extending; as it is now): ${out.join("; ")}.\n` : "";
+  } catch (e) { return ""; }
+}
 async function loadHQ(state, pickIso, retIso) {
   const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
   try {
@@ -1277,7 +1301,7 @@ async function loadHQ(state, pickIso, retIso) {
     if (!(retIso > pickIso)) return "[HQ AVAILABILITY DATA]\nThe return date must be after the pickup date. Ask the client for the dates again.\n[END HQ DATA]";
     if (pickIso === todayIso() && closedNow()) { state.quote = null; return closedData(pickIso, retIso); }   // after 17:30 there is no car for today
     const two = await twoDayGap(pickIso, retIso);
-    if (two) { state.quote = buildQuote(two, pickIso, retIso); return (formatHQData(two, Object.fromEntries(two.exact.map(n => [n, true]))) || NO).replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}${TWO_NOTE}`); }
+    if (two) { state.quote = buildQuote(two, pickIso, retIso); return (formatHQData(two, Object.fromEntries(two.exact.map(n => [n, true]))) || NO).replace("[END HQ DATA]", (await extNote(pickIso, retIso, two)) + "[END HQ DATA]").replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}${TWO_NOTE}`); }
     if (tooShort(pickIso, retIso)) { state.quote = null; const short = await shortData(pick, retIso); if (short !== SHORT_FULL) return short; let first = null; try { const w = await nearWindows(pickIso, retIso); first = Object.values(w.cars).map(x => x[0]).sort()[0]; } catch {} return first ? short.replace("[END HQ DATA]", `The first day with a free car is ${first}: tell him that we are fully booked until then. Offer nothing else.\n[END HQ DATA]`) : short; }   // minimum rental: 3 days
     const hqData = await fetchHQAvailability(pickIso, retIso);
     if (!hqData) return NO;
@@ -1288,7 +1312,7 @@ async function loadHQ(state, pickIso, retIso) {
     if (hqData.ask?.length && !Object.keys(free).some(n => free[n] > 0 && (!gapInfo || !(n in gapInfo) || gapInfo[n]))) { state.quote = null; return `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${gapNote(hqData.ask)}\n[END HQ DATA]`; }
     // Ory, 29 Dec 2026: a car is shown only for the dates the client himself asked for. Full means full: no car for other dates.
     let near = ""; if (!useful && !oneDayToday(pickIso, retIso)) near = (Object.keys(free).some(n => free[n] > 0 && /celerio/i.test(n) && (!gapInfo || !(n in gapInfo) || gapInfo[n])) ? "\nIF A CELERIO WITH \"Gap: OK\" BELOW FITS THIS CLIENT (at most 3 people), show it for his own dates and forget the next lines. If not:" : "") + FULL_NOTE;
-    return (formatHQData(hqData, gapInfo) || NO).replace("[END HQ DATA]", near.trim() ? near.trim() + "\n[END HQ DATA]" : "[END HQ DATA]").replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}${oneDayNote(pickIso, retIso)}`);
+    return (formatHQData(hqData, gapInfo) || NO).replace("[END HQ DATA]", (await extNote(pickIso, retIso, hqData)) + "[END HQ DATA]").replace("[END HQ DATA]", near.trim() ? near.trim() + "\n[END HQ DATA]" : "[END HQ DATA]").replace("[HQ AVAILABILITY DATA]", `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${startNote(pickIso)}${oneDayNote(pickIso, retIso)}`);
   } catch (e) { return NO; }
 }
 
