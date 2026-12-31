@@ -110,7 +110,7 @@ MORE THAN ONE CAR:
 - TWO CARS FOR TWO DIFFERENT PEOPLE: when each car has its own driver, these are separate bookings. Ask for the full details of EACH main driver, not only of the person who is writing: full name, WhatsApp number with country code, email address, driving licence (front and back) and passport, and say which car each driver takes. Do not say that everything is complete while the phone number or the email of any main driver is missing. When the client wants only one car, never say how many cars are free and never use " | count".
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
 When child seats are needed, add " | seats=N" to every CAR line, so the seats are inside each car's price. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
-7-seater for groups over 5 or families with 3+ child seats. A 7-seater is NOT an answer for a client who asks for an SUV or for a 5-seat car: the 5-seat SUVs are "SUV 5 Seat", "Sport Hatchback", "Ford Ecosport Titanium" and "SUV Premium", and for more power also "Truck" and "Truck Plus". Show those that are "Gap: OK". If none of the SUVs is free, say that this type is booked for the dates and show the closest 5-seaters. Mention a 7-seater to up to 5 people only if they ask for one or if no suitable 5-seater is free, and then only once. If they said no to it, never bring it up again. SUNROOF: every Ford Ecosport Titanium has a sunroof. If the client asks for a sunroof, say so yourself and show it when it is "Gap: OK"; do not say that the team will check.
+7-seater for groups over 5 or families with 3+ child seats. MORE THAN 5 PEOPLE (Ory, 31 Dec 2026): we never rent a 5-seater to a group of 6 or more, children included, also not when they say they will not always travel together, ask for a cheaper car or ask for the Mirage or a Celerio by name. Do not show or price a 5-seater for them. Say it kindly and clearly: for 6 people or more we can only offer a 7-seater, because driving with more people than seats is illegal here, just like in their own country, and no insurance company will cover them. Then show the 7-seaters that are \"Gap: OK\", cheapest first. A 7-seater is NOT an answer for a client who asks for an SUV or for a 5-seat car: the 5-seat SUVs are "SUV 5 Seat", "Sport Hatchback", "Ford Ecosport Titanium" and "SUV Premium", and for more power also "Truck" and "Truck Plus". Show those that are "Gap: OK". If none of the SUVs is free, say that this type is booked for the dates and show the closest 5-seaters. Mention a 7-seater to up to 5 people only if they ask for one or if no suitable 5-seater is free, and then only once. If they said no to it, never bring it up again. SUNROOF: every Ford Ecosport Titanium has a sunroof. If the client asks for a sunroof, say so yourself and show it when it is "Gap: OK"; do not say that the team will check.
 
 WHICH CARS TO SHOW:
 - SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default. They are for BUDGET CLIENTS (see WHO IS ASKING).
@@ -1022,6 +1022,40 @@ async function readLicence(env, from, file) {
   };
   try { const [a, b] = await Promise.all([once(LICENCE_Q), once(LICENCE_Q + " Read it from the last character to the first to check yourself, then write it in the normal order.")]); return a && a.replace(/\W/g, "") === b.replace(/\W/g, "") ? a : ""; } catch { return ""; }
 }
+// Ory, 31 Dec 2026: the team or Claude may have booked the same client already while the bot was still in the chat (6414 and 6415). HQ is asked first.
+// Same client = same phone or same email. The full name counts only together with the same pick-up day. Cancelled bookings do not count. Names and numbers are only compared, never logged.
+const flat = x => plain(x).replace(/\u0142/g, "l").replace(/\u00f8/g, "o").replace(/\u00df/g, "ss").replace(/[^\p{L}\p{N}@.+_-]+/gu, " ").trim();
+function sameClient(x, b, from) {
+  const tail = digits(from).slice(-9), mail = String(b.email || "").trim().toLowerCase(), names = flat(`${b.first} ${b.last}`).split(" ").filter(w => w.length > 1), day = String(x?.pick_up_date || x?.reservation?.pick_up_date || "").slice(0, 10) === b.pickup;
+  let hit = false; const walk = (o, n) => {
+    if (hit || n > 8 || o == null) return;
+    if (typeof o === "object") { for (const k of Object.keys(o)) walk(o[k], n + 1); return; }
+    const t = String(o); if (t.length > 200) return;
+    if (t.length <= 24 && tail.length === 9 && /^[+\d\s().-]+$/.test(t) && digits(t).endsWith(tail)) hit = true;
+    else if (mail && t.trim().toLowerCase() === mail) hit = true;
+    else if (day && names.length > 1) { const w = flat(t).split(" "); if (names.every(q => w.includes(q))) hit = true; }
+  }; walk(x, 0); return hit;
+}
+async function alreadyBooked(env, b, from, classId) {      // { id, same } = found, null = none. Throws if HQ does not answer.
+  const y = new Date(Date.parse(b.pickup) - 86400000).toISOString().slice(0, 10), near = [];
+  const filters = encodeURIComponent(JSON.stringify([{ type: "date", column: "return_date", operator: "after", value: y }]));
+  const get = async path => { const r = await env.HQ.fetch("https://hq.internal" + path); if (!r.ok) throw new Error("check " + r.status); return await r.json(); };
+  for (let page = 1; page <= 8; page++) {
+    const j = await get(`/car-rental/reservations?limit=100&page=${page}&filters=${filters}`); if (!Array.isArray(j.data)) throw new Error("check: no list");
+    for (const x of j.data) if (/^(pending|open|rental)/i.test(x.status || "") && String(x.pick_up_date).slice(0, 10) < b.return && String(x.return_date).slice(0, 10) > b.pickup) near.push(x);
+    if (!j.next_page_url) break;
+    if (page === 8) throw new Error("check: too many");
+  }
+  const found = x => ({ id: x.id, same: +x.vehicle_class_id === +classId && String(x.pick_up_date).slice(0, 10) === b.pickup && String(x.return_date).slice(0, 10) === b.return });
+  const inList = near.find(x => sameClient(x, b, from)); if (inList) return found(inList);
+  // The list may not show who the client is: then the bookings that start on the same day are opened one by one.
+  const open = near.filter(x => x.id && String(x.pick_up_date).slice(0, 10) === b.pickup).slice(0, 25);
+  for (let i = 0; i < open.length; i += 5) {
+    const got = await Promise.all(open.slice(i, i + 5).map(x => get(`/car-rental/reservations/${x.id}`)));
+    const k = got.findIndex(d => sameClient(d?.data?.reservation ? { ...d.data, pick_up_date: b.pickup } : { ...(d?.data || d), pick_up_date: b.pickup }, b, from)); if (k >= 0) return found(open[i + k]);
+  }
+  return null;
+}
 async function book(ctx, from) {
   const { env } = ctx; const key = `c:${from}`; const state = await kvGet(env, key, null), b = state?.booking?.data;
   if (!b || await kvGet(env, `bk:${from}`, null)) return;              // one booking per chat, whatever happens
@@ -1030,6 +1064,13 @@ async function book(ctx, from) {
   try {
     const hq = await fetchHQAvailability(b.pickup, b.return); const v = (hq?.data?.applicable_classes || []).find(x => plain(x.vehicle_class?.label).trim() === plain(b.car).trim());
     if (!v) throw new Error("car not found in HQ: " + b.car);
+    let before = null, checked = true; try { before = await alreadyBooked(env, b, from, v.vehicle_class_id); } catch (e) { checked = false; await addLog(env, "book_check_error", String(e && e.message || e).slice(0, 200)); }
+    if (before) {
+      await addLog(env, "book_exists", { id: before.id, same: before.same, to: digits(from).slice(-4) });
+      const now = await kvGet(env, key, null); if (now) { now.booking = { ...(now.booking || {}), status: "exists", id: before.id }; await kvPut(env, key, now); }
+      if (!before.same) await tellTeam(env, from, `He is already in HQ with other dates or another car (booking ${before.id}). Now he asks for ${b.car}, ${b.pickup} to ${b.return}. I did not make a new booking.`);
+      return;
+    }
     const [pt, askedP] = clock(b.pickup_time, "13:00", "17:30", "13:00"), [rt, askedR] = clock(b.return_time, "07:15", "11:00", "11:00");
     const files = filesOf(b, state), licence = await readLicence(env, from, files.front);
     const base = [["pick_up_date", b.pickup], ["pick_up_time", pt], ["return_date", b.return], ["return_time", rt], ["pick_up_location", 2], ["return_location", 2], ["brand_id", 1], ["vehicle_class_id", v.vehicle_class_id]];
@@ -1039,7 +1080,7 @@ async function book(ctx, from) {
     const days = parseInt(v.price?.total_days, 10) || 0, daily = Math.round(parseFloat(v.price?.details?.[0]?.base_daily_price_with_taxes?.amount)) || 0;
     const told = daily * days + 350 + seats.reduce((a, x) => a + x[1], 0) * Math.min(days * 100, 1000);
     const clean = x => String(x || "").replace(/\d{6,}/g, "").slice(0, 200);
-    const comment = ["Made by the WhatsApp bot. NOT CHECKED YET.", `WhatsApp ${from}.`, `Price told to the client: ${money(told)} THB.`, `Deposit ${young ? "15,000 (driver aged 21 to 24)" : "10,000"}.`, licence ? "The licence number was read from the photo by the bot, please check it." : "The licence number could not be read for sure, please add it.", files.back ? "" : "No photo of the back of the licence.", b.second ? `Second driver: ${clean(b.second)}, documents are in the WhatsApp chat.` : "", askedP ? `Client asked to pick up at ${askedP}.` : "", askedR ? `Client asked to return at ${askedR}.` : "", clean(b.note)].filter(Boolean).join(" ");
+    const comment = ["Made by the WhatsApp bot. NOT CHECKED YET.", checked ? "" : "I could not check if this client is already booked, please look for a second booking.", `WhatsApp ${from}.`, `Price told to the client: ${money(told)} THB.`, `Deposit ${young ? "15,000 (driver aged 21 to 24)" : "10,000"}.`, licence ? "The licence number was read from the photo by the bot, please check it." : "The licence number could not be read for sure, please add it.", files.back ? "" : "No photo of the back of the licence.", b.second ? `Second driver: ${clean(b.second)}, documents are in the WhatsApp chat.` : "", askedP ? `Client asked to pick up at ${askedP}.` : "", askedR ? `Client asked to return at ${askedR}.` : "", clean(b.note)].filter(Boolean).join(" ");
     const res = await hqCall(env, "POST", "/car-rental/reservations/confirm", [...base, ["customer_id", contact], ["action", "confirm_as_pending"], ["skip_confirmation_email", 1], ["additional_charges[]", 1], ...seats.map(x => ["additional_charges[]", `${x[0]}_${x[1]}`]), ["comments", comment]]);
     id = res.reservation?.id || null; const total = Math.round(parseFloat(res.total?.total_price?.amount) || 0);
     await addLog(env, "booked", { id, status: res.reservation?.status, total, told, to: digits(from).slice(-4) });
