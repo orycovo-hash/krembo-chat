@@ -700,8 +700,8 @@ async function isRegistered(env, num) {
   let list = null; try { list = await env.BOT_KV.get("registered"); } catch { return true; }
   return !!list && (" " + list + " ").includes(" " + await fingerprint(env, num) + " ");
 }
-// Kept on by Ory's word on 1 Jan 2027 for the day, until 08:00 on 2 Jan. "bot off" still stops it.
-const DAY_ON = [Date.parse("2026-12-29T23:55:00Z"), Date.parse("2027-01-02T01:00:00Z")];
+// Kept on by Ory's word on 1 Jan 2027 for the day, then on 2 Jan for another day, until 08:00 on 3 Jan. "bot off" still stops it.
+const DAY_ON = [Date.parse("2026-12-29T23:55:00Z"), Date.parse("2027-01-03T01:00:00Z")];
 const isOn = async env => { const m = await kvGet(env, "mode", {}), t = Date.now(); return (m.until || 0) > t || (t >= DAY_ON[0] && t < DAY_ON[1] && !((m.offAt || 0) >= DAY_ON[0])); };
 // Next 08:00 on the island (UTC+7 = 01:00 UTC).
 function nextMorning(now = Date.now()) { const d = new Date(now); d.setUTCHours(1, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); }
