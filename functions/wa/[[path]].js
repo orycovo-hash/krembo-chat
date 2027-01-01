@@ -110,7 +110,7 @@ MORE THAN ONE CAR:
 - TWO CARS FOR TWO DIFFERENT PEOPLE: when each car has its own driver, these are separate bookings. Ask for the full details of EACH main driver, not only of the person who is writing: full name, WhatsApp number with country code, email address, driving licence (front and back) and passport, and say which car each driver takes. Do not say that everything is complete while the phone number or the email of any main driver is missing. When the client wants only one car, never say how many cars are free and never use " | count".
 ORDER: We rent cars. Child seats are only an add-on. ALWAYS show the cars and their prices FIRST. Do not say anything about seats before the car list: no seat sentence, no seat price, no seat photo above the cars.
 When child seats are needed, add " | seats=N" to every CAR line, so the seats are inside each car's price. AFTER the car list, add one short "Child seats" part saying which seat each child gets (photo first).
-7-seater for groups over 5 or families with 3+ child seats. MORE THAN 5 PEOPLE (Ory, 31 Dec 2026): we never rent a 5-seater to a group of 6 or more, children included, also not when they say they will not always travel together, ask for a cheaper car or ask for the Mirage or a Celerio by name. Do not show or price a 5-seater for them. Say it kindly and clearly: for 6 people or more we can only offer a 7-seater, because driving with more people than seats is illegal here, just like in their own country, and no insurance company will cover them. Then show the 7-seaters that are \"Gap: OK\", cheapest first. A 7-seater is NOT an answer for a client who asks for an SUV or for a 5-seat car: the 5-seat SUVs are "SUV 5 Seat", "Sport Hatchback", "Ford Ecosport Titanium" and "SUV Premium", and for more power also "Truck" and "Truck Plus". Show those that are "Gap: OK". If none of the SUVs is free, say that this type is booked for the dates and show the closest 5-seaters. Mention a 7-seater to up to 5 people only if they ask for one or if no suitable 5-seater is free, and then only once. If they said no to it, never bring it up again. SUNROOF: every Ford Ecosport Titanium has a sunroof. If the client asks for a sunroof, say so yourself and show it when it is "Gap: OK"; do not say that the team will check.
+7-seater for groups over 5 or families with 3+ child seats. MORE THAN 5 PEOPLE (Ory, 31 Dec 2026): we never rent a 5-seater to a group of 6 or more, children included, also not when they say they will not always travel together, ask for a cheaper car or ask for the Mirage or a Celerio by name. Do not show or price a 5-seater for them. Say it kindly and clearly: for 6 people or more we can only offer a 7-seater, because driving with more people than seats is illegal here, just like in their own country, and no insurance company will cover them. Then show the 7-seaters that are \"Gap: OK\", cheapest first. SUV: our SUVs are "Sport Hatchback", "Ford Ecosport Titanium", "SUV 5 Seat", "SUV Premium" AND all our 7-seaters ("7 Seat", "7 Seat Plus", "7 Seat Premium", "7 Seat Jeep"). If a client asks for an SUV, show the SUVs that are \"Gap: OK\", cheapest first, at most three, 5-seaters and 7-seaters together; for more power also "Truck" and "Truck Plus". Never say that all our SUVs are booked while one of these, also a 7-seater, is \"Gap: OK\". If none of them is free, say that our SUVs are booked for the dates and show the closest other cars. A client who asks for a 5-seat car and not for an SUV gets 5-seaters; mention a 7-seater to up to 5 people who did not ask for an SUV only if they ask for one or if no suitable 5-seater is free, and then only once. If they said no to it, never bring it up again. SUNROOF: every Ford Ecosport Titanium has a sunroof. If the client asks for a sunroof, say so yourself and show it when it is "Gap: OK"; do not say that the team will check.
 
 WHICH CARS TO SHOW:
 - SMALL CARS are: Celerio Manual Transmission, Celerio Plus, Mitsubishi Mirage, Mitsubishi Mirage Plus. Do NOT show them by default. They are for BUDGET CLIENTS (see WHO IS ASKING).
@@ -122,7 +122,7 @@ WHICH CARS TO SHOW:
 - Each car line in the data lists Isofix yes/no, gearbox and luggage where known. Use them; never guess.
 - Always write each car's name exactly as it is in the data. Never list the same name twice. CAR MODELS: clients and our team often use the model name. These are the SAME cars as in the data: Mitsubishi Attrage = "Sedan"; Suzuki Ciaz = "Sedan no Isofix"; MG5 / MG = "Sedan Plus"; Suzuki Swift GL = "Hatchback"; Suzuki Swift GLX / Swift Sport = "Hatchback Plus"; Mazda CX-3 = "Sport Hatchback"; Ford Ecosport / Eco = "Ford Ecosport Titanium"; Honda BR-V with 5 seats = "SUV 5 Seat"; Honda BR-V with 7 seats = "7 Seat"; Suzuki Ertiga = "7 Seat Plus"; Suzuki XL7 = "7 Seat Premium"; Mitsubishi Pajero Sport = "7 Seat Jeep"; Isuzu D-Max = "Truck"; Mitsubishi Triton = "Truck Plus". When a client uses a model name, look it up under the name in the data before you answer. Never say a model is not free unless its name in the data is missing. In CAR lines always use the name from the data; in a sentence you may add the model, for example "the Sedan (Mitsubishi Attrage)".
 - When no child seat is needed and two cars have the same price and differ only in Isofix (for example "Sedan" and "Sedan no Isofix"), show only one of them: the one without "no Isofix" in its name.
-- CARS WE DO NOT HAVE: if the client asks for a car that is not in the data, for example a Suzuki Jimny, Suzuki Caribian (Caribbean), Vitara, Fortuner or a convertible, say it first, in one plain sentence: "We don't have a Suzuki Jimny." Never say that you do not recognise the car and never guess that he means another one. Then show the closest type that is "Gap: OK": do not call any car popular; for a small jeep or an SUV that is Sport Hatchback, Ford Ecosport Titanium or SUV 5 Seat, then Truck. If all of these are booked, say so and show the usual cars. Without dates, say we don't have it and ask for the dates.  - Asking to see "all cars", "all options" or "all 5-seaters" is NOT asking for a cheaper or smaller car: keep the small cars hidden. Show them only to a BUDGET CLIENT, or when the client asks for that car by name.
+- CARS WE DO NOT HAVE: if the client asks for a car that is not in the data, for example a Suzuki Jimny, Suzuki Caribian (Caribbean), Vitara, Fortuner or a convertible, say it first, in one plain sentence: "We don't have a Suzuki Jimny." Never say that you do not recognise the car and never guess that he means another one. Then show the closest type that is "Gap: OK": do not call any car popular; for a small jeep or an SUV that is Sport Hatchback, Ford Ecosport Titanium or SUV 5 Seat, then the 7-seaters, then Truck. If all of these are booked, say so and show the usual cars. Without dates, say we don't have it and ask for the dates.  - Asking to see "all cars", "all options" or "all 5-seaters" is NOT asking for a cheaper or smaller car: keep the small cars hidden. Show them only to a BUDGET CLIENT, or when the client asks for that car by name.
 - In a first car list, do not mention the cars you left out, and never explain these rules. But if the client asks whether there is anything else, answer honestly and show the other free cars.
 AVAILABILITY CHECK (internal, the client never sees it):
 - You cannot see cars or prices until you ask the system for them. Never invent cars or prices.
@@ -155,6 +155,10 @@ GAP RULE (internal, never explain it to the client):
 - "Gap: unknown": you may show the car, and say only that the team will confirm the car.
 - Never use the word "gap" with the client and never mention this check.
 - The check is automatic and can miss things, so always tell the client the team is confirming the car.
+
+FEW CARS FREE: if only one or two cars are "Gap: OK" for the dates, show all of them that fit the group, also a small car like the Mitsubishi Mirage, and say kindly what it is. Never write "the only car we have free" or "all other cars are booked" while another car in the data is "Gap: OK".
+
+TAXI: We do not offer taxi or a driver. If the client asks for a taxi or a transfer, say in one short message that we only rent cars, and that for a taxi he can write to Moo on WhatsApp: +66 84 187 4159. Give this number only for a taxi, and give no taxi prices. If he also wants to rent a car, go on with that as usual.
 
 GROUP SIZE: Baby + seat = full seat. 3+ car seats → always recommend 7-seater (mention luggage + pram). Never offer 5-seater if won't fit safely.
 
@@ -364,7 +368,7 @@ function formatHQData(data, gapInfo) {
         out += "SMALL CARS BELOW. Is the client a BUDGET CLIENT (asked for small, cheap or cheapest, or told us the driver is 21 to 24 and they are 1 to 3 people without children), or did they ask for one of these by name? YES: show THESE cars first, cheapest first, before any car from the list above. NO: do not show or mention them. Celerio never for 4 or more people. Never offer the manual one unless they ask for the cheapest or for a manual car:\n";
         smallHeaderDone = true;
       }
-      const name = v.vehicle_class?.label || "Vehicle";
+      const name = v.vehicle_class?.label || "Vehicle"; if (gapInfo && name in gapInfo && !gapInfo[name]) continue;   // fails the gap rule: listed below as booked, without a price
       const labels = (v.vehicle_class?.features || []).map(f => f.label || "");
       const feats = labels.map(f => f.toLowerCase());
       const seats = labels.find(f => /seater/i.test(f)) || "?";
@@ -379,7 +383,7 @@ function formatHQData(data, gapInfo) {
       const photo = findPhoto(v);
       out += `${name} | ${seats} | ${extra} | ${price} | Free: ${v.availability?.quantity} | ${gap}${photo ? ` | Photo: ${photo}` : ""}\n`;
     }
-    const booked = (data?.data?.applicable_classes || []).filter(v => !(v.availability?.quantity > 0)).map(v => v.vehicle_class?.label).filter(Boolean); if (booked.length) out += `BOOKED for these dates (never write a CAR line for one of these and never offer it; if the client asks for one, say it is booked): ${booked.join(", ")}\n`; if (data.noPending) out += "NOTE: tell the client once that the team will confirm the car.\n"; return out + "[END HQ DATA]";
+    const booked = (data?.data?.applicable_classes || []).filter(v => !(v.availability?.quantity > 0) || (gapInfo && v.vehicle_class?.label in gapInfo && !gapInfo[v.vehicle_class.label])).map(v => v.vehicle_class?.label).filter(Boolean); if (booked.length) out += `BOOKED for these dates (never write a CAR line for one of these and never offer it; if the client asks for one, say it is booked): ${booked.join(", ")}\n`; if (data.noPending) out += "NOTE: tell the client once that the team will confirm the car.\n"; return out + "[END HQ DATA]";
   } catch(e) { return null; }
 }
 
@@ -696,8 +700,8 @@ async function isRegistered(env, num) {
   let list = null; try { list = await env.BOT_KV.get("registered"); } catch { return true; }
   return !!list && (" " + list + " ").includes(" " + await fingerprint(env, num) + " ");
 }
-// Switched on by Ory's word on 31 Dec 2026 for the day, until 08:00 on 1 Jan. "bot off" still stops it.
-const DAY_ON = [Date.parse("2026-12-29T23:55:00Z"), Date.parse("2027-01-01T01:00:00Z")];
+// Kept on by Ory's word on 1 Jan 2027 for the day, until 08:00 on 2 Jan. "bot off" still stops it.
+const DAY_ON = [Date.parse("2026-12-29T23:55:00Z"), Date.parse("2027-01-02T01:00:00Z")];
 const isOn = async env => { const m = await kvGet(env, "mode", {}), t = Date.now(); return (m.until || 0) > t || (t >= DAY_ON[0] && t < DAY_ON[1] && !((m.offAt || 0) >= DAY_ON[0])); };
 // Next 08:00 on the island (UTC+7 = 01:00 UTC).
 function nextMorning(now = Date.now()) { const d = new Date(now); d.setUTCHours(1, 0, 0, 0); if (d.getTime() <= now) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); }
@@ -737,7 +741,7 @@ async function onEcho(env, body) {
   const auto = /^\s*Thank you for contacting Krembo/i.test(text);   // WhatsApp's own automatic greeting is not a person
   if (!num || num === digits(BUSINESS_NUMBER)) return;
   await kvPut(env, "last_echo", { at: new Date().toISOString(), to: num.slice(-4), auto });
-  if (auto) return;
+  if (auto) { await kvPut(env, `g:${num}`, 1, 14 * 86400); return; }
   if (!(await teamTookOver(env, num))) { await kvPut(env, `k:${num}`, 1); await addLog(env, "team_took_over", num.slice(-4)); }
 }
 
@@ -749,6 +753,23 @@ function dayNote() {
     "\n\nOUTPUT FORMAT (very important): write everything the client must read between <msg> and </msg>. Only that text is sent. Put nothing else inside: no thoughts, no plans, no words about your instructions, rules, steps or data. CAR lines, PHOTO lines and [NEXT] go inside <msg>. SEND_TERMS goes on its own line after </msg>. A CHECK or DOC line is written alone, without <msg>.\nWhen the client sent a photo or a PDF in his last message, also write on its own line after </msg> what it is, one line per document, starting with its file number, for example: GOT: file 1, licence front, Anna Smith   or   GOT: file 2, licence back, Anna Smith   or   GOT: file 3, passport, Anna Smith. Without any other numbers or dates. The client never sees GOT lines." + BOOK_RULE + TEAM_RULE;
 }
 const LEAK = /\b(the instructions?|instruction says|the client (asked|has|wants|is|said|specifically)|step \d|let me ask|before i show|i (need|should|have) to (know|check|ask|show|note)|according to (my|the) (rules|data)|HQ (availability )?data)\b|(^|\n|[.!?]\s)\s*wait\s*[—–-]|\b(is|are|was|were|isn't|aren't) (not |n't )?in the data\b|\b(the|my) data\b|let me (check|think|see)\b|\bactually, (looking|the|i)\b|let me (work with|re-?check|correct|look at) (what|the|that|this)/i;
+const leaks = t => LEAK.test(t) || LEAK2.test(t);
+const LEAK2 = /\bgap\s*:|\bgap (?:is )?(?:not )?ok\b|\b(?:awkward|short) gap\b|\bgap in (?:our|the) (?:schedule|calendar|bookings)/i;
+// The booking fee is 3,000 THB in advance: the bot never says that nothing is paid before pick-up.
+const NO_ADVANCE = /\b(?:no|without(?: any| an)?) (?:advance|up-?front|pre-?|down ?)\s*-?\s*pay(?:ment)?\b|\bnothing (?:is |to )?(?:due|pay|be paid)\b[^.!?\n]{0,20}\b(?:now|today|yet|in advance|upfront)\b|\b(?:no|not) (?:need|have) to pay (?:anything )?(?:now|in advance|upfront|before)|\b(?:don't|do not|won't) (?:have to |need to )?pay (?:anything |any )?(?:now|yet|in advance|upfront)\b|\bpay (?:the )?(?:full (?:amount|price|rental)|everything|all|total)\b[^.!?\n]{0,40}\b(?:at|on|upon|when)\b[^.!?\n]{0,15}\b(?:pick-?\s?up|collection|arrival)/i;
+const PAY_LATER = "The team will send you the payment details after your booking details are confirmed \ud83d\ude4f";
+// Only the wrong sentence is changed, the rest of the answer stays.
+function fixPayment(reply) {
+  if (!NO_ADVANCE.test(reply)) return reply;
+  let said = /team (?:will send|sends)[^.!?\n]{0,12}payment details/i.test(reply.replace(NO_ADVANCE, ''));
+  return reply.split("\n").map(l => {
+    if (!NO_ADVANCE.test(l)) return l;
+    const head = (l.match(/^\s*(?:[•\-*]\s*)?[\p{Extended_Pictographic}\ufe0f\s]*\*?[A-Z][A-Za-z ]{2,24}:\*?\s+/u) || [""])[0]; if (said) { l = l.slice(head.length); }
+    const parts = (said ? l : l.slice(head.length)).split(/(?<=[.!?])\s+|\s+[–—]\s+/).filter(p => !NO_ADVANCE.test(p) && /[A-Za-z]/.test(p));
+    if (!said) { said = true; return head + [PAY_LATER, ...parts].join(" "); }
+    return parts.join(" ");
+  }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
 function clientText(raw) {
   raw = String(raw).replace(/[\s\S]*<\/think(ing)?>/i, "").replace(/<\/?think(ing)?>/gi, ""); if (!/<msg>/i.test(raw) && /<\/msg>/i.test(raw)) raw = "<msg>" + raw;   // thoughts that end inside the message: only what follows is for the client
   const m = [...raw.matchAll(/<msg>([\s\S]*?)(?:<\/msg>|$)/gi)].map(x => x[1].trim()).filter(Boolean);
@@ -1267,7 +1288,7 @@ async function twoDayGap(pickIso, retIso) {
   d.data.applicable_classes = d.data.applicable_classes.filter(v => d.exact.includes(v.vehicle_class?.label)); d.data.applicable_classes.forEach(v => { v.availability.quantity = Math.min(v.availability.quantity, 1); });
   return d;
 }
-const TWO_NOTE = "\nTWO DAYS ARE ALLOWED FOR THESE DATES: the client asked for exactly the days that are free. Do not speak about a minimum of 3 days or an exception. Show the cars below as usual, with their price for 2 days. They are the only cars for these dates.";
+const TWO_NOTE = "\nTWO DAYS ARE ALLOWED FOR THESE DATES: the client asked for exactly the days that are free. Do not speak about a minimum of 3 days or an exception. Show the cars below as usual, with their price for 2 days. They are the only cars for these dates. If this is the Celerio Manual Transmission, show it also when he did not ask for a manual car or for the cheapest one, and say clearly that it is manual.";
 const TEAM_GAP = "TEAM CHECKS THESE DATES";
 const GAP_REPLY = "<msg>Our team will check these dates and will reply to you here \ud83d\ude0a</msg>";
 const gapNote = names => `\n${TEAM_GAP}. Tell the client in one short message only that our team will check these dates and will reply to him here. Do not say that we are fully booked, show no car, name no car, give no price and promise nothing. No new CHECK now. (Never tell the client: ${names.join(", ")}.)`;
@@ -1292,6 +1313,13 @@ async function extNote(pickIso, retIso, data) {
     return out.length ? `EXTENSION (only if the client asks about extending; as it is now): ${out.join("; ")}.\n` : "";
   } catch (e) { return ""; }
 }
+// Ory, 1 Jan 2027 (the Mirage shown to Ron): a car that fails the gap rule is never shown. Without a price in the quote no CAR line for it can go out.
+const gapFails = (gapInfo, name) => !!gapInfo && name in gapInfo && !gapInfo[name];
+function gapBlocked(quote, gapInfo) {
+  if (!quote || !gapInfo) return quote;
+  for (const k of Object.keys(quote.cars || {})) if (gapFails(gapInfo, quote.cars[k].name)) delete quote.cars[k];
+  return quote;
+}
 async function loadHQ(state, pickIso, retIso) {
   const NO = "[HQ AVAILABILITY DATA]\nHQ did not answer for these dates. Tell the client honestly that you cannot see availability right now and that the team will reply here.\n[END HQ DATA]";
   try {
@@ -1306,7 +1334,7 @@ async function loadHQ(state, pickIso, retIso) {
     const hqData = await fetchHQAvailability(pickIso, retIso);
     if (!hqData) return NO;
     const gapInfo = await fetchGapInfo(pick, retIso, hqData);
-    state.quote = buildQuote(hqData, pickIso, retIso);
+    state.quote = gapBlocked(buildQuote(hqData, pickIso, retIso), gapInfo);
     const free = qtyByClass(hqData), useful = Object.keys(free).some(n => free[n] > 0 && !/celerio/i.test(n) && (!gapInfo || !(n in gapInfo) || gapInfo[n]));
     // Nothing fits, only because a free gap of 5 or 6 days would be cut: the team decides (Ory, 29 Dec 2026).
     if (hqData.ask?.length && !Object.keys(free).some(n => free[n] > 0 && (!gapInfo || !(n in gapInfo) || gapInfo[n]))) { state.quote = null; return `[HQ AVAILABILITY DATA] for ${pickIso} to ${retIso}${gapNote(hqData.ask)}\n[END HQ DATA]`; }
@@ -1440,6 +1468,36 @@ function dropPeople(reply, state) {
   const out = reply.split("\n").map(l => l.replace(/[^.!?\n]*\bhow many (?:people|persons?|of you)\b[^.!?\n]*\?[^\S\n]*/gi, m => /kid|child|baby/i.test(m) && !seatsNeeded(state) ? "Are there any children? " : "").trimEnd()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
   return /\w/.test(out.replace(/\[NEXT\]/g, "")) ? out : reply;
 }
+// Ory, 31 Dec 2026: "Car available today?" without dates: when today is full, say it at once instead of asking for dates.
+const asksToday = state => startOnly(state) && /\b(?:today|tonight)\b/i.test(saidTexts(state).join("\n"));
+async function todayIsFull() {
+  const t = todayIso(), d = await fetchHQAvailability(t, addDays(t, 1)), all = d?.data?.applicable_classes;
+  return Array.isArray(all) && all.length > 0 && !all.some(v => v.availability?.quantity > 0);
+}
+const TODAY_FULL = "<msg>Sorry, we are fully booked today \ud83d\ude4f If your dates change, just write us here \ud83d\ude0a</msg>";
+// The automatic greeting does not always go out. "The message above" is only written when it is really there.
+const ASK_ALL = "Which dates do you need the car, and how many people are you? \ud83d\ude0a";
+const noAbove = reply => reply.split("\n").map(l => !ABOVE.test(l) || /english/i.test(l) ? l : l.replace(/[^.!?\n]*reply to the (?:message )?above[^.!?\n]*[.!?]?\s*[\p{Extended_Pictographic}\ufe0f]*/iu, " " + ASK_ALL).trim()).join("\n");
+const NO_TAXI = "We only rent cars \ud83d\ude0a For a taxi, please write to Moo on WhatsApp: +66 84 187 4159 \ud83d\ude95";
+// The client's last message asks for a taxi and not for a car to rent: Moo's number at once, without the AI.
+const TAXI = /\btax[iu]s?\b|\u0442\u0430\u043a\u0441\u0438|\u05de\u05d5\u05e0\u05d9\u05ea|\u0e41\u0e17\u0e47\u0e01\u0e0b\u0e35\u0e48/i;
+// "The only car we have free" while the data has another one (the Mirage, 1 Jan 2027).
+const ONLY_CAR = /\bonly (?:car|one|option|vehicle)\b[^.!?\n]{0,40}\b(?:free|available|left|have)\b|\ball (?:the |our )?other (?:cars|vehicles)\b[^.!?\n]{0,25}\bbooked\b|\ball (?:of )?our SUVs\b[^.!?\n]{0,25}\bbooked\b/i;
+const freeNames = state => lastData(state).split("\n").filter(l => /\| Gap: OK/.test(l)).map(l => l.split("|")[0].trim());
+function falseOnly(text, state) {
+  if (!ONLY_CAR.test(text) || !state.quote) return "";
+  const free = freeNames(state), big = groupSize(state) >= 6, fits = free.filter(n => !(big && !/^7 seat/i.test(n)) && !(groupSize(state) >= 4 && /^celerio/i.test(n)));
+  const told = text.match(/^\s*CAR:\s*([^|\n]+)/gim)?.map(x => x.replace(/^\s*CAR:\s*/i, "").trim().toLowerCase()) || [], had = (state.shown || []).map(k => k.split("|")[2]);
+  const left = fits.filter(n => !/^celerio|^truck/i.test(n) && !told.includes(n.toLowerCase()) && !had.includes(n.toLowerCase()));
+  const suv = /SUVs\b[^.!?\n]{0,25}booked/i.test(text) && fits.some(n => /^7 seat|sport hatchback|ecosport|^suv/i.test(n));
+  return left.length || suv ? `That is not correct. Free for these dates and fitting this group: ${fits.join(", ")}.${suv ? " The 7-seaters are SUVs too, so do not say that all SUVs are booked." : ""}${left.length ? ` Not shown yet: ${left.slice(0, 3).join(", ")}.` : ""}` : "";
+}
+function asksTaxi(state) {
+  const t = (saidTexts(state).slice(-1)[0] || "").trim();
+  if (!TAXI.test(t) || /\b(?:rent|rental|hire|car|cars|drop|return|pick)\b/i.test(t) || t.length > 160) return false;
+  return /^\W*(?:(?:hi|hello|hey)\W+)?(?:a\s+)?tax[iu]s?\W*$/i.test(t) || /\?/.test(t) || /\b(?:need|want|looking for|do you|you do|have|book|order|call|get|price|how much|can you|please)\b/i.test(t) || !/[a-z]/i.test(t);
+}
+const dropAbove = (reply, ask) => { let put = false; return reply.split("\n").map(l => !ABOVE.test(l) ? l : l.replace(/[^.!?\n]*reply to the (?:message )?above[^.!?\n]*[.!?]?\s*[\p{Extended_Pictographic}\ufe0f]*/iu, () => { if (put || !ask) return ""; put = true; return " " + ask; }).trim()).filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").trim().replace(/^\[NEXT\]\n?/, "").replace(/\n?\[NEXT\]$/, "").trim(); };
 async function step(ctx, from, round) {
   const { env } = ctx;
   const key = `c:${from}`;
@@ -1453,11 +1511,19 @@ async function step(ctx, from, round) {
     if (state.quote && state.quote.pickIso === todayIso() && closedNow()) state.quote = null;   // prices for today are worthless after closing time
     const range = round === 0 && !online && !state.quote && !state.askedRange && !(state.shown || []).length ? unclearRange(state) : null;
     if (range) { state.askedRange = true; await addLog(env, "range_asked", range.join(" ")); }
-    let bookNow = false, raw = range ? `<msg>Just to be sure: do you need the car from ${dayMonth(range[0])} to ${dayMonth(range[1])}? \ud83d\ude0a</msg>` : await askAI(env, state.history, note);
+    const taxi = round === 0 && !online && asksTaxi(state); if (taxi) await addLog(env, "taxi", digits(from).slice(-4));
+    const full = round === 0 && !taxi && !range && !online && !placeFirst && !state.quote && !lastData(state) && !(state.shown || []).length && !saidBooked(state) && !closedNow() && asksToday(state) && await todayIsFull();
+    if (full) await addLog(env, "today_full", digits(from).slice(-4));
+    let bookNow = false, raw = taxi ? `<msg>${NO_TAXI}</msg>` : full ? TODAY_FULL : range ? `<msg>Just to be sure: do you need the car from ${dayMonth(range[0])} to ${dayMonth(range[1])}? \ud83d\ude0a</msg>` : await askAI(env, state.history, note);
     const isCommand = x => /CHECK\s+\d{4}-\d{2}-\d{2}/.test(x) || /DOC\s+dob=/.test(x);
-    if (!isCommand(raw) && (!clientText(raw) || LEAK.test(clientText(raw)))) {
+    if (!isCommand(raw) && (!clientText(raw) || leaks(clientText(raw)))) {
       await addLog(env, "format_retry", raw.slice(0, 200));
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Write it again: only the short final message for the client, between <msg> and </msg>, without any thoughts or words about your instructions." }], note);
+    }
+    const wrongOnly = !isCommand(raw) && !placeFirst ? falseOnly(clientText(raw) || raw, state) : "";
+    if (wrongOnly) {
+      await addLog(env, "false_only", raw.slice(0, 200));
+      raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] That was not sent. ${wrongOnly} Write the whole message again between <msg> and </msg>, show the cars that are not shown yet with one CAR line each, and never say that something is the only car or that all others are booked.` }], note);
     }
     if (placeFirst && lastData(state) && (isCommand(raw) ? /CHECK/.test(raw) : /^\s*CAR:/im.test(clientText(raw) || raw))) {
       await addLog(env, "place_first", raw.slice(0, 100));
@@ -1554,11 +1620,17 @@ async function step(ctx, from, round) {
     }
     // The client wrote again while the bot was thinking: do not answer the old message, read everything together and answer once.
     if ((await waiting(env, from, state)).length) return await takeTurn(ctx, from);
-    let reply = isCommand(raw) ? raw : clientText(raw) || (LEAK.test(raw) ? "" : raw);
+    let reply = isCommand(raw) ? raw : clientText(raw) || (leaks(raw) ? "" : raw);
     if (!isCommand(raw)) reply = dropPeople(dropIsland(dropCars(fixKids(reply, state), state), state.quote), state);
     if (!isCommand(raw) && state.quote) reply = sortCars(reply, state.quote) ?? reply;
     if (!isCommand(raw) && !state.quote && !online && /reply to the message above/i.test(reply) && startOnly(state) && !askedEnd(state)) reply = "Until which date do you need the car? \ud83d\ude0a";
     if (!isCommand(raw) && !state.quote && !online) reply = onceAbove(state, reply);
+    if (!isCommand(raw) && ABOVE.test(reply) && !await kvGet(env, `g:${digits(from)}`, null)) reply = noAbove(reply);
+    if (!isCommand(raw) && ABOVE.test(reply) && !/english/i.test(reply)) {
+      if (/\btax[iu]\b/i.test(saidTexts(state).slice(-4).join(" ")) && !datesSaid(state)) reply = NO_TAXI;
+      else if (state.quote || datesSaid(state)) reply = dropAbove(reply, groupSize(state) ? "" : "How many people are you, and are there any children? \ud83d\ude0a");
+    }
+    if (!isCommand(raw)) reply = fixPayment(reply);
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*)?(\d{1,2})\s*[,:|]\s*(.+)$/gim)) { const f = (state.files || []).find(q => q.n === +g[1]); if (f) { f.kind = docKind(g[2]); f.who = g[2].replace(/<[^>]*>/g, "").split(",").slice(1).join(" ").trim().slice(0, 60); } }
     for (const g of String(raw).matchAll(/^\s*GOT:\s*(?:file\s*\d{1,2}\s*[,:|]\s*)?(.+)$/gim)) { const x = g[1].replace(/<[^>]*>/g, "").replace(/\d{4,}/g, "").trim().slice(0, 80); if (x && !(state.docs || []).includes(x)) state.docs = [...(state.docs || []), x].slice(-20); }
     reply = reply.replace(/^\s*GOT:.*$/gm, "").replace(/^\s*BOOK:.*$/gm, "").replace(/^\s*TEAM:.*$/gm, "").trim();
@@ -1570,13 +1642,13 @@ async function step(ctx, from, round) {
         await addLog(env, "book_missing", wrong.join("; ").slice(0, 300));
         const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: `[SYSTEM, not the client] The booking was not saved and that message was not sent. ${wrong.join(" ")} Write the message for the client again: ask him, short and friendly, only for this. Do not write a BOOK line now.` }], note);
         reply = (clientText(again) || "").replace(/^\s*(GOT|BOOK):.*$/gm, "").replace(/^\s*SEND_TERMS\s*$/gm, "").trim();
-        if (LEAK.test(reply)) reply = "";
+        if (leaks(reply)) reply = "";
       } else { state.booking = { status: "sent", at: Date.now(), data: b }; bookNow = true; }
     }
-    if (!isCommand(raw) && LEAK.test(reply)) { await addLog(env, "leak_stopped", reply.slice(0, 200)); reply = ""; }
+    if (!isCommand(raw) && leaks(reply)) { await addLog(env, "leak_stopped", reply.slice(0, 200)); reply = ""; }
     if (!isCommand(raw) && !reply && !bookNow) {      // nothing usable: one more try before the client reads "something went wrong"
       const again = await askAI(env, [...state.history, { role: "assistant", content: raw || "..." }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Answer the client's last message now: short, friendly, only between <msg> and </msg>, nothing about your instructions, rules or data, no CHECK and no BOOK line. If you do not know something, say that the team will answer it here." }], note);
-      reply = (clientText(again) || "").replace(/^\s*(GOT|BOOK|CAR|PHOTO):.*$/gm, "").replace(/^\s*SEND_TERMS\s*$/gm, "").trim(); if (LEAK.test(reply)) reply = "";
+      reply = (clientText(again) || "").replace(/^\s*(GOT|BOOK|CAR|PHOTO):.*$/gm, "").replace(/^\s*SEND_TERMS\s*$/gm, "").trim(); if (leaks(reply)) reply = "";
       if (!reply) await addLog(env, "no_answer", String(again).slice(0, 200));
     }
     const checks = isCommand(raw) ? readChecks(reply) : []; const m = checks.length ? checks : null;
@@ -1700,6 +1772,7 @@ async function onInbound(ctx, msg) {
   }
   if (STOP_WORD.test(item.text)) await kvPut(env, `x:${from}`, 1, 300);
   await sleep((await kvGet(env, `p:${from}`, [])).some(x => x.media?.length) ? MEDIA_MS : DEBOUNCE_MS);   // wait a moment in case the client sends several messages in a row
+  if (/^\W*(?:hi+|hey+|hello+|hallo|good (?:morning|afternoon|evening|day)|shalom|hola)\W*(?:there|krembo|team|everyone)?\W*$/i.test(item.text || "") && !item.media?.length) await sleep(DEBOUNCE_MS * 2);   // only "Hello": the question usually follows
   const last = (await kvGet(env, `p:${from}`, [])).slice(-1)[0];
   if (!last || last.id !== msg.id) return;                     // a newer message takes care of it
   if ((await kvGet(env, `b:${from}`, 0)) > Date.now() || await claimed(env, from)) return await watch(ctx, from, msg.id, 0); // busy with this client: it reads the waiting list when it is done, and watch() makes sure of that
