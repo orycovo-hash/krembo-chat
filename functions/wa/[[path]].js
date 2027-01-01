@@ -132,7 +132,7 @@ CHECK YYYY-MM-DD YYYY-MM-DD
 (pickup date, then return date). The system answers immediately with the data, and then you write the real reply to the client.
 - If the client changes the dates, send a new CHECK line. SEPARATE RENTALS: when the client wants two or more rentals in different periods (for example "7-9 February and 17-19 February"), these are separate rentals: the car comes back in between. NEVER turn them into one long rental and never check from the first date to the last date. Send one CHECK line for EACH period, all in the same reply, each on its own line. If a period is shorter than 3 days, the MINIMUM RENTAL rule applies: do not offer 3 days yourself. If the client then asks for 3 days or its price, check each period with 3 days. Only if the CLIENT asks about keeping the car the whole time, add one more CHECK line for the long rental. To show prices when you have more than one period: before the cars of each period write a line that contains ONLY  RENTAL: YYYY-MM-DD YYYY-MM-DD  (the same two dates as in its CHECK line). The system turns it into a title with the dates and the number of days, and gives the CAR lines under it the right price for that period. Always write the RENTAL line and at least one CAR line for every period, usually the same car. Each rental has its own price and its own cleaning fee. Do not use [PICKUP_DATE], [RETURN_DATE] or [DAYS] above the first RENTAL line, never compare totals yourself, and never add the periods together.
 - If you do not know both dates yet, ask the client for them.
-- CONFIRM DATES ONLY WHEN THEY ARE NOT CLEAR. When the client gave a start date and an end date in any form ("23-29/12", "23 to 29 December", "from the 5th till the 12th of January", "1.3 - 9.3"), the dates are clear: do NOT ask to confirm them, do NOT repeat them back as a question, send CHECK straight away.
+- CONFIRM DATES ONLY WHEN THEY ARE NOT CLEAR. When the client gave a start date and an end date in any form ("01/01-06/01", "23-29/12", "23 to 29 December", "from the 5th till the 12th of January", "1.3 - 9.3"), the dates are clear: do NOT ask to confirm them, do NOT repeat them back as a question, send CHECK straight away.
 - Ask one short question with exact dates ("Just to confirm, pickup 21 December and return 24 December?") ONLY when the dates are really unclear: the client gave a length instead of two dates ("3 days", "2 weeks", "1 month", "a week from Friday"), only one date, no month when the month cannot be understood, or two readings are possible. In that case send CHECK only after the client answers.
 - RENTAL DATES ARE FILLED IN BY THE SYSTEM. Once you have the data, never type the rental dates or the number of days yourself. Write these three tokens exactly, and the system puts in the right values: [PICKUP_DATE]  [RETURN_DATE]  [DAYS]. Example: "Here are the cars for [PICKUP_DATE] to [RETURN_DATE] ([DAYS] days)". Use them every time you mention the rental dates: in the car list, in summaries, in the booking confirmation. The only dates you type yourself are in the confirmation question before CHECK.
 - When you show the cars, always state the dates and number of days at the top with those tokens, so the client can correct you.
@@ -301,7 +301,7 @@ const MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, 
 function extractDates(text) {
   const mon = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
   const re = new RegExp(
-    "\\b(\\d{1,2})[\\/\\.\\-](\\d{1,2})(?:[\\/\\.\\-](\\d{2,4}))?\\b" +
+    "\\b(\\d{1,2})([\\/\\.\\-])(\\d{1,2})(?:\\2(\\d{4}|\\d{2}))?\\b" +   // the year needs the same sign: "01/01-06/01" is two dates, not 1 January 2006
     "|\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?\\s+" + mon + "\\b(?:,?\\s+(\\d{4}))?" +
     "|\\b" + mon + "\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?", "gi");
   const matches = []; let m;
@@ -310,9 +310,9 @@ function extractDates(text) {
   if (/\btoday\b/i.test(text)) matches.push(asDate(now));
   if (/\btomorrow\b/i.test(text)) matches.push(asDate(tmr));
   while ((m = re.exec(text)) !== null) {
-    if (m[1]) matches.push([m[1], m[2], m[3]]);
-    else if (m[4]) matches.push([m[4], String(MONTHS[m[5].toLowerCase()]), m[6]]);
-    else matches.push([m[8], String(MONTHS[m[7].toLowerCase()]), m[9]]);
+    if (m[1]) matches.push([m[1], m[3], m[4]]);
+    else if (m[5]) matches.push([m[5], String(MONTHS[m[6].toLowerCase()]), m[7]]);
+    else matches.push([m[9], String(MONTHS[m[8].toLowerCase()]), m[10]]);
   }
   return matches.filter(d => +d[0] >= 1 && +d[0] <= 31 && +d[1] >= 1 && +d[1] <= 12);
 }
@@ -1351,6 +1351,14 @@ const SORRY = "Sorry, something went wrong on our side 🙏 The team will reply 
 const PRICE_DAY = /\b(?:how much|prices?|costs?|rates?|charge)\b[^.!?\n]{0,45}?(?:\b(?:per|a|each|one|1|for)\s+|\/\s?)(?:a |one |1 |each )?day\b(?!s)|\b(?:daily|per day|a day)\b[^.!?\n]{0,20}\b(?:prices?|costs?|rates?|how much)\b/gi;
 const withoutPrice = t => t.replace(PRICE_DAY, " ");
 const priceOnly = state => { const t = saidTexts(state).join("\n"), rest = withoutPrice(t); return rest !== t && !/\d{1,2}\s?[./-]\s?\d{1,2}|\btoday\b|\btomorrow\b/i.test(rest) && !MONTH_WORD.test(rest) && !LENGTH.test(rest); };
+// Two full dates in his last message are clear: they are checked, never asked back (Ory, 1 Jan 2027: "01/01-06/01").
+const ASKS_DATES_BACK = /\b(?:to confirm|to be sure|did you mean|do you mean|you mean|do you need the car from|is (?:that|this) (?:right|correct)|correct)\b[^?]*\?/i;
+function clearDates(state) {
+  const t = saidTexts(state).slice(-1)[0] || "", d = extractDates(t);
+  if (d.length !== 2 || /\bor\b|\?\?/i.test(t)) return null;
+  const a = toISO(d[0]), b = toISO(d[1], a.date), n = rentalDays(a.iso, b.iso);
+  return n >= 1 && n <= 120 ? [a.iso, b.iso] : null;
+}
 const DATES_FIRST = "[SYSTEM, not the client] That was not sent. The client asked for the price per day and has not given his dates. Say nothing about a minimum rental and no price. Say in one or two short sentences, between <msg> and </msg>: we need your dates to know which car we can offer you, because every date has different cars and different prices. Which dates do you need?";
 // 1 day from today only when the client's own words say so (Ory, 28 Dec 2026: "until Sunday" was read as tomorrow).
 const saysOneDay = state => {
@@ -1534,6 +1542,8 @@ async function step(ctx, from, round) {
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: DATES_FIRST }], note);
       if (isCommand(raw) || /minimum/i.test(raw)) raw = "<msg>We need your dates to know which car we can offer you, because every date has different cars and different prices \ud83d\ude0a Which dates do you need?</msg>";
     }
+    const clear = !isCommand(raw) && !online && !placeFirst && !state.quote && !lastData(state) && ASKS_DATES_BACK.test(clientText(raw) || raw) ? clearDates(state) : null;
+    if (clear) { await addLog(env, "dates_asked_back", raw.slice(0, 100)); raw = `CHECK ${clear[0]} ${clear[1]}`; }
     // He already answered "until which date": read his dates instead of asking again.
     const nags = x => /until which date/i.test(clientText(x) || x) || (ABOVE.test(clientText(x) || x) && !/english/i.test(clientText(x) || x) && datesSaid(state));
     if (!isCommand(raw) && nags(raw) && (askedEnd(state) || datesSaid(state)) && !state.quote && !online) {
