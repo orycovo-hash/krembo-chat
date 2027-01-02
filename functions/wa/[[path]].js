@@ -861,6 +861,7 @@ const lastData = state => { const h = [...state.history].reverse().find(h => h.r
 const carsFree = d => /Gap: (?:OK|HOLD|unknown)/.test(d) && !/DATES ARE FULL|FULLY BOOKED|NOTHING FREE/.test(d);
 const placeNote = state => { const d = lastData(state), head = "\n\nTHE CLIENT ASKS FOR PICK-UP OR RETURN AT ANOTHER PLACE. Follow OTHER PLACE now: "; return !d
   ? head + "no cars in this answer. If you know both his dates and they are not checked yet, reply with ONLY the CHECK line, so that we know if we have cars. If a date is missing: say that we only do Thong Sala Pier and make the dates clear."
+  : /TOO SHORT/.test(d) ? head + "no CHECK and no CAR line in this answer. His rental is too short: do exactly what the data says under TOO SHORT, and say in one sentence of the same message that pick-up and return are only at Thong Sala Pier. Never say that we are fully booked: that was not checked."
   : carsFree(d) ? head + "no CHECK and no cars in this answer. First agree on Thong Sala Pier and make the dates clear."
   : head + "no CHECK and no CAR line in this answer, also when the data asks for a CHECK. Write ONE short message. FIRST what the data says about his dates: that we are fully booked for them. If the data lists what we can give: one offer in words that names the type of car that fits him, with the exact dates and without a price, then in one sentence that pick-up and return are only at Thong Sala Pier, pick-up from 13:00 and return until 11:00, and ask if this works for him. At most 4 short sentences in all, and say every thing only once. If the data has no offer: only say that we are fully booked, nothing about the pier or times, and ask nothing. Never discuss his pick-up or return time, extra days or whether he is on the island for dates that are full. If the data is about something else than full dates, say that instead."; };
 const PLACE_FIRST = "[SYSTEM, not the client] That was not sent. The client wants the car at another place than the pier. Follow OTHER PLACE: no CHECK, no cars, no prices yet. Write one short message between <msg> and </msg>: pick-up and return are only at Thong Sala Pier, pick-up from 13:00, return until 11:00. Does that work for him, and which dates does he then need?";
@@ -1618,7 +1619,7 @@ async function step(ctx, from, round) {
       if (/DOC\s+dob=\d{4}-\d{2}-\d{2}/.test(again)) raw = again;
     }
     // Asked about the island before the start day was calculated: check the dates first.
-    if (!isCommand(raw) && !state.quote && ISLAND.test(raw)) {
+    if (!isCommand(raw) && !state.quote && !lastData(state) && ISLAND.test(raw)) {   // 2 Jan 2027: after "TOO SHORT" the island question is the right one, asking again made an endless loop
       raw = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Do not ask about the island yet. If you know both dates, reply with ONLY the CHECK line. If a date is missing, ask the client only for the missing date, between <msg> and </msg>." }], note);
     }
     // Two rentals in different periods: every period must have its own title and prices.
