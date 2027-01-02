@@ -159,6 +159,7 @@ GAP RULE (internal, never explain it to the client):
 - Never use the word "gap" with the client and never mention this check.
 - The check is automatic and can miss things, so always tell the client the team is confirming the car.
 
+SHOW, DO NOT ASK: when a free car fits the group, show it at once with its CAR line, so that the client sees the photos and the price. Never only name it, and never ask "Would you like to see it?" or "Shall I show you?". This also holds when it is not the type he asked for (he asked for a convertible or a small SUV and only a truck is free): say in one or two short sentences what we do not have and what this car is, and then show it in the same message.
 FEW CARS FREE: if only one or two cars are "Gap: OK" for the dates, show all of them that fit the group, also a small car like the Mitsubishi Mirage, and say kindly what it is. Never write "the only car we have free" or "all other cars are booked" while another car in the data is "Gap: OK".
 
 TAXI: We do not offer taxi or a driver. If the client asks for a taxi or a transfer, say in one short message that we only rent cars, and that for a taxi he can write to Moo on WhatsApp: +66 84 187 4159. Give this number only for a taxi, and give no taxi prices. If he also wants to rent a car, go on with that as usual.
@@ -1474,6 +1475,7 @@ function seatsNeeded(state) {
   return Math.min(4, Math.max(ages.size, /\b(?:baby|infant|toddler)\b(?! ?(?:seat|chair|car seat))/.test(t) ? 1 : 0));
 }
 const TRUCK = /^truck/;
+const asksToShow = raw => /\b(?:would you like|do you want|want|shall (?:i|we)|should (?:i|we)|can i|may i)\b[^.!?\n]{0,40}\b(?:see|show|send)\b[^.!?\n]{0,80}\?/i.test(clientText(raw) || raw);
 function kidProblems(reply, state) {
   const need = seatsNeeded(state), lines = carLines(reply, state); if (!need || !lines.length) return [];
   const out = [], wantsTruck = saidTexts(state).some(t => /\btrucks?\b|pick-?up truck|\bpickup\b(?= car)|d-?max|triton|hilux/i.test(t));
@@ -1643,6 +1645,12 @@ async function step(ctx, from, round) {
       const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: same }], note);
       if (!isCommand(again) && clientText(again) && !carProblems(clientText(again), state).length) raw = again;
     } }
+    // Ory, 2 Jan 2027: a free car is shown at once, never "would you like to see the Truck Plus?".
+    if (!isCommand(raw) && state.quote && !gapAsk && !placeFirst && asksToShow(raw) && !/^\s*CAR:/im.test(clientText(raw) || raw) && carsFree(lastData(state))) {
+      await addLog(env, "asked_to_show", raw.slice(0, 200));
+      const again = await askAI(env, [...state.history, { role: "assistant", content: raw }, { role: "user", content: "[SYSTEM, not the client] That was not sent. Do not ask if he wants to see a car: show it now. Write the message again between <msg> and </msg> with a CAR line for each free car that fits this client, and never ask if his dates are flexible." }], note);
+      if (!isCommand(again) && /^\s*CAR:/im.test(clientText(again) || "") && !carProblems(clientText(again), state).length) raw = again;
+    }
     // Cheapest car first, also when the AI wrote text between the cars.
     if (!isCommand(raw) && state.quote && sortCars(clientText(raw) || "", state.quote) === null) {
       await addLog(env, "order_retry", raw.slice(0, 200));
